@@ -54,6 +54,8 @@ UROP 최소 수행조건 Vision-sensor로 얻어진 이미지를 로봇의 행�
 | W10 | [W10/POLICY_RUN.md](W10/POLICY_RUN.md) | **정책 실행 도구** — 관측·명령 계산과 follow action 변환의 조사 기록. 현재 실물 실행 절차는 DEPLOY_MIROBOT.md |
 | W10 | [W10/MIROBOT_EXPERIMENT.md](W10/MIROBOT_EXPERIMENT.md) | **실험 계획** — Mirobot demonstration으로 Cosmos Policy 파인튜닝 후 실물 블록 집기. 논문 실험 절 형식의 설정·평가 절차·지표·결과표 |
 | W10 | [W10/TRAINING_RESULT.md](W10/TRAINING_RESULT.md) | **학습 완료 기록** — 시연 90개·4,000 update 정상 종료, 마지막 loss·소요 시간·체크포인트 저장 확인 |
+| W10 | [W10/GPUTraining.md](W10/GPUTraining.md) | **학습 환경·데이터셋** — NVIDIA LIBERO 사전학습(H100 × 64, 시연 약 2,000)과 우리 Mirobot 파인튜닝(RTX 4090 × 2, 시연 90) |
+| W10 | [W10/ExperimentResult.md](W10/ExperimentResult.md) | **실물 집기 결과** (11/08–11/09) — I1–I5 15회 중 6회 성공(40%), 색별·회차별 성공률, 실행 설정과 회차별 한계 |
 | W10 | [W10/HDF5_ALIGNMENT.md](W10/HDF5_ALIGNMENT.md) | **정렬 기준과 미통과 녹화** (노트북, 11/04) — 70 ms 기준, 60개 중 55개 통과, 미통과 5개 |
 | W10 | [W10/DATA_CHECK.md](W10/DATA_CHECK.md) | **학습 데이터 점검** (서버, 11/05) — 55개를 HDF5 로 바꿔 Cosmos 로더·학습 설정까지 통과, 새 녹화 때 다시 돌리는 명령, 학습 전 라벨 방식 결정 |
 | W10 | [W10/TRAINING.md](W10/TRAINING.md) | **학습 진행** — 정할 것(라벨 방식·평가용 배치·step 수), 데이터 최신화, 학습 명령, 스텝별·색별 비교 (오프라인은 가능, 실물 성공률은 실행 루프 필요) |

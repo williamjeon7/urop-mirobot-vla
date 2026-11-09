@@ -1,0 +1,45 @@
+{
+  "status": "pickup_confirmed",
+  "mode": "execute",
+  "instruction": "pick up the blue block on the table",
+  "steps": 100,
+  "queries": 7,
+  "checkpoint": "~/UROP/cosmos-policy/W10/runs/real/cosmos_policy/w9_mirobot/w10_mirobot_l01_l30_follow_4000/checkpoints/iter_000004000",
+  "directory": "~/UROP/Mirobot_data/W10/I6blue/policy",
+  "stage": "robot_command",
+  "recording_name": "I7blue",
+  "video": {
+    "ok": true,
+    "path": "~/UROP/Mirobot_data/W10/I6blue/I6blue.mp4",
+    "fps": 30,
+    "width": 640,
+    "height": 480,
+    "started_at": "2026-11-09T15:59:07.298474+09:00",
+    "start_monotonic_s": 969744.187,
+    "recording": false,
+    "frames": 3428,
+    "duration_s": 228.53099999995902,
+    "encoded_duration_s": 114.26666666666667,
+    "stopped_at": "2026-11-09T16:02:55.832482+09:00",
+    "http_rtt_s": 0.05284340912476182,
+    "received_monotonic_s": 4077164.794368194,
+    "source_path": "C:\\Users\\user\\mirobot-policy\\policy_recordings\\I7blue\\I7blue.mp4"
+  },
+  "clamped_steps": 24,
+  "pickup": {
+    "color": "blue",
+    "color_area_px": 38817,
+    "center_px": [
+      295.80861478218304,
+      281.30909137748927
+    ],
+    "finger_contact_px": 1238,
+    "lifted_mm": 24.27799999999999,
+    "stable_observations": 3
+  },
+  "termination_reason": "visual_pickup_heuristic",
+  "rollout_duration_s": 230.4601236381568,
+  "stale_observation_retries": 14,
+  "command_retries": 0,
+  "duration_s": 246.51391656091437
+}

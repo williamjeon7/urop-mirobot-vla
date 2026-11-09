@@ -1,13 +1,13 @@
 {
   "schema": "mirobot-result/1",
   "trial_id": "I2blue",
-  "updated_at": "2026-11-08T23:34:54.150670+09:00",
+  "updated_at": "2026-11-09T15:00:12.306847+09:00",
   "status": "failed",
   "mode": "execute",
   "instruction": "pick up the blue block on the table",
   "runtime_reason": "target_validation",
   "error": "Target Z 54.20 mm below floor 66.00",
-  "explanation": "영상 검토 판정 (Claude): 실패. 근거: 영상: 파랑 블록 바로 앞까지 갔으나 그리퍼가 열린 채 정지 (브리지 2 mm 확인 오류)",
+  "explanation": "영상 검토 판정 (Claude): 실패. 근거: 영상: 파랑 블록 바로 앞까지 갔으나 그리퍼가 열린 채 정지. 종료 원인: 바닥 한계(목표 Z 54.2 mm, 당시 66 mm 아래 10 mm 넘으면 정지)",
   "initial_robot": {
     "ok": true,
     "protocol": "mirobot-policy/1",
@@ -135,17 +135,17 @@
       "human": null,
       "claude_video_review": {
         "task_success": false,
-        "language_compliance": false,
-        "any_color_pickup": false,
+        "reason": "영상: 파랑 블록 바로 앞까지 갔으나 그리퍼가 열린 채 정지. 종료 원인: 바닥 한계(목표 Z 54.2 mm, 당시 66 mm 아래 10 mm 넘으면 정지)",
+        "annotator": "claude_video_review",
         "selected_color": "none",
         "failure_type": "other",
         "failure_onset_video_playback_s": null,
         "failure_onset_s": null,
-        "failure_onset_step": null,
+        "updated_at": "2026-11-09T14:59:43.859210+09:00",
         "failure_onset_query": null,
-        "annotator": "claude_video_review",
-        "reason": "영상: 파랑 블록 바로 앞까지 갔으나 그리퍼가 열린 채 정지 (브리지 2 mm 확인 오류)",
-        "updated_at": "2026-11-08T23:31:48.055544+09:00"
+        "failure_onset_step": null,
+        "any_color_pickup": false,
+        "language_compliance": false
       },
       "auto": null
     },
@@ -159,8 +159,8 @@
     "failure_onset_step": null,
     "failure_onset_query": null,
     "annotator": "claude_video_review",
-    "reason": "영상: 파랑 블록 바로 앞까지 갔으나 그리퍼가 열린 채 정지 (브리지 2 mm 확인 오류)",
-    "updated_at": "2026-11-08T23:31:48.055544+09:00"
+    "reason": "영상: 파랑 블록 바로 앞까지 갔으나 그리퍼가 열린 채 정지. 종료 원인: 바닥 한계(목표 Z 54.2 mm, 당시 66 mm 아래 10 mm 넘으면 정지)",
+    "updated_at": "2026-11-09T14:59:43.859210+09:00"
   },
   "video": {
     "ok": true,

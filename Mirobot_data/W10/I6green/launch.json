@@ -1,0 +1,33 @@
+{
+  "schema": "mirobot-launch/1",
+  "started_at": "2026-11-09T15:46:12.647100+09:00",
+  "mode": "execute",
+  "status": "failed",
+  "pid": 2733817,
+  "stage": "initialization",
+  "policy_arguments": [
+    "--color",
+    "green",
+    "--until-pickup",
+    "--open-loop-steps",
+    "16",
+    "--motion-scale",
+    "3",
+    "--max-step-mm",
+    "24",
+    "--pickup-timeout",
+    "600"
+  ],
+  "bridge_recording_name": "I6green",
+  "return_to_initial": "not_returned: Bridge robot fault: Expected six finite Cartesian values: <Run,Ang3,-3.389,-0.293,Pump PWM:60,Valve PWM:0,Motion_MODE:1>",
+  "finished_at": "2026-11-09T15:56:00.852641+09:00",
+  "exit_code": 1,
+  "error": null,
+  "video_transfer": {
+    "status": "saved",
+    "source_name": "I6green",
+    "video": "~/UROP/Mirobot_data/W10/I6green/I6green.mp4",
+    "frames": "~/UROP/Mirobot_data/W10/I6green/I6green_frames.jsonl",
+    "metadata": "~/UROP/Mirobot_data/W10/I6green/I6green_video.json"
+  }
+}

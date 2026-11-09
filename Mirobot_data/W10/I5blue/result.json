@@ -1,13 +1,13 @@
 {
   "schema": "mirobot-result/1",
   "trial_id": "I5blue",
-  "updated_at": "2026-11-09T14:50:30.861267+09:00",
+  "updated_at": "2026-11-09T15:00:13.570480+09:00",
   "status": "failed",
   "mode": "execute",
   "instruction": "pick up the blue block on the table",
   "runtime_reason": "robot_command",
   "error": "로봇이 멈춘 것을 확인하지 못했습니다 (15초)",
-  "explanation": "실행 중단: 로봇이 멈춘 것을 확인하지 못했습니다 (15초)",
+  "explanation": "영상 검토 판정 (Claude): 실패. 근거: 영상: 6동작 만에 정지, 초기 위치 부근에서 거의 움직이지 않음. 시스템 오류(로봇 정지 확인 15초 초과)로 정책 판단 전 종료",
   "initial_robot": {
     "ok": true,
     "protocol": "mirobot-policy/1",
@@ -124,24 +124,37 @@
   "ground_truth": {
     "schema": "mirobot-ground-truth/2",
     "split": "unassigned",
-    "verdict_source": null,
+    "verdict_source": "claude_video_review",
     "verdicts": {
       "human": null,
-      "claude_video_review": null,
+      "claude_video_review": {
+        "task_success": false,
+        "reason": "영상: 6동작 만에 정지, 초기 위치 부근에서 거의 움직이지 않음. 시스템 오류(로봇 정지 확인 15초 초과)로 정책 판단 전 종료",
+        "annotator": "claude_video_review",
+        "selected_color": "none",
+        "failure_type": "other",
+        "failure_onset_video_playback_s": null,
+        "failure_onset_s": null,
+        "updated_at": "2026-11-09T14:59:44.293555+09:00",
+        "failure_onset_query": null,
+        "failure_onset_step": null,
+        "any_color_pickup": false,
+        "language_compliance": false
+      },
       "auto": null
     },
-    "task_success": null,
-    "language_compliance": null,
-    "any_color_pickup": null,
-    "selected_color": null,
-    "failure_type": null,
+    "task_success": false,
+    "language_compliance": false,
+    "any_color_pickup": false,
+    "selected_color": "none",
+    "failure_type": "other",
     "failure_onset_video_playback_s": null,
     "failure_onset_s": null,
     "failure_onset_step": null,
     "failure_onset_query": null,
-    "annotator": null,
-    "reason": null,
-    "updated_at": null
+    "annotator": "claude_video_review",
+    "reason": "영상: 6동작 만에 정지, 초기 위치 부근에서 거의 움직이지 않음. 시스템 오류(로봇 정지 확인 15초 초과)로 정책 판단 전 종료",
+    "updated_at": "2026-11-09T14:59:44.293555+09:00"
   },
   "video": {
     "ok": true,
@@ -176,7 +189,7 @@
     "reason": "Requires independently reviewed outcomes and a configured failure detector"
   },
   "failure_detection": {
-    "episode_success": null,
+    "episode_success": 0,
     "task_id": "blue",
     "task_description": "pick up the blue block on the table",
     "episode_length_queries": 1,
@@ -194,7 +207,7 @@
       1.6221647867932916
     ],
     "video_start_rollout_t_s": 1.9772395137697458,
-    "failure_type": null,
+    "failure_type": "other",
     "failure_onset_query": null,
     "failure_onset_step": null,
     "split": "unassigned",

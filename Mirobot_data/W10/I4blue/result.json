@@ -1,7 +1,7 @@
 {
   "schema": "mirobot-result/1",
   "trial_id": "I4blue",
-  "updated_at": "2026-11-08T23:34:54.999980+09:00",
+  "updated_at": "2026-11-09T15:00:13.157047+09:00",
   "status": "pickup_confirmed",
   "mode": "execute",
   "instruction": "pick up the blue block on the table",

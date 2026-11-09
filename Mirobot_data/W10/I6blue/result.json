@@ -1,0 +1,251 @@
+{
+  "schema": "mirobot-result/1",
+  "trial_id": "I6blue",
+  "updated_at": "2026-11-09T16:03:25.986813+09:00",
+  "status": "pickup_confirmed",
+  "mode": "execute",
+  "instruction": "pick up the blue block on the table",
+  "runtime_reason": "visual_pickup_heuristic",
+  "error": null,
+  "explanation": "자동 판정: 성공. 근거: 자동 집기 확인: 그리퍼 닫힘, 24.3 mm 상승, blue 영역 3회 연속 확인",
+  "initial_robot": {
+    "ok": true,
+    "protocol": "mirobot-policy/1",
+    "cart6": [
+      198.668,
+      0.0,
+      230.449,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "state": "Idle",
+    "raw": "<Idle,Angle(ABCDXYZ):0.000,-0.091,0.000,0.000,0.000,-0.018,0.109,Cartesian coordinate(XYZ RxRyRz):198.668,0.000,230.449,0.000,0.000,0.000,Pump PWM:40,Valve PWM:0,Motion_MODE:1>",
+    "state_monotonic_s": 969726.406,
+    "state_rtt_s": 0.030999999959021807,
+    "gripper_s": 40.0,
+    "closure": 0.0,
+    "frame_monotonic_s": 969726.359,
+    "frame_number": 1189,
+    "device_ms": 1794207529475.5251,
+    "frame_age_s": 0.046999999904073775,
+    "frame_state_skew_s": -0.046999999904073775,
+    "camera": {
+      "width": 640,
+      "height": 480,
+      "fps": 30,
+      "encoding": "png",
+      "color_order": "RGB",
+      "preprocessing": "none",
+      "timestamp_basis": "host receipt",
+      "serial": "262422272124",
+      "name": "RealSense D405",
+      "locked_camera_options": {
+        "Exposure": 33000.0,
+        "White Balance": 5200.0,
+        "Gain": 16.0,
+        "Gamma": 340.0,
+        "Saturation": 56.0,
+        "Brightness": 0.0,
+        "Contrast": 45.0,
+        "Hue": 0.0,
+        "Sharpness": 50.0
+      }
+    },
+    "observation_monotonic_s": 969726.406,
+    "state_age_s": 0.0,
+    "execute_enabled": true,
+    "fault": "",
+    "http_rtt_s": 0.10522081097587943,
+    "received_monotonic_s": 4076918.51742634
+  },
+  "last_robot": {
+    "ok": true,
+    "protocol": "mirobot-policy/1",
+    "cart6": [
+      192.168,
+      -107.253,
+      83.993,
+      -0.329,
+      -1.517,
+      0.609
+    ],
+    "state": "Idle",
+    "raw": "<Idle,Angle(ABCDXYZ):0.703,-48.101,30.340,0.000,-29.219,33.217,13.406,Cartesian coordinate(XYZ RxRyRz):192.168,-107.253,83.993,-0.329,-1.517,0.609,Pump PWM:60,Valve PWM:0,Motion_MODE:1>",
+    "state_monotonic_s": 969972.375,
+    "state_rtt_s": 0.0470000000204891,
+    "gripper_s": 60.0,
+    "closure": 1.0,
+    "frame_monotonic_s": 969972.312,
+    "frame_number": 4878,
+    "device_ms": 1794207775426.163,
+    "frame_age_s": 0.06299999996554106,
+    "frame_state_skew_s": -0.06299999996554106,
+    "camera": {
+      "width": 640,
+      "height": 480,
+      "fps": 30,
+      "encoding": "png",
+      "color_order": "RGB",
+      "preprocessing": "none",
+      "timestamp_basis": "host receipt",
+      "serial": "262422272124",
+      "name": "RealSense D405",
+      "locked_camera_options": {
+        "Exposure": 33000.0,
+        "White Balance": 5200.0,
+        "Gain": 16.0,
+        "Gamma": 340.0,
+        "Saturation": 56.0,
+        "Brightness": 0.0,
+        "Contrast": 45.0,
+        "Hue": 0.0,
+        "Sharpness": 50.0
+      }
+    },
+    "observation_monotonic_s": 969972.39,
+    "state_age_s": 0.015000000013969839,
+    "execute_enabled": true,
+    "fault": "",
+    "http_rtt_s": 0.2862350749783218,
+    "received_monotonic_s": 4077164.590804456
+  },
+  "queries": 7,
+  "steps": 100,
+  "cartesian_commands_attempted": 100,
+  "duration_s": 246.51391656091437,
+  "rollout_duration_s": 230.4601236381568,
+  "inference_seconds": [
+    1.395793084986508,
+    0.34901149524375796,
+    0.35278373397886753,
+    0.34701496502384543,
+    0.3469065730459988,
+    0.35078198928385973,
+    0.34274620609357953
+  ],
+  "mean_arrival_error_mm": 0.2826403809445075,
+  "max_arrival_error_mm": 0.30901454109033893,
+  "automatic_pickup_evidence": {
+    "color": "blue",
+    "color_area_px": 38817,
+    "center_px": [
+      295.80861478218304,
+      281.30909137748927
+    ],
+    "finger_contact_px": 1238,
+    "lifted_mm": 24.27799999999999,
+    "stable_observations": 3
+  },
+  "ground_truth": {
+    "schema": "mirobot-ground-truth/2",
+    "split": "unassigned",
+    "verdict_source": "auto",
+    "verdicts": {
+      "human": null,
+      "claude_video_review": null,
+      "auto": {
+        "task_success": true,
+        "selected_color": "blue",
+        "any_color_pickup": true,
+        "language_compliance": true,
+        "failure_type": "none",
+        "annotator": "auto_visual_detector",
+        "reason": "자동 집기 확인: 그리퍼 닫힘, 24.3 mm 상승, blue 영역 3회 연속 확인",
+        "updated_at": "2026-11-09T16:02:59.952555+09:00"
+      }
+    },
+    "task_success": true,
+    "language_compliance": true,
+    "any_color_pickup": true,
+    "selected_color": "blue",
+    "failure_type": "none",
+    "failure_onset_video_playback_s": null,
+    "failure_onset_s": null,
+    "failure_onset_step": null,
+    "failure_onset_query": null,
+    "annotator": "auto_visual_detector",
+    "reason": "자동 집기 확인: 그리퍼 닫힘, 24.3 mm 상승, blue 영역 3회 연속 확인",
+    "updated_at": "2026-11-09T16:02:59.952555+09:00"
+  },
+  "video": {
+    "ok": true,
+    "path": "~/UROP/Mirobot_data/W10/I6blue/I6blue.mp4",
+    "fps": 30,
+    "width": 640,
+    "height": 480,
+    "started_at": "2026-11-09T15:59:07.298474+09:00",
+    "start_monotonic_s": 969744.187,
+    "recording": false,
+    "frames": 3428,
+    "duration_s": 228.53099999995902,
+    "encoded_duration_s": 114.26666666666667,
+    "stopped_at": "2026-11-09T16:02:55.832482+09:00",
+    "http_rtt_s": 0.05284340912476182,
+    "received_monotonic_s": 4077164.794368194,
+    "source_path": "C:\\Users\\user\\mirobot-policy\\policy_recordings\\I7blue\\I7blue.mp4"
+  },
+  "video_error": null,
+  "video_transfer": {
+    "status": "saved",
+    "source_name": "I7blue",
+    "video": "~/UROP/Mirobot_data/W10/I6blue/I6blue.mp4",
+    "frames": "~/UROP/Mirobot_data/W10/I6blue/I6blue_frames.jsonl",
+    "metadata": "~/UROP/Mirobot_data/W10/I6blue/I6blue_video.json"
+  },
+  "detector_evaluation": {
+    "auroc": null,
+    "tpr": null,
+    "fpr": null,
+    "balanced_accuracy": null,
+    "reason": "Requires independently reviewed outcomes and a configured failure detector"
+  },
+  "failure_detection": {
+    "episode_success": 1,
+    "task_id": "blue",
+    "task_description": "pick up the blue block on the table",
+    "episode_length_queries": 7,
+    "exec_horizon": 16,
+    "pred_horizon": 16,
+    "action_dim": 7,
+    "denoising_steps": 5,
+    "feature_files": [
+      "features_0000.npz",
+      "features_0001.npz",
+      "features_0002.npz",
+      "features_0003.npz",
+      "features_0004.npz",
+      "features_0005.npz",
+      "features_0006.npz"
+    ],
+    "feature_status": [
+      "captured"
+    ],
+    "query_rollout_t_s": [
+      1.6320703509263694,
+      38.009191216900945,
+      72.08336243033409,
+      112.567976471968,
+      148.78886907314882,
+      187.06375869829208,
+      220.7778428583406
+    ],
+    "video_start_rollout_t_s": 1.9202646273188293,
+    "failure_type": "none",
+    "failure_onset_query": null,
+    "failure_onset_step": null,
+    "split": "unassigned",
+    "nearest_training_layout": {
+      "layout_id": "L18",
+      "max_block_distance_cm": 6.057
+    }
+  },
+  "artifacts": {
+    "manifest": "experiment.json",
+    "layout": "layout.json",
+    "events": "policy/events.jsonl",
+    "trajectory": "robot_trajectory.csv",
+    "predictions": "predictions.csv",
+    "commands": "commands.csv"
+  }
+}

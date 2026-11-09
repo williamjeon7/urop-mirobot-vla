@@ -1,7 +1,7 @@
 {
   "schema": "mirobot-result/1",
   "trial_id": "I1green",
-  "updated_at": "2026-11-08T23:34:53.883554+09:00",
+  "updated_at": "2026-11-09T15:00:12.037344+09:00",
   "status": "failed",
   "mode": "execute",
   "instruction": "pick up the green block on the table",

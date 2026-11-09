@@ -1,0 +1,13 @@
+{
+  "path": "C:\\Users\\user\\mirobot-policy\\policy_recordings\\I6green\\I6green.mp4",
+  "fps": 30,
+  "width": 640,
+  "height": 480,
+  "started_at": "2026-11-09T15:46:31.018426+09:00",
+  "start_monotonic_s": 968987.906,
+  "recording": false,
+  "frames": 8199,
+  "duration_s": 546.6720000000205,
+  "encoded_duration_s": 273.3,
+  "stopped_at": "2026-11-09T15:55:37.694611+09:00"
+}

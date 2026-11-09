@@ -176,7 +176,7 @@ bash tools/run_mirobot_local.sh --color red --max-steps 4 --no-record-video
 픽업을 시각적으로 확인할 때까지 action을 반복하고, 실행 영상을 MP4로 저장한다(4절).
 
 ```bash
-bash tools/run_mirobot_local.sh --color red --execute --until-pickup --open-loop-steps 16 --motion-scale 2 --max-step-mm 24 --pickup-timeout 600
+bash tools/run_mirobot_local.sh --color red --execute --until-pickup --open-loop-steps 16 --motion-scale 3 --max-step-mm 24 --pickup-timeout 600
 ```
 
 한 번 실행할 때마다 다음 순서로 진행한다.
@@ -224,8 +224,8 @@ urop/bin/python -m tools.annotate_mirobot_result Mirobot_data/W10/I1red --block-
 다음 실험에서 다른 색을 집으려면 블록을 다시 놓고 색만 바꿔 실행한다. 각 줄은 별도 실험이다.
 
 ```bash
-bash tools/run_mirobot_local.sh --color green --execute --until-pickup --open-loop-steps 16 --motion-scale 2 --max-step-mm 24 --pickup-timeout 600
-bash tools/run_mirobot_local.sh --color blue --execute --until-pickup --open-loop-steps 16 --motion-scale 2 --max-step-mm 24 --pickup-timeout 600
+bash tools/run_mirobot_local.sh --color green --execute --until-pickup --open-loop-steps 16 --motion-scale 3 --max-step-mm 24 --pickup-timeout 600
+bash tools/run_mirobot_local.sh --color blue --execute --until-pickup --open-loop-steps 16 --motion-scale 3 --max-step-mm 24 --pickup-timeout 600
 ```
 
 매번 그리퍼 열기와 초기 위치 이동을 자동으로 하므로 Windows 연결 프로그램을 다시 켜거나 그리퍼를 수동으로 열 필요는 없다. 호밍은 하지 않으므로 이전 실행이 블록을 든 채 끝났다면 블록을 치운 뒤 실행한다.

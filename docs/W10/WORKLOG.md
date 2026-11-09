@@ -13,6 +13,8 @@
 | [TRAINING_RESULT.md](TRAINING_RESULT.md) | 시연 90개·4,000 update 파인튜닝의 완료 근거·실행 조건·저장 산출물 |
 | [DEPLOY_MIROBOT.md](DEPLOY_MIROBOT.md) | OASYS USB 직결 또는 Windows 로봇 노트북·서버 연결 실행 절차 |
 | [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) | GitHub 공개 전환 계획 — 공개되면 보이는 범위, 찾을 것, 공개 방식 비교, 진행 묶음과 정할 것 |
+| [ExperimentResult.md](ExperimentResult.md) | 실물 집기 I1–I5 결과 — 색별·회차별 성공률, motion scale 등 실행 설정, 회차마다 달랐던 X·Y·Z 한계와 종료 규칙, 시행별 기록 |
+| [GPUTraining.md](GPUTraining.md) | 실험 모델의 학습 — NVIDIA LIBERO 사전학습(H100 × 64, 시연 약 2,000)과 우리 Mirobot 파인튜닝(RTX 4090 × 2, 시연 90)의 환경·데이터셋 |
 
 ---
 
@@ -206,3 +208,9 @@
 - **결과** — 공개 저장소 `github.com/williamjeon7/urop-mirobot-vla` (`main` `8f878ae`, 커밋 227개). 밖에서 확인: MIT, 기여자 두 계정 연결, 표본 사진 정상, 회신 요약. 다음 주부터 같은 규칙으로 갱신
 - **문서** — [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) 6절·13절
 
+## 11/09 27. 실물 집기 결과와 학습 환경 정리
+
+- **왜** — 11/08–11/09 에 실물 시행 15개(I1–I5 × 세 색)가 쌓였는데, 그 사이 안전 한계·종료 규칙이 여러 번 바뀌어 결과를 한곳에서 비교할 문서가 필요했다. 실험 모델이 어떤 GPU·데이터로 학습됐는지도 함께 정리했다
+- **한 것** — 15개 시행의 설정·종료 원인·판정을 모아 표로 정리, I5 영상 검토(Claude 칸)와 I2blue 검토 근거 정정, 공식 문서와 학습 설정·로그에서 두 단계 학습 환경 정리
+- **결과** — 성공 6/15(40%), 실행 오류 2회를 빼면 6/13(46%). 색별 red 40%·green 60%·blue 20%. 판정은 Claude 영상 검토 기준이고 사람의 최종 판정 칸은 비어 있음
+- **문서** — [ExperimentResult.md](ExperimentResult.md), [GPUTraining.md](GPUTraining.md)

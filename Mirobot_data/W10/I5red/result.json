@@ -1,13 +1,13 @@
 {
   "schema": "mirobot-result/1",
   "trial_id": "I5red",
-  "updated_at": "2026-11-09T14:34:41.243254+09:00",
+  "updated_at": "2026-11-09T15:00:13.846156+09:00",
   "status": "pickup_confirmed",
   "mode": "execute",
   "instruction": "pick up the red block on the table",
   "runtime_reason": "visual_pickup_heuristic",
   "error": null,
-  "explanation": "자동 판정: 성공. 근거: 자동 집기 확인: 그리퍼 닫힘, 21.4 mm 상승, red 영역 3회 연속 확인",
+  "explanation": "영상 검토 판정 (Claude): 성공. 근거: 영상: 빨강 블록이 그리퍼에 물려 끝까지 함께 움직임",
   "initial_robot": {
     "ok": true,
     "protocol": "mirobot-policy/1",
@@ -141,10 +141,23 @@
   "ground_truth": {
     "schema": "mirobot-ground-truth/2",
     "split": "unassigned",
-    "verdict_source": "auto",
+    "verdict_source": "claude_video_review",
     "verdicts": {
       "human": null,
-      "claude_video_review": null,
+      "claude_video_review": {
+        "task_success": true,
+        "reason": "영상: 빨강 블록이 그리퍼에 물려 끝까지 함께 움직임",
+        "annotator": "claude_video_review",
+        "selected_color": "red",
+        "failure_type": "none",
+        "failure_onset_video_playback_s": null,
+        "failure_onset_s": null,
+        "updated_at": "2026-11-09T14:59:44.003395+09:00",
+        "failure_onset_query": null,
+        "failure_onset_step": null,
+        "any_color_pickup": true,
+        "language_compliance": true
+      },
       "auto": {
         "task_success": true,
         "selected_color": "red",
@@ -165,9 +178,9 @@
     "failure_onset_s": null,
     "failure_onset_step": null,
     "failure_onset_query": null,
-    "annotator": "auto_visual_detector",
-    "reason": "자동 집기 확인: 그리퍼 닫힘, 21.4 mm 상승, red 영역 3회 연속 확인",
-    "updated_at": "2026-11-09T14:34:18.571415+09:00"
+    "annotator": "claude_video_review",
+    "reason": "영상: 빨강 블록이 그리퍼에 물려 끝까지 함께 움직임",
+    "updated_at": "2026-11-09T14:59:44.003395+09:00"
   },
   "video": {
     "ok": true,
