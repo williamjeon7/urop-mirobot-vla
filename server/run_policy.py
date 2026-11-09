@@ -26,28 +26,39 @@ from server.experiment_log import (export_trial, layout_document, manifest, seri
 DEFAULT_REFERENCE = REPO / "Mirobot_data/W10/L01_red"
 
 
-# Where the arm can actually go, measured 2026-11-06 (tested edges, no extra margin).
-REACH_LIMITS_MM = ((140.0, 270.0), (-180.0, 180.0), (None, 280.0))  # Z lower bound = --z-floor
+# 11/09: the server has no X/Y/Z box of its own. It only follows the limits the Windows bridge
+# enforces (so a target is never refused there); the policy decides everything else.
+LEGACY_BRIDGE_Z_FLOOR_MM = 66.0  # bridges installed before 11/08 report no limits
+# Bridges installed 11/08-11/09 check this box but do not report it in /health.
+LEGACY_BRIDGE_BOX_MM = dict(x=(145.0, 265.0), y=(-175.0, 175.0), z_max=275.0)
 
 
 def reach_bounds(args):
-    (x, y, (_, z_top)) = REACH_LIMITS_MM
-    return (x, y, (args.z_floor, z_top))
+    """(X, Y, Z) bounds as (low, high) pairs; None means unlimited."""
+    x = getattr(args, "reach_x", None) or (None, None)
+    y = getattr(args, "reach_y", None) or (None, None)
+    return (tuple(x), tuple(y), (args.z_floor, getattr(args, "reach_z_max", None)))
 
 
-LEGACY_BRIDGE_Z_FLOOR_MM = 66.0  # floor of Windows bridges installed before 11/08
+def bridge_limits(client):
+    """Limits the bridge will enforce, read from /health (with fallbacks for older bridges)."""
+    health = getattr(client, "health", None)
+    try:
+        limits = (health().get("limits") if callable(health) else None)
+    except (OSError, RuntimeError, ValueError):
+        limits = None
+    if not limits:
+        return dict(z_floor=LEGACY_BRIDGE_Z_FLOOR_MM, x=None, y=None, z_max=None)
+    if "x_mm" not in limits:
+        return dict(z_floor=float(limits["z_floor_mm"]), **LEGACY_BRIDGE_BOX_MM,
+                    radius=limits.get("max_radius_mm"), angle=limits.get("max_angle_deg"))
+    return dict(z_floor=float(limits["z_floor_mm"]), x=tuple(limits["x_mm"]), y=tuple(limits["y_mm"]),
+                z_max=limits.get("z_max_mm"), radius=limits.get("max_radius_mm"),
+                angle=limits.get("max_angle_deg"))
 
 
 def bridge_z_floor(client):
-    """Use the floor the bridge enforces, so a clamped target is never refused by the bridge."""
-    health = getattr(client, "health", None)
-    if not callable(health):
-        return LEGACY_BRIDGE_Z_FLOOR_MM
-    try:
-        value = (health().get("limits") or {}).get("z_floor_mm")
-    except (OSError, RuntimeError, ValueError):
-        value = None
-    return float(value) if value is not None else LEGACY_BRIDGE_Z_FLOOR_MM
+    return bridge_limits(client)["z_floor"]
 
 
 def clamp_goal(cart6, args, measured=None):
@@ -60,9 +71,9 @@ def clamp_goal(cart6, args, measured=None):
     clamped = {}
     for index, (axis, (lower, upper)) in enumerate(zip("XYZ", reach_bounds(args))):
         value = cart6[index]
-        if value < lower:
+        if lower is not None and value < lower:
             cart6[index], clamped[axis] = lower, round(value - lower, 3)
-        elif value > upper:
+        elif upper is not None and value > upper:
             cart6[index], clamped[axis] = upper, round(value - upper, 3)
     radius = math.hypot(*cart6[:2])
     if radius > args.max_radius - 0.01:
@@ -98,8 +109,8 @@ def validate_goal(cart6, measured, args) -> dict:
     if cart6[2] < args.z_floor - 1e-6:
         raise ValueError(f"Target Z {cart6[2]:.2f} mm below floor {args.z_floor:.2f}")
     for axis, value, (lower, upper) in zip("XYZ", cart6[:3], reach_bounds(args)):
-        if not lower - 1e-6 <= value <= upper + 1e-6:
-            raise ValueError(f"Target {axis} {value:.2f} mm outside reach [{lower:.2f}, {upper:.2f}]")
+        if (lower is not None and value < lower - 1e-6) or (upper is not None and value > upper + 1e-6):
+            raise ValueError(f"Target {axis} {value:.2f} mm outside reach [{lower}, {upper}]")
     delta_mm = math.dist(cart6[:3], measured[:3])
     delta_deg = max(abs((a - b + 180) % 360 - 180) for a, b in zip(cart6[3:], measured[3:]))
     if math.hypot(*cart6[:2]) > args.max_radius:
@@ -410,8 +421,14 @@ def run(args):
         if args.execute:
             for setup in ("G90", "M20"):
                 log.write("command_ack", command=setup, result=client.command(setup), step=0, query=0)
+        limits = bridge_limits(client) if client is not None else dict(z_floor=LEGACY_BRIDGE_Z_FLOOR_MM)
         if getattr(args, "z_floor", None) is None:
-            args.z_floor = bridge_z_floor(client)
+            args.z_floor = limits["z_floor"]
+        args.reach_x, args.reach_y, args.reach_z_max = limits.get("x"), limits.get("y"), limits.get("z_max")
+        if limits.get("radius"):
+            args.max_radius = min(args.max_radius, float(limits["radius"]))
+        if limits.get("angle"):
+            args.max_angle = min(args.max_angle, float(limits["angle"]))
         log.write("limits", z_floor=args.z_floor, reach=reach_bounds(args), max_radius=args.max_radius,
                   max_angle=args.max_angle, max_step_mm=args.max_step_mm, max_step_deg=args.max_step_deg)
         if args.execute:

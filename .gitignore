@@ -50,6 +50,8 @@ checkpoints/
 !docs/W6/images/mirobot/*.mp4
 !docs/W9/panda_cameras/*.mp4
 !docs/W9/images/data_collection_report/*.mp4
+# 11/09: 실물 녹화·실행 영상은 저장소에 남긴다 (LFS, .gitattributes 의 Mirobot_data/**/*.mp4)
+!Mirobot_data/**/*.mp4
 *.avi
 
 # ─────────────────────────────────────────────────────────────

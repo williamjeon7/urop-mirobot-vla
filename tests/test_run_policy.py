@@ -178,12 +178,15 @@ class RunPolicyTest(unittest.TestCase):
         self.assertAlmostEqual(scaled[0], 0.6)
         self.assertEqual(scaled[1:], (-1.0, 1.0, 0.1, -0.2, 0.3, -1.0))
 
-    def test_validate_goal_enforces_measured_axis_bounds(self):
+    def test_validate_goal_enforces_only_the_bridge_limits(self):
         measured = [200.0, 0.0, 230.0, 0.0, 0.0, 0.0]
-        args = self.args(max_step_mm=200.0)
-        for target in ([139.0, 0.0, 230.0, 0.0, 0.0, 0.0],
-                       [200.0, 181.0, 230.0, 0.0, 0.0, 0.0],
-                       [200.0, 0.0, 281.0, 0.0, 0.0, 0.0],
+        free = self.args(max_step_mm=200.0)  # no box: X/Y/Z top are the policy's choice
+        for target in ([120.0, 0.0, 230.0, 0.0, 0.0, 0.0], [200.0, 0.0, 300.0, 0.0, 0.0, 0.0]):
+            run_policy.validate_goal(target, measured, free)
+        args = self.args(max_step_mm=200.0, reach_x=(145.0, 265.0), reach_y=(-175.0, 175.0), reach_z_max=275.0)
+        for target in ([144.0, 0.0, 230.0, 0.0, 0.0, 0.0],
+                       [200.0, 176.0, 230.0, 0.0, 0.0, 0.0],
+                       [200.0, 0.0, 276.0, 0.0, 0.0, 0.0],
                        [200.0, 0.0, 65.9, 0.0, 0.0, 0.0]):
             with self.subTest(target=target[:3]), self.assertRaisesRegex(
                 ValueError, "outside reach|below floor"):
@@ -211,8 +214,11 @@ class RunPolicyTest(unittest.TestCase):
         self.assertAlmostEqual(clamped["Z"], -0.67)
         goal, clamped = run_policy.clamp_goal((200, 0, 20.0, 0, 0, 0), args)  # far below: still clamped
         self.assertEqual(goal[2], 66.0)
-        goal, _ = run_policy.clamp_goal((300, 0, 100, 0, 0, 0), args)
-        self.assertEqual(goal[0], 270.0)
+        goal, clamped = run_policy.clamp_goal((260, 0, 100, 0, 0, 0), args)  # no box: X kept as the policy chose
+        self.assertEqual((goal[0], clamped), (260.0, {}))
+        legacy = self.args(max_step_mm=24.0, reach_x=(145.0, 265.0), reach_y=(-175.0, 175.0), reach_z_max=275.0)
+        goal, _ = run_policy.clamp_goal((268, 0, 100, 0, 0, 0), legacy)  # the X stop of 11/09
+        self.assertEqual(goal[0], 265.0)
         goal, clamped = run_policy.clamp_goal((200, 0, 100, 0, 0, 40), args)  # angle past 30
         self.assertLess(goal[5], 30.0)
         measured = (200, 0, 100, 0, 0, 0)

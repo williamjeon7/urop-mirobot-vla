@@ -60,11 +60,13 @@ class CommandLimits:
     closed_s: float = 60.0
     max_radius_mm: float = REACH_WARN_MM
     max_angle_deg: float = ANGLE_WARN_DEG
-    x_min_mm: float = MIROBOT_CARTESIAN_LIMITS_MM[0][0]
-    x_max_mm: float = MIROBOT_CARTESIAN_LIMITS_MM[0][1]
-    y_min_mm: float = MIROBOT_CARTESIAN_LIMITS_MM[1][0]
-    y_max_mm: float = MIROBOT_CARTESIAN_LIMITS_MM[1][1]
-    z_max_mm: float = MIROBOT_CARTESIAN_LIMITS_MM[2][1]
+    # 11/09: no X/Y box and no Z ceiling, so the policy decides where to go. What remains is the
+    # table (z_floor_mm), the arm's horizontal reach (max_radius_mm), wrist angle and per-move size.
+    x_min_mm: float | None = None
+    x_max_mm: float | None = None
+    y_min_mm: float | None = None
+    y_max_mm: float | None = None
+    z_max_mm: float | None = None
 
     def validate(self, command: str, current: list[float]) -> tuple[str, list[float] | None, float | None]:
         if not isinstance(command, str) or "\n" in command or "\r" in command:
@@ -82,8 +84,8 @@ class CommandLimits:
                 ("Y", target[1], self.y_min_mm, self.y_max_mm),
                 ("Z", target[2], self.z_floor_mm, self.z_max_mm),
             ):
-                if not low <= value <= high:
-                    raise ValueError(f"Target {axis} {value:.2f} mm outside measured limits [{low:.2f}, {high:.2f}]")
+                if (low is not None and value < low) or (high is not None and value > high):
+                    raise ValueError(f"Target {axis} {value:.2f} mm outside limits [{low}, {high}]")
             if math.hypot(*target[:2]) > self.max_radius_mm:
                 raise ValueError(f"Target is outside horizontal radius {self.max_radius_mm:g} mm")
             if max(abs(v) for v in target[3:]) > self.max_angle_deg:
@@ -498,7 +500,10 @@ def make_handler(bridge, token=None):
                                "limits": {"z_floor_mm": bridge.robot.limits.z_floor_mm,
                                           "max_step_mm": bridge.robot.limits.max_step_mm,
                                           "max_radius_mm": bridge.robot.limits.max_radius_mm,
-                                          "max_angle_deg": bridge.robot.limits.max_angle_deg},
+                                          "max_angle_deg": bridge.robot.limits.max_angle_deg,
+                                          "x_mm": [bridge.robot.limits.x_min_mm, bridge.robot.limits.x_max_mm],
+                                          "y_mm": [bridge.robot.limits.y_min_mm, bridge.robot.limits.y_max_mm],
+                                          "z_max_mm": bridge.robot.limits.z_max_mm},
                                "serial_port": getattr(bridge.robot.ser, "port", None),
                                "fault": bridge.robot.fault})
                 elif self.path == "/observation":
