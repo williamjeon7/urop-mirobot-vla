@@ -1,0 +1,1142 @@
+[
+  {
+    "episode": "L11_red",
+    "metadata_color": "red",
+    "decoded_frames": 197,
+    "close_after_first_frame_s": 12.415896099999998,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 76,
+        "t_rel_s": 6.2380898999999985
+      },
+      {
+        "stage": "preclose",
+        "index": 146,
+        "t_rel_s": 12.011174599999997
+      },
+      {
+        "stage": "closed",
+        "index": 156,
+        "t_rel_s": 12.815441999999997
+      },
+      {
+        "stage": "lifting",
+        "index": 181,
+        "t_rel_s": 14.872472899999998
+      },
+      {
+        "stage": "end",
+        "index": 196,
+        "t_rel_s": 16.0776325
+      }
+    ]
+  },
+  {
+    "episode": "L11_green",
+    "metadata_color": "green",
+    "decoded_frames": 235,
+    "close_after_first_frame_s": 15.271363400000002,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 92,
+        "t_rel_s": 7.605314
+      },
+      {
+        "stage": "preclose",
+        "index": 180,
+        "t_rel_s": 14.8973567
+      },
+      {
+        "stage": "closed",
+        "index": 189,
+        "t_rel_s": 15.636121999999997
+      },
+      {
+        "stage": "lifting",
+        "index": 220,
+        "t_rel_s": 18.1798794
+      },
+      {
+        "stage": "end",
+        "index": 234,
+        "t_rel_s": 19.345248899999998
+      }
+    ]
+  },
+  {
+    "episode": "L11_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 207,
+    "close_after_first_frame_s": 13.149080800000007,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 81,
+        "t_rel_s": 6.569757900000013
+      },
+      {
+        "stage": "preclose",
+        "index": 156,
+        "t_rel_s": 12.71128330000002
+      },
+      {
+        "stage": "closed",
+        "index": 167,
+        "t_rel_s": 13.567127700000015
+      },
+      {
+        "stage": "lifting",
+        "index": 191,
+        "t_rel_s": 15.526138800000012
+      },
+      {
+        "stage": "end",
+        "index": 206,
+        "t_rel_s": 16.733141400000022
+      }
+    ]
+  },
+  {
+    "episode": "L12_red",
+    "metadata_color": "red",
+    "decoded_frames": 185,
+    "close_after_first_frame_s": 11.530278299999999,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 70,
+        "t_rel_s": 5.735962499999999
+      },
+      {
+        "stage": "preclose",
+        "index": 136,
+        "t_rel_s": 11.1666758
+      },
+      {
+        "stage": "closed",
+        "index": 145,
+        "t_rel_s": 11.9017306
+      },
+      {
+        "stage": "lifting",
+        "index": 169,
+        "t_rel_s": 13.871993700000004
+      },
+      {
+        "stage": "end",
+        "index": 184,
+        "t_rel_s": 15.086446500000001
+      }
+    ]
+  },
+  {
+    "episode": "L12_green",
+    "metadata_color": "green",
+    "decoded_frames": 215,
+    "close_after_first_frame_s": 13.907959899999998,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 85,
+        "t_rel_s": 6.948753799999999
+      },
+      {
+        "stage": "preclose",
+        "index": 165,
+        "t_rel_s": 13.506048099999997
+      },
+      {
+        "stage": "closed",
+        "index": 175,
+        "t_rel_s": 14.319466000000002
+      },
+      {
+        "stage": "lifting",
+        "index": 199,
+        "t_rel_s": 16.296635300000002
+      },
+      {
+        "stage": "end",
+        "index": 214,
+        "t_rel_s": 17.510174599999996
+      }
+    ]
+  },
+  {
+    "episode": "L12_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 191,
+    "close_after_first_frame_s": 11.710174700000003,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 72,
+        "t_rel_s": 5.8495056000000005
+      },
+      {
+        "stage": "preclose",
+        "index": 139,
+        "t_rel_s": 11.282852900000002
+      },
+      {
+        "stage": "closed",
+        "index": 149,
+        "t_rel_s": 12.088019100000004
+      },
+      {
+        "stage": "lifting",
+        "index": 175,
+        "t_rel_s": 14.209677399999997
+      },
+      {
+        "stage": "end",
+        "index": 190,
+        "t_rel_s": 15.427041100000004
+      }
+    ]
+  },
+  {
+    "episode": "L13_red",
+    "metadata_color": "red",
+    "decoded_frames": 197,
+    "close_after_first_frame_s": 15.5865765,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 79,
+        "t_rel_s": 7.771397999999998
+      },
+      {
+        "stage": "preclose",
+        "index": 154,
+        "t_rel_s": 15.1704157
+      },
+      {
+        "stage": "closed",
+        "index": 163,
+        "t_rel_s": 16.014007499999998
+      },
+      {
+        "stage": "lifting",
+        "index": 184,
+        "t_rel_s": 18.028158499999996
+      },
+      {
+        "stage": "end",
+        "index": 196,
+        "t_rel_s": 19.240032399999997
+      }
+    ]
+  },
+  {
+    "episode": "L13_green",
+    "metadata_color": "green",
+    "decoded_frames": 197,
+    "close_after_first_frame_s": 15.2530496,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 79,
+        "t_rel_s": 7.632752299999996
+      },
+      {
+        "stage": "preclose",
+        "index": 152,
+        "t_rel_s": 14.825112700000002
+      },
+      {
+        "stage": "closed",
+        "index": 161,
+        "t_rel_s": 15.694299099999999
+      },
+      {
+        "stage": "lifting",
+        "index": 184,
+        "t_rel_s": 17.8980202
+      },
+      {
+        "stage": "end",
+        "index": 196,
+        "t_rel_s": 19.1278926
+      }
+    ]
+  },
+  {
+    "episode": "L13_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 166,
+    "close_after_first_frame_s": 13.1716776,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 66,
+        "t_rel_s": 6.6309375
+      },
+      {
+        "stage": "preclose",
+        "index": 124,
+        "t_rel_s": 12.7257898
+      },
+      {
+        "stage": "closed",
+        "index": 133,
+        "t_rel_s": 13.605082600000001
+      },
+      {
+        "stage": "lifting",
+        "index": 153,
+        "t_rel_s": 15.546806599999998
+      },
+      {
+        "stage": "end",
+        "index": 165,
+        "t_rel_s": 16.7262997
+      }
+    ]
+  },
+  {
+    "episode": "L14_red",
+    "metadata_color": "red",
+    "decoded_frames": 167,
+    "close_after_first_frame_s": 9.8317182,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 60,
+        "t_rel_s": 4.883460900000001
+      },
+      {
+        "stage": "preclose",
+        "index": 115,
+        "t_rel_s": 9.397442400000001
+      },
+      {
+        "stage": "closed",
+        "index": 125,
+        "t_rel_s": 10.196994899999998
+      },
+      {
+        "stage": "lifting",
+        "index": 151,
+        "t_rel_s": 12.3425277
+      },
+      {
+        "stage": "end",
+        "index": 166,
+        "t_rel_s": 13.581517199999999
+      }
+    ]
+  },
+  {
+    "episode": "L14_green",
+    "metadata_color": "green",
+    "decoded_frames": 195,
+    "close_after_first_frame_s": 11.986303200000002,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 74,
+        "t_rel_s": 6.005410099999999
+      },
+      {
+        "stage": "preclose",
+        "index": 142,
+        "t_rel_s": 11.609994900000004
+      },
+      {
+        "stage": "closed",
+        "index": 152,
+        "t_rel_s": 12.4019865
+      },
+      {
+        "stage": "lifting",
+        "index": 179,
+        "t_rel_s": 14.592708600000002
+      },
+      {
+        "stage": "end",
+        "index": 194,
+        "t_rel_s": 15.8173107
+      }
+    ]
+  },
+  {
+    "episode": "L14_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 246,
+    "close_after_first_frame_s": 15.996563299999991,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 99,
+        "t_rel_s": 8.033813999999978
+      },
+      {
+        "stage": "preclose",
+        "index": 192,
+        "t_rel_s": 15.634624299999984
+      },
+      {
+        "stage": "closed",
+        "index": 201,
+        "t_rel_s": 16.358414099999976
+      },
+      {
+        "stage": "lifting",
+        "index": 230,
+        "t_rel_s": 18.668855199999996
+      },
+      {
+        "stage": "end",
+        "index": 245,
+        "t_rel_s": 19.899632799999978
+      }
+    ]
+  },
+  {
+    "episode": "L15_red",
+    "metadata_color": "red",
+    "decoded_frames": 213,
+    "close_after_first_frame_s": 13.6005909,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 83,
+        "t_rel_s": 6.822493299999991
+      },
+      {
+        "stage": "preclose",
+        "index": 161,
+        "t_rel_s": 13.19840529999999
+      },
+      {
+        "stage": "closed",
+        "index": 171,
+        "t_rel_s": 14.002251599999994
+      },
+      {
+        "stage": "lifting",
+        "index": 197,
+        "t_rel_s": 16.1087634
+      },
+      {
+        "stage": "end",
+        "index": 212,
+        "t_rel_s": 17.335682899999995
+      }
+    ]
+  },
+  {
+    "episode": "L15_green",
+    "metadata_color": "green",
+    "decoded_frames": 225,
+    "close_after_first_frame_s": 14.4936596,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 90,
+        "t_rel_s": 7.279577599999996
+      },
+      {
+        "stage": "preclose",
+        "index": 173,
+        "t_rel_s": 14.080901499999996
+      },
+      {
+        "stage": "closed",
+        "index": 183,
+        "t_rel_s": 14.891461199999995
+      },
+      {
+        "stage": "lifting",
+        "index": 209,
+        "t_rel_s": 17.00440499999999
+      },
+      {
+        "stage": "end",
+        "index": 224,
+        "t_rel_s": 18.21314729999999
+      }
+    ]
+  },
+  {
+    "episode": "L15_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 205,
+    "close_after_first_frame_s": 12.827853000000005,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 78,
+        "t_rel_s": 6.396228100000002
+      },
+      {
+        "stage": "preclose",
+        "index": 151,
+        "t_rel_s": 12.384679900000009
+      },
+      {
+        "stage": "closed",
+        "index": 161,
+        "t_rel_s": 13.192145600000003
+      },
+      {
+        "stage": "lifting",
+        "index": 189,
+        "t_rel_s": 15.43358880000001
+      },
+      {
+        "stage": "end",
+        "index": 204,
+        "t_rel_s": 16.662462200000007
+      }
+    ]
+  },
+  {
+    "episode": "L16_red",
+    "metadata_color": "red",
+    "decoded_frames": 187,
+    "close_after_first_frame_s": 11.438153799999998,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 70,
+        "t_rel_s": 5.678291900000001
+      },
+      {
+        "stage": "preclose",
+        "index": 135,
+        "t_rel_s": 11.0194765
+      },
+      {
+        "stage": "closed",
+        "index": 145,
+        "t_rel_s": 11.826054899999999
+      },
+      {
+        "stage": "lifting",
+        "index": 171,
+        "t_rel_s": 13.933621399999996
+      },
+      {
+        "stage": "end",
+        "index": 186,
+        "t_rel_s": 15.165891999999996
+      }
+    ]
+  },
+  {
+    "episode": "L16_green",
+    "metadata_color": "green",
+    "decoded_frames": 199,
+    "close_after_first_frame_s": 12.300450299999994,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 76,
+        "t_rel_s": 6.184392299999999
+      },
+      {
+        "stage": "preclose",
+        "index": 146,
+        "t_rel_s": 11.889346599999996
+      },
+      {
+        "stage": "closed",
+        "index": 156,
+        "t_rel_s": 12.700073599999996
+      },
+      {
+        "stage": "lifting",
+        "index": 183,
+        "t_rel_s": 14.894396200000003
+      },
+      {
+        "stage": "end",
+        "index": 198,
+        "t_rel_s": 16.0978621
+      }
+    ]
+  },
+  {
+    "episode": "L16_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 144,
+    "close_after_first_frame_s": 7.871462500000007,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 49,
+        "t_rel_s": 3.974784800000009
+      },
+      {
+        "stage": "preclose",
+        "index": 92,
+        "t_rel_s": 7.504567500000007
+      },
+      {
+        "stage": "closed",
+        "index": 102,
+        "t_rel_s": 8.309955900000006
+      },
+      {
+        "stage": "lifting",
+        "index": 128,
+        "t_rel_s": 10.443064100000015
+      },
+      {
+        "stage": "end",
+        "index": 143,
+        "t_rel_s": 11.648188900000008
+      }
+    ]
+  },
+  {
+    "episode": "L17_red",
+    "metadata_color": "red",
+    "decoded_frames": 173,
+    "close_after_first_frame_s": 10.378766299999995,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 64,
+        "t_rel_s": 5.1812611
+      },
+      {
+        "stage": "preclose",
+        "index": 122,
+        "t_rel_s": 9.940645100000012
+      },
+      {
+        "stage": "closed",
+        "index": 132,
+        "t_rel_s": 10.741926700000022
+      },
+      {
+        "stage": "lifting",
+        "index": 157,
+        "t_rel_s": 12.793803700000012
+      },
+      {
+        "stage": "end",
+        "index": 172,
+        "t_rel_s": 14.007782200000008
+      }
+    ]
+  },
+  {
+    "episode": "L17_green",
+    "metadata_color": "green",
+    "decoded_frames": 180,
+    "close_after_first_frame_s": 10.844512199999997,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 67,
+        "t_rel_s": 5.446071099999983
+      },
+      {
+        "stage": "preclose",
+        "index": 128,
+        "t_rel_s": 10.41631719999998
+      },
+      {
+        "stage": "closed",
+        "index": 138,
+        "t_rel_s": 11.203494999999975
+      },
+      {
+        "stage": "lifting",
+        "index": 164,
+        "t_rel_s": 13.314265699999964
+      },
+      {
+        "stage": "end",
+        "index": 179,
+        "t_rel_s": 14.52381459999998
+      }
+    ]
+  },
+  {
+    "episode": "L17_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 214,
+    "close_after_first_frame_s": 13.666824499999999,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 84,
+        "t_rel_s": 6.8378487
+      },
+      {
+        "stage": "preclose",
+        "index": 162,
+        "t_rel_s": 13.228800599999998
+      },
+      {
+        "stage": "closed",
+        "index": 172,
+        "t_rel_s": 14.063472799999998
+      },
+      {
+        "stage": "lifting",
+        "index": 199,
+        "t_rel_s": 16.2542197
+      },
+      {
+        "stage": "end",
+        "index": 213,
+        "t_rel_s": 17.417427500000002
+      }
+    ]
+  },
+  {
+    "episode": "L18_red",
+    "metadata_color": "red",
+    "decoded_frames": 162,
+    "close_after_first_frame_s": 13.153190099999996,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 60,
+        "t_rel_s": 6.619641599999998
+      },
+      {
+        "stage": "preclose",
+        "index": 119,
+        "t_rel_s": 12.746758199999995
+      },
+      {
+        "stage": "closed",
+        "index": 127,
+        "t_rel_s": 13.550158799999998
+      },
+      {
+        "stage": "lifting",
+        "index": 149,
+        "t_rel_s": 15.674352200000001
+      },
+      {
+        "stage": "end",
+        "index": 161,
+        "t_rel_s": 16.8371426
+      }
+    ]
+  },
+  {
+    "episode": "L18_green",
+    "metadata_color": "green",
+    "decoded_frames": 163,
+    "close_after_first_frame_s": 9.603611,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 59,
+        "t_rel_s": 4.801789799999995
+      },
+      {
+        "stage": "preclose",
+        "index": 113,
+        "t_rel_s": 9.223145700000003
+      },
+      {
+        "stage": "closed",
+        "index": 123,
+        "t_rel_s": 10.005702599999978
+      },
+      {
+        "stage": "lifting",
+        "index": 147,
+        "t_rel_s": 11.961593800000003
+      },
+      {
+        "stage": "end",
+        "index": 162,
+        "t_rel_s": 13.169146999999981
+      }
+    ]
+  },
+  {
+    "episode": "L18_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 220,
+    "close_after_first_frame_s": 14.334540400000002,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 87,
+        "t_rel_s": 7.155487700000002
+      },
+      {
+        "stage": "preclose",
+        "index": 170,
+        "t_rel_s": 13.937912400000002
+      },
+      {
+        "stage": "closed",
+        "index": 180,
+        "t_rel_s": 14.744939500000001
+      },
+      {
+        "stage": "lifting",
+        "index": 204,
+        "t_rel_s": 16.7006835
+      },
+      {
+        "stage": "end",
+        "index": 219,
+        "t_rel_s": 17.9183409
+      }
+    ]
+  },
+  {
+    "episode": "L19_red",
+    "metadata_color": "red",
+    "decoded_frames": 172,
+    "close_after_first_frame_s": 10.132236099999986,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 62,
+        "t_rel_s": 5.081602699999991
+      },
+      {
+        "stage": "preclose",
+        "index": 119,
+        "t_rel_s": 9.7416671
+      },
+      {
+        "stage": "closed",
+        "index": 129,
+        "t_rel_s": 10.557132600000003
+      },
+      {
+        "stage": "lifting",
+        "index": 156,
+        "t_rel_s": 12.76535539999999
+      },
+      {
+        "stage": "end",
+        "index": 171,
+        "t_rel_s": 13.965917500000003
+      }
+    ]
+  },
+  {
+    "episode": "L19_green",
+    "metadata_color": "green",
+    "decoded_frames": 169,
+    "close_after_first_frame_s": 14.137194599999997,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 68,
+        "t_rel_s": 7.021698299999997
+      },
+      {
+        "stage": "preclose",
+        "index": 127,
+        "t_rel_s": 13.664209
+      },
+      {
+        "stage": "closed",
+        "index": 135,
+        "t_rel_s": 14.505164899999997
+      },
+      {
+        "stage": "lifting",
+        "index": 156,
+        "t_rel_s": 16.528638999999995
+      },
+      {
+        "stage": "end",
+        "index": 168,
+        "t_rel_s": 17.7511683
+      }
+    ]
+  },
+  {
+    "episode": "L19_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 176,
+    "close_after_first_frame_s": 10.525552099999999,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 64,
+        "t_rel_s": 5.2652233999999964
+      },
+      {
+        "stage": "preclose",
+        "index": 124,
+        "t_rel_s": 10.157891999999997
+      },
+      {
+        "stage": "closed",
+        "index": 134,
+        "t_rel_s": 10.958006499999996
+      },
+      {
+        "stage": "lifting",
+        "index": 160,
+        "t_rel_s": 13.075458599999997
+      },
+      {
+        "stage": "end",
+        "index": 175,
+        "t_rel_s": 14.284578799999998
+      }
+    ]
+  },
+  {
+    "episode": "L20_red",
+    "metadata_color": "red",
+    "decoded_frames": 158,
+    "close_after_first_frame_s": 10.232826799999998,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 61,
+        "t_rel_s": 5.125223599999998
+      },
+      {
+        "stage": "preclose",
+        "index": 113,
+        "t_rel_s": 9.7963163
+      },
+      {
+        "stage": "closed",
+        "index": 122,
+        "t_rel_s": 10.6223812
+      },
+      {
+        "stage": "lifting",
+        "index": 144,
+        "t_rel_s": 12.667809599999998
+      },
+      {
+        "stage": "end",
+        "index": 157,
+        "t_rel_s": 13.9022869
+      }
+    ]
+  },
+  {
+    "episode": "L20_green",
+    "metadata_color": "green",
+    "decoded_frames": 147,
+    "close_after_first_frame_s": 10.680581100000005,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 55,
+        "t_rel_s": 5.351713600000004
+      },
+      {
+        "stage": "preclose",
+        "index": 105,
+        "t_rel_s": 10.243825999999999
+      },
+      {
+        "stage": "closed",
+        "index": 113,
+        "t_rel_s": 11.120246600000002
+      },
+      {
+        "stage": "lifting",
+        "index": 134,
+        "t_rel_s": 13.200337000000005
+      },
+      {
+        "stage": "end",
+        "index": 146,
+        "t_rel_s": 14.388011599999999
+      }
+    ]
+  },
+  {
+    "episode": "L20_blue",
+    "metadata_color": "blue",
+    "decoded_frames": 181,
+    "close_after_first_frame_s": 10.953298000000002,
+    "selected_frames": [
+      {
+        "stage": "start",
+        "index": 0,
+        "t_rel_s": 0.0
+      },
+      {
+        "stage": "approach",
+        "index": 67,
+        "t_rel_s": 5.454498599999999
+      },
+      {
+        "stage": "preclose",
+        "index": 129,
+        "t_rel_s": 10.5384397
+      },
+      {
+        "stage": "closed",
+        "index": 139,
+        "t_rel_s": 11.368570799999999
+      },
+      {
+        "stage": "lifting",
+        "index": 166,
+        "t_rel_s": 13.5400699
+      },
+      {
+        "stage": "end",
+        "index": 180,
+        "t_rel_s": 14.7104154
+      }
+    ]
+  }
+]

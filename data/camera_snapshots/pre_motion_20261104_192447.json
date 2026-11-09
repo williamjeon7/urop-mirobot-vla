@@ -1,0 +1,26 @@
+{
+  "captured_at": "20261104_192447",
+  "robot_status_query_only": [
+    "<Idle,Angle(ABCDXYZ):0.000,-0.091,0.000,0.000,0.000,-0.018,0.109,Cartesian coordinate(XYZ RxRyRz):198.668,0.000,230.449,0.000,0.000,0.000,Pump PWM:40,Valve PWM:0,Motion_MODE:1>",
+    "<Idle,Angle(ABCDXYZ):0.000,-0.091,0.000,0.000,0.000,-0.018,0.109,Cartesian coordinate(XYZ RxRyRz):198.668,0.000,230.449,0.000,0.000,0.000,Pump PWM:40,Valve PWM:0,Motion_MODE:1>",
+    "<Idle,Angle(ABCDXYZ):0.000,-0.091,0.000,0.000,0.000,-0.018,0.109,Cartesian coordinate(XYZ RxRyRz):198.668,0.000,230.449,0.000,0.000,0.000,Pump PWM:40,Valve PWM:0,Motion_MODE:1>"
+  ],
+  "motion_commands_sent": [],
+  "camera_serial": "262422272124",
+  "color_intrinsics": {
+    "width": 640,
+    "height": 480,
+    "fx": 392.20758056640625,
+    "fy": 391.232177734375,
+    "ppx": 318.4473571777344,
+    "ppy": 236.28887939453125,
+    "model": "distortion.inverse_brown_conrady",
+    "coeffs": [
+      -0.05034790188074112,
+      0.05186551436781883,
+      -0.0007115208427421749,
+      0.0003607202379498631,
+      -0.01715206354856491
+    ]
+  }
+}

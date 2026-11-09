@@ -1,0 +1,512 @@
+[
+  {
+    "episode": "L11_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L11_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      76,
+      146,
+      156,
+      181,
+      196
+    ]
+  },
+  {
+    "episode": "L11_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L11_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      92,
+      180,
+      189,
+      220,
+      234
+    ]
+  },
+  {
+    "episode": "L11_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L11_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      81,
+      156,
+      167,
+      191,
+      206
+    ]
+  },
+  {
+    "episode": "L12_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L12_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      70,
+      136,
+      145,
+      169,
+      184
+    ]
+  },
+  {
+    "episode": "L12_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L12_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      85,
+      165,
+      175,
+      199,
+      214
+    ]
+  },
+  {
+    "episode": "L12_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L12_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      72,
+      139,
+      149,
+      175,
+      190
+    ]
+  },
+  {
+    "episode": "L13_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L13_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      79,
+      154,
+      163,
+      184,
+      196
+    ]
+  },
+  {
+    "episode": "L13_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L13_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      79,
+      152,
+      161,
+      184,
+      196
+    ]
+  },
+  {
+    "episode": "L13_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L13_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      66,
+      124,
+      133,
+      153,
+      165
+    ]
+  },
+  {
+    "episode": "L14_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L14_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      60,
+      115,
+      125,
+      151,
+      166
+    ]
+  },
+  {
+    "episode": "L14_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L14_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      74,
+      142,
+      152,
+      179,
+      194
+    ]
+  },
+  {
+    "episode": "L14_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L14_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      99,
+      192,
+      201,
+      230,
+      245
+    ]
+  },
+  {
+    "episode": "L15_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L15_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      83,
+      161,
+      171,
+      197,
+      212
+    ]
+  },
+  {
+    "episode": "L15_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L15_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      90,
+      173,
+      183,
+      209,
+      224
+    ]
+  },
+  {
+    "episode": "L15_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L15_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      78,
+      151,
+      161,
+      189,
+      204
+    ]
+  },
+  {
+    "episode": "L16_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L16_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      70,
+      135,
+      145,
+      171,
+      186
+    ]
+  },
+  {
+    "episode": "L16_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L16_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      76,
+      146,
+      156,
+      183,
+      198
+    ]
+  },
+  {
+    "episode": "L16_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L16_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      49,
+      92,
+      102,
+      128,
+      143
+    ]
+  },
+  {
+    "episode": "L17_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L17_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      64,
+      122,
+      132,
+      157,
+      172
+    ]
+  },
+  {
+    "episode": "L17_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L17_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      67,
+      128,
+      138,
+      164,
+      179
+    ]
+  },
+  {
+    "episode": "L17_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L17_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      84,
+      162,
+      172,
+      199,
+      213
+    ]
+  },
+  {
+    "episode": "L18_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L18_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      60,
+      119,
+      127,
+      149,
+      161
+    ]
+  },
+  {
+    "episode": "L18_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L18_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      59,
+      113,
+      123,
+      147,
+      162
+    ]
+  },
+  {
+    "episode": "L18_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L18_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      87,
+      170,
+      180,
+      204,
+      219
+    ]
+  },
+  {
+    "episode": "L19_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L19_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      62,
+      119,
+      129,
+      156,
+      171
+    ]
+  },
+  {
+    "episode": "L19_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L19_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      68,
+      127,
+      135,
+      156,
+      168
+    ]
+  },
+  {
+    "episode": "L19_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L19_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      64,
+      124,
+      134,
+      160,
+      175
+    ]
+  },
+  {
+    "episode": "L20_red",
+    "expected_color": "red",
+    "observed_grasped_color": "red",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L20_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      61,
+      113,
+      122,
+      144,
+      157
+    ]
+  },
+  {
+    "episode": "L20_green",
+    "expected_color": "green",
+    "observed_grasped_color": "green",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L20_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      55,
+      105,
+      113,
+      134,
+      146
+    ]
+  },
+  {
+    "episode": "L20_blue",
+    "expected_color": "blue",
+    "observed_grasped_color": "blue",
+    "color_match": true,
+    "held_during_sampled_lift_and_final_frames": true,
+    "review_method": "Visual inspection of six event-indexed decoded review.mp4 frames: start, approach, preclose, closed, lifting, end. Not a continuous frame-by-frame visual review.",
+    "evidence_sheet": "L20_review.jpg",
+    "sampled_frame_indices": [
+      0,
+      67,
+      129,
+      139,
+      166,
+      180
+    ]
+  }
+]
