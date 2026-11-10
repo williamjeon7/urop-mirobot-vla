@@ -4,6 +4,7 @@
 > 학습한 정책을 실물 Mirobot 에서 end-to-end 로 돌리는 도구. 무엇을 왜 만들었는지, 녹화로 확인한 것, 남은 결정.
 
 **2026-11-06 실행 도구 추가:** 현재 학습된 `follow` 모델은 아래 B 방식의 가상 Panda 변환기로 연결했다.
+(11/10 바로잡기) 실물 실행의 `--motion-scale 2` 는 이 B 방식과 별개로 얹은 배율이다. 배율을 데이터로 다시 정하는 작업은 [../W11/MOTION_SCALE.md](../W11/MOTION_SCALE.md).
 노트북 준비부터 실제 실행까지는 **[DEPLOY_MIROBOT.md](DEPLOY_MIROBOT.md)**를 따른다. 아래의 결정 대기·루프 미구현 기록은 이전 조사 시점의 상태다.
 
 계획: [../meetings/2026-11-02.md](../meetings/2026-11-02.md) action plan 3번. 학습 쪽 배경: [../W9/FINETUNE.md](../W9/FINETUNE.md) 7절(평가 경로 — 있는 것·빠진 것).

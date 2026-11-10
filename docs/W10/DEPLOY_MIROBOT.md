@@ -244,7 +244,7 @@ bash tools/run_mirobot_local.sh --color blue --execute --until-pickup --open-loo
 | **추론 (query)** | 손목 사진 + 로봇 자세 + 지시문을 넣고 chunk 하나를 받는 것 | 한 번에 약 1.4초(GPU). `result.md` 의 "추론 횟수" |
 | **동작 (step)** | 로봇에 실제로 보낸 action 하나 | `result.md` 의 "완료 동작 수" |
 | **`--open-loop-steps 16`** | 다시 사진을 보기 전에 chunk 에서 몇 개를 실행할지 | 16 = 받은 chunk 를 다 실행하고 새로 추론. 1이면 action 하나마다 새로 추론(느리지만 매번 화면을 봄) |
-| **`--motion-scale 2`** | 위치 action 을 몇 배로 키울지 | 위치 3개만 2배(±1 로 자름). 이번 실물 실행에서는 한 동작에 약 2–3 mm 움직였다 |
+| **`--motion-scale 2`** | 위치 action 을 몇 배로 키울지 | 위치 3개만 2배(±1 로 자름). 이번 실물 실행에서는 한 동작에 약 2–3 mm 움직였다. 2는 근거를 재지 않고 정한 값이라 데이터로 다시 재는 중 → [../W11/MOTION_SCALE.md](../W11/MOTION_SCALE.md) (11/10) |
 | **`--max-step-mm 24`** | 한 동작의 최대 이동 거리 | 넘으면 안전을 위해 멈춘다 (브리지 한계 25 mm) |
 | **디노이징 단계** | 모델이 chunk 를 만들 때 거치는 계산 횟수 | 5. 실패 탐지용 특징은 단계마다 저장한다 |
 

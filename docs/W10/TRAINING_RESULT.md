@@ -31,6 +31,8 @@
 | 지시문 | `pick up the blue/green/red block on the table`의 세 문장 |
 | 입력 | 손목 RGB + proprio + 지시문 T5 임베딩 |
 | action 라벨 | 기존 `follow` 방식, 시뮬 Panda 기준 OSC_POSE |
+| 학습 범위 | 정책 네트워크 전체를 학습(`use_lora: false`). 학습한 파라미터 1,956,413,440개(로그의 `total num parameters`, `requires_grad` 인 것만 셈) |
+| 고정한 부분 | 영상 압축기 Wan2.1 VAE(원래 가중치 그대로), 지시문 T5(임베딩을 미리 계산해 사용) |
 | GPU | RTX 4090 2개, 물리 장치 2·3번 |
 | batch size / GPU | 1 |
 | gradient accumulation | 8 |
