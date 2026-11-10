@@ -102,12 +102,13 @@ def pick_corners(image):
         cv2.destroyAllWindows()
 
 
-def sample_patches(image_rgb, corners, diagnostic_prefix=None):
+def sample_patches(image_rgb, corners, diagnostic_prefix=None, min_area=5000):
     corners = np.asarray(corners, np.float32)
     if corners.shape != (4, 2) or not cv2.isContourConvex(corners.astype(np.int32)):
         raise ValueError('Four convex grid corners must be in TL,TR,BR,BL order.')
-    if abs(cv2.contourArea(corners)) < 5000:
-        raise ValueError('Chart is too small in the image; move it closer or increase resolution.')
+    if abs(cv2.contourArea(corners)) < min_area:
+        raise ValueError(f'Chart grid area {abs(cv2.contourArea(corners)):.0f}px^2 < {min_area}; '
+                         'move it closer, increase resolution, or (fixed far camera) lower --min-chart-area.')
     h, w = image_rgb.shape[:2]
     if np.any(corners < 0) or np.any(corners[:, 0] >= w) or np.any(corners[:, 1] >= h):
         raise ValueError('Chart corner outside image.')
@@ -173,6 +174,8 @@ def main():
     fit.add_argument('--confirm-edition', action='store_true', help='Confirm November 2014+ Classic 24 chart')
     fit.add_argument('--model', choices=['matrix', 'affine'], default='matrix',
                      help='matrix: fixed six held-out colours; affine: perceptual fit with 24-fold patch CV')
+    fit.add_argument('--min-chart-area', type=float, default=5000,
+                     help='Minimum grid area in px^2; lower only for a fixed camera that cannot get closer')
     apply = sub.add_parser('apply')
     apply.add_argument('--image', type=Path, required=True)
     apply.add_argument('--profile', type=Path, required=True)
@@ -198,7 +201,7 @@ def main():
     corners = json.loads(a.corners.read_text()) if a.corners else pick_corners(image)
     # Retain diagnostic files even when clipping or matrix fitting rejects the chart.
     a.out.with_suffix('.corners.json').write_text(json.dumps(corners, indent=2), encoding='utf-8')
-    samples, flat = sample_patches(rgb, corners, diagnostic_prefix=a.out)
+    samples, flat = sample_patches(rgb, corners, diagnostic_prefix=a.out, min_area=a.min_chart_area)
     reference = json.loads(a.reference.read_text(encoding='utf-8'))
     lab = np.asarray(reference['patches_lab_row_major'], float)
     if lab.shape != (24, 3):

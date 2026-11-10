@@ -36,17 +36,22 @@ def inspect_devices():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--robot-port', default='COM3')
-    parser.add_argument('--camera-serial', default='262422272124')
+    parser.add_argument('--camera-serial', help='Required D405 serial; default accepts any connected D405')
+    parser.add_argument('--camera-only', action='store_true',
+                        help='Camera-only laptop: ignore the robot port in the report and --check')
     parser.add_argument('--check', action='store_true', help='Fail if the selected robot/camera is not connected')
     args = parser.parse_args()
     report = inspect_devices()
-    report['selected_robot_port'] = args.robot_port
+    d405 = [c for c in report['realsense_cameras'] if 'D405' in (c['name'] or '')]
     report['selected_camera_serial'] = args.camera_serial
-    report['robot_found'] = any(p['device'] == args.robot_port for p in report['robot_serial_ports'])
-    report['camera_found'] = any(c['serial_number'] == args.camera_serial for c in report['realsense_cameras'])
+    report['camera_found'] = any(args.camera_serial in (None, c['serial_number']) for c in d405)
+    if not args.camera_only:
+        report['selected_robot_port'] = args.robot_port
+        report['robot_found'] = any(p['device'] == args.robot_port for p in report['robot_serial_ports'])
     print(json.dumps(report, indent=2, ensure_ascii=False))
-    if args.check and not (report['robot_found'] and report['camera_found']):
-        parser.exit(1, 'Connect both USB devices to this PC and select its robot serial port.\n')
+    if args.check and not (report['camera_found'] and (args.camera_only or report['robot_found'])):
+        parser.exit(1, 'Connect the D405' + ('' if args.camera_only else ' and robot') +
+                    ' USB to this PC' + ('' if args.camera_only else ' and select its robot serial port') + '.\n')
 
 
 if __name__ == '__main__':
