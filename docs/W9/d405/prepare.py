@@ -13,16 +13,24 @@ import numpy as np
 from common.proprio import fingers, mirobot_to_libero_pose, robot_states, settings_from_gcode
 from common.rotation import quat_xyzw_to_wxyz
 from common.workspace import grip_to_flange
+from .capture_storage import external_dir, wrist_dir
 
 DT = 0.05
 
 
 def _input_texts(episode):
     """Known text inputs, with Git's LF/CRLF checkout differences removed."""
-    names = ['metadata.json', 'source.gcode', 'reference.jsonl', 'frames.jsonl', 'robot.jsonl']
-    if (Path(episode)/'color_profile.json').exists():
-        names.append('color_profile.json')
-    return {name: (Path(episode)/name).read_bytes().replace(b'\r\n', b'\n') for name in names}
+    episode = Path(episode)
+    names = ['metadata.json', 'source.gcode', 'reference.jsonl', 'robot.jsonl']
+    # Camera files; two-camera recordings keep them in wrist_camera/ and external_camera/.
+    for folder in (wrist_dir(episode), external_dir(episode)):
+        if folder is None:
+            continue
+        prefix = '' if folder == episode else folder.name + '/'
+        names.append(prefix + 'frames.jsonl')
+        if (folder/'color_profile.json').exists():
+            names.append(prefix + 'color_profile.json')
+    return {name: (episode/name).read_bytes().replace(b'\r\n', b'\n') for name in names}
 
 
 def input_hashes(episode):
@@ -116,7 +124,7 @@ def prepare(episode, max_frame_ms=40, max_state_gap_ms=150, camera_latency_ms=0,
     reference = read_jsonl(episode/'reference.jsonl')[0]['meta']
     if reference['seed'] != meta['seed'] or reference['task'] != meta['color']:
         raise ValueError('Reference scene does not match capture.')
-    frames = read_jsonl(episode/'frames.jsonl')
+    frames = read_jsonl(wrist_dir(episode)/'frames.jsonl')
     events = read_jsonl(episode/'robot.jsonl')
     states = [r for r in events if r['kind'] == 'state']
     if not any(r['kind'] == 'complete' for r in events):
@@ -124,6 +132,11 @@ def prepare(episode, max_frame_ms=40, max_state_gap_ms=150, camera_latency_ms=0,
     ft = ordered_times(frames, 'frames') - camera_latency_ms/1000
     rt = ordered_times(states, 'robot')
     lo, hi = max(ft[0], rt[0]), min(ft[-1], rt[-1])
+    external = None
+    if external_dir(episode) is not None:
+        external = read_jsonl(external_dir(episode)/'frames.jsonl')
+        et = ordered_times(external, 'external frames') - camera_latency_ms/1000
+        lo, hi = max(lo, et[0]), min(hi, et[-1])  # both cameras must cover every grid step
     # RESET discards a take; only the F8/F9 interval after the last reset counts.
     after = max((r['t_s'] for r in events if r['kind'] == 'capture_reset'), default=-math.inf)
     if meta.get('teleop'):
@@ -166,6 +179,9 @@ def prepare(episode, max_frame_ms=40, max_state_gap_ms=150, camera_latency_ms=0,
     proprio = np.array([robot_states(fingers(c), v, tuple(q)) for c, v, q in zip(closed, pp, qq)], np.float32)
     result = dict(times=times, positions=pp, quaternions_wxyz=qq, robot_states=proprio,
                   frame_indices=indices, frame_error_s=errors, gripper_actions=control[1:])
+    if external is not None:
+        ext_indices, ext_errors = nearest_indices(et, times[:-1], max_frame_ms/1000)
+        result.update(external_frame_indices=ext_indices, external_frame_error_s=ext_errors)
     report = dict(steps=count, dt=DT, robot_hz_median=1/float(np.median(np.diff(rt))),
                   max_robot_gap_ms=gap*1000, max_frame_error_ms=float(abs(errors).max()*1000),
                   repeated_frames=int(len(indices)-len(np.unique(indices))),
@@ -174,6 +190,11 @@ def prepare(episode, max_frame_ms=40, max_state_gap_ms=150, camera_latency_ms=0,
                                                        for a, b in zip(kept, kept[1:]))),
                   timing_note='Host receipt alignment; camera exposure and serial latency remain uncertain.',
                   interpolation='linear position; quaternion SLERP; commanded gripper linear travel')
+    if external is not None:
+        report.update(external_max_frame_error_ms=float(abs(ext_errors).max()*1000),
+                      external_repeated_frames=int(len(ext_indices)-len(np.unique(ext_indices))),
+                      external_skipped_camera_frame_numbers=int(sum(max(0, b['number']-a['number']-1)
+                                                                    for a, b in zip(external, external[1:]))))
     report['input_sha256'] = input_hashes(episode)
     return result, report
 

@@ -34,6 +34,10 @@ GAPS_S = dict(start=1.09, y_to_x=0.74, to_down=0.84, down_to_close=0.61, close_t
 PLACE_START_S = 0.3   # after the recording ends, before lowering the block back (D7; not from W10)
 W10_PAPER_RANGE_CM = dict(x=(18.0, 27.0), y=(-10.0, 14.0))  # 세로·가로 covered by W10 and the fit
 YAW_WARN_DEG = 10.0   # the automatic path never turns the wrist
+# The path moves X·Y at the initial height Z 230.72 before going down, where the arm reaches least far.
+# Measured 11/10 (docs/W11/REACH_LIMIT.md): at Z 230.72 every direction reaches 277.0 mm from the base axis and
+# 277.5 mm is refused (E118); lower heights reach 293-301 mm. The X/Y box in common/workspace.py misses this corner.
+TOP_REACH_MM = 277.0
 AUTO_SOURCE = 'auto_wrist_camera_initial_pose'        # common/block_layout.estimate_layout
 STEP_KEYS = dict(x=('w', 's'), y=('a', 'd'), z=('up', 'down'))  # (+, -), Mirobot_data/README.md table
 MOTION_KEYS = {'w', 's', 'a', 'd', 'up', 'down', 'left', 'right', 'q'}
@@ -97,6 +101,12 @@ def plan_pick(color, block_cm, close_z=CLOSE_Z, limits=MIROBOT_CARTESIAN_LIMITS_
         if not lo <= value <= hi:
             raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
                              '(common/workspace.py)')
+    # Y first at the initial X, then X: both corners of the path at the top height must be reachable.
+    for x, y in ((INITIAL_POSE[0], target[1]), target[:2]):
+        if math.hypot(x, y) > TOP_REACH_MM:
+            raise ValueError(f'{color}: path point X {x:.2f} Y {y:.2f} at Z {INITIAL_POSE[2]} is '
+                             f'{math.hypot(x, y):.1f} mm from the base axis, beyond the {TOP_REACH_MM:g} mm the arm '
+                             'reaches at that height. Move the block closer to the robot or nearer the centre line.')
     return Plan(color, (x_cm, y_cm), tuple(round(v, 2) for v in fitted), target, ys, xs, down)
 
 
@@ -237,7 +247,7 @@ class AutoKeyboard:
     """
 
     def __init__(self, color, measure, close_z=CLOSE_Z, ask=ask_terminal, gaps=None, gripper_seconds=1.0,
-                 physical=None, on_layout=None, clock=time.perf_counter, say=print):
+                 physical=None, on_layout=None, clock=time.perf_counter, say=print, start_on_motion=False):
         if color not in COLORS:
             raise ValueError(f'color must be one of {COLORS}')
         close_z_steps(close_z)
@@ -245,6 +255,9 @@ class AutoKeyboard:
         self.gaps = dict(GAPS_S, **(gaps or {}))
         self.gripper_seconds, self.physical, self.on_layout = gripper_seconds, physical, on_layout
         self.clock, self.say = clock, say
+        # start_on_motion: no F8; teleop starts recording at the first move command (multicamera_dataset.md)
+        self.start_on_motion = start_on_motion
+        self.take_seen = False  # this take's recording has started (a later not-started means RESET)
         self.session = None
         self.phase = 'open'
         self.keys = set()
@@ -261,7 +274,9 @@ class AutoKeyboard:
         self.keys.clear()
         if self.physical is not None and self.physical.stop_requested():
             raise AutoStop('Esc: automatic run stopped (a 5 mm step already sent may still finish).')
-        if self.phase in RECORDING_PHASES and not self.session.started:
+        if self.session.started:
+            self.take_seen = True
+        if self.phase in RECORDING_PHASES and self.take_seen and not self.session.started:
             self._after_reset()
             return
         getattr(self, '_' + self.phase)(self.clock())
@@ -272,7 +287,7 @@ class AutoKeyboard:
         if key not in self.keys:
             return False
         self.keys.discard(key)
-        if key in MOTION_KEYS and self.phase in RECORDING_PHASES and not self.session.started:
+        if key in MOTION_KEYS and self.phase in RECORDING_PHASES and self.take_seen and not self.session.started:
             return False  # RESET in this tick: never step away from the re-synced initial pose
         return True
 
@@ -326,7 +341,8 @@ class AutoKeyboard:
         self.phase = 'start'
 
     def _start(self, now):
-        self.press('f8', now)
+        if not self.start_on_motion:
+            self.press('f8', now)
         self.f8_time = now
         self.run_index = self.run_done = self.lift_presses = 0
         self.phase = 'moves'
@@ -391,6 +407,7 @@ class AutoKeyboard:
 
     def _after_reset(self):
         self.resets += 1
+        self.take_seen = False
         self.phase = 'open'
         choice = self.ask('[auto] RESET — 이번 녹화를 지우고 초기 자세로 돌아왔다. 다음에 집게를 연다 '
                           '(S40). 집게에 블록이 있으면 손으로 받친다. 블록 배치를 확인한다.', can_run=True)
@@ -401,6 +418,7 @@ class AutoKeyboard:
         return dict(mode='virtual_keyboard', doc='docs/W11/AUTO_COLLECT.md', close_z=self.close_z,
                     step_mm=STEP_MM, fit_mm_from_cm=dict(x=FIT_X, y=FIT_Y), gaps_s=self.gaps,
                     gripper_seconds=self.gripper_seconds, randomization=None,
+                    recording_start='first motion command' if self.start_on_motion else 'F8 before the first gap',
                     after_recording='lower to close Z, open, rise, initial pose (D7)',
                     measurements=self.measurements, resets=self.resets,
                     plan=None if self.plan is None else self.plan.as_dict())
@@ -411,12 +429,14 @@ def write_auto_layout(out, doc, rgb, plan):
     from .capture_storage import write_image
     import cv2
     out = Path(out)
-    write_image(out/'auto_layout.png', cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
-    match = re.match(r'(L\d+)_', out.name)
+    camera = 'wrist_camera/' if (out/'wrist_camera').is_dir() else ''  # two cameras: wrist files in its folder
+    write_image(out/f'{camera}auto_layout.png', cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+    match = re.match(r'([A-Z]+\d+)_', out.name)  # L31_red (W11), T1_red (two cameras)
     layout = dict(layout_id=match.group(1) if match else out.name, target=plan.color, unit='cm',
                   blocks=doc['blocks'], blocks_mat_cm=doc['blocks_mat_cm'],
-                  yaw_mod_90_deg=doc.get('yaw_mod_90_deg'), photo='rgb/00000000.png',
-                  measured_photo='auto_layout.png', estimated=True, source=doc['source'],
+                  yaw_mod_90_deg=doc.get('yaw_mod_90_deg'),
+                  photo=f'{camera}rgb/00000000.png',
+                  measured_photo=f'{camera}auto_layout.png', estimated=True, source=doc['source'],
                   coordinate_frame=dict(id='paper_top_border_zero_Xup_Yleft_cm', robot_base_center_cm=[-30, 0]),
                   real_success=None, measured_at=datetime.now().astimezone().isoformat(timespec='seconds'),
                   auto_measurement=dict(paper_xy_cm=doc.get('paper_xy_cm'), fit_rms_px=doc.get('fit_rms_px'),

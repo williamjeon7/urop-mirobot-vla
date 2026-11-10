@@ -13,13 +13,80 @@ import time
 from pathlib import Path
 
 
+
+class Stream:
+    """One D405 RGB stream saving folder/rgb/*.png + folder/frames.jsonl while recording is set."""
+
+    def __init__(self, name, serial, folder, color_profile):
+        self.name, self.serial, self.folder, self.color_profile = name, serial, Path(folder), color_profile
+        self.pipe = None
+        self.ready, self.first_recorded_frame = threading.Event(), threading.Event()
+        self.set_aside = queue.Queue()  # RESET requests; only this stream's thread touches its frame files
+        self.thread = None
+
+
+def open_stream(rs, stream, width, height, fps):
+    """Start the stream, let auto exposure/WB settle, lock supported controls; return its metadata."""
+    pipe, config = rs.pipeline(), rs.config()
+    config.enable_device(stream.serial)
+    config.enable_stream(rs.stream.color, width, height, rs.format.rgb8, fps)
+    profile = pipe.start(config)
+    stream.pipe = pipe
+    color_profile = stream.color_profile
+    info = {}
+    intr = profile.get_stream(rs.stream.color).as_video_stream_profile().get_intrinsics()
+    info['intrinsics'] = dict(width=intr.width, height=intr.height, fx=intr.fx, fy=intr.fy,
+                              ppx=intr.ppx, ppy=intr.ppy, coeffs=intr.coeffs, model=str(intr.model))
+    # Auto exposure/WB settle before recording; lock supported controls.
+    for _ in range(45):
+        pipe.wait_for_frames(2000)
+    locked = {}
+    for sensor in profile.get_device().query_sensors():
+        for auto, value in [(rs.option.enable_auto_exposure, rs.option.exposure),
+                            (rs.option.enable_auto_white_balance, rs.option.white_balance)]:
+            if sensor.supports(auto) and sensor.supports(value):
+                measured = (color_profile['camera_options'].get(str(value), sensor.get_option(value))
+                            if color_profile else sensor.get_option(value))
+                sensor.set_option(auto, 0)
+                sensor.set_option(value, measured)
+                locked[str(value)] = measured
+        for option in [rs.option.gain, rs.option.gamma, rs.option.saturation,
+                       rs.option.brightness, rs.option.contrast, rs.option.hue, rs.option.sharpness]:
+            if sensor.supports(option):
+                measured = sensor.get_option(option)
+                if color_profile and str(option) in color_profile['camera_options']:
+                    measured = color_profile['camera_options'][str(option)]
+                    sensor.set_option(option, measured)
+                locked[str(option)] = measured
+    info['locked_camera_options'] = locked
+    if color_profile:
+        for key, value in color_profile['camera_options'].items():
+            if key not in locked or abs(locked[key]-value) > max(1, abs(value)*.001):
+                raise ValueError(f'{stream.name} D405 {stream.serial}: cannot reproduce the colour-profile '
+                                 'camera settings.')
+        # Discard buffered frames from before the profile settings took effect.
+        # The SDK option readback can update before delivered RGB frames do.
+        for _ in range(15):
+            pipe.wait_for_frames(2000)
+        info['profile_settle_frames'] = 15
+    return info
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--list', action='store_true', help='List RealSense devices and RGB profiles; no robot motion')
     output = p.add_mutually_exclusive_group()
     output.add_argument('--out', type=Path, help='Explicit new episode folder (e.g. chart_001)')
     output.add_argument('--out-root', type=Path, help='Numbered episode parent; default docs/W9/data/raw')
+    output.add_argument('--trial-root', type=Path,
+                        help='Two-camera trials: record into the next free <root>/T<n>_<colour> '
+                             '(deleted whole trials are renumbered first). Mirobot_data/W11/multicamera_dataset.md')
     p.add_argument('--serial', help='D405 serial; required if more than one D405 is connected')
+    p.add_argument('--external-serial',
+                   help='Second D405 (fixed external view) recorded into <out>/external/ on the same clock '
+                        'and the same start/stop; requires --serial for the wrist camera')
+    p.add_argument('--external-color-profile', type=Path,
+                   help='Classic Mini profile of the --external-serial camera (e.g. classic_mini_270733.json)')
     p.add_argument('--width', type=int, default=640)
     p.add_argument('--height', type=int, default=480)
     p.add_argument('--fps', type=int, default=30)
@@ -39,6 +106,9 @@ def main():
                    help='With --teleop: measure the blocks at the initial pose and press the W10 human key '
                         'sequence automatically (docs/W11/AUTO_COLLECT.md). Without --execute: plan only, '
                         'the robot is only queried with ?')
+    p.add_argument('--start-on-motion', action='store_true',
+                   help='With --teleop: start recording at the first robot motion command instead of F8 '
+                        '(end unchanged: 3 s after the first upward Z command after the grip)')
     p.add_argument('--close-z', type=float, default=70.72,
                    help='--auto: closing Z in mm, one of 230.72 - 5k (default 70.72, decision D6)')
     p.add_argument('--mapping-gcode', type=Path, help='Coordinate mapping header only; not executed in teleop mode')
@@ -60,6 +130,12 @@ def main():
     if not all(__import__('math').isfinite(v) and v > 0 for v in
                (a.auto_stop_seconds, a.pickup_timeout, a.episode_timeout)):
         p.error('Auto-stop and timeout durations must be finite positive seconds.')
+    if a.start_on_motion and not a.teleop:
+        p.error('--start-on-motion needs --teleop (the robot commands start the recording).')
+    if a.external_color_profile and not a.external_serial:
+        p.error('--external-color-profile requires --external-serial.')
+    if a.external_serial and (not a.serial or a.serial == a.external_serial):
+        p.error('--external-serial needs --serial (the wrist D405), and the two serials must differ.')
     layout_inputs = None
     if a.layout_photo and not a.layout:
         p.error('--layout-photo requires --layout with all three measured block centres.')
@@ -142,35 +218,60 @@ def main():
                 for row in profiles:
                     print('  RGB profile:', row)
         return
-    candidates = [d for d in devices if 'D405' in d.get_info(rs.camera_info.name)
-                  and (not a.serial or d.get_info(rs.camera_info.serial_number) == a.serial)]
+    d405 = {d.get_info(rs.camera_info.serial_number) for d in devices if 'D405' in d.get_info(rs.camera_info.name)}
+    candidates = [s for s in sorted(d405) if not a.serial or s == a.serial]
     if len(candidates) != 1:
         p.error(f'Expected one D405, found {len(candidates)}. Check USB / --serial / --list.')
-    dev = candidates[0]
-    serial_number = dev.get_info(rs.camera_info.serial_number)
-    from .capture_storage import clear_take, reserve_episode, write_image
+    serial_number = candidates[0]
+    if a.external_serial and a.external_serial not in d405:
+        p.error(f'External D405 {a.external_serial} not connected (found {sorted(d405)}).')
+    from .capture_storage import (EXTERNAL_FOLDER, WRIST_FOLDER, clear_take, compact_trials, next_trial_name,
+                                  reserve_episode, reserve_trial, write_image)
+    from .color_calibration import load_profile
+
+    def checked_profile(path, serial):
+        if not path:
+            return None
+        loaded = load_profile(path)
+        if (loaded['camera_serial'] != serial or
+                (loaded['width'], loaded['height'], loaded['fps']) != (a.width, a.height, a.fps)):
+            raise ValueError(f'Colour profile {path} camera / resolution / fps differs from D405 {serial} '
+                             f'{a.width}x{a.height}@{a.fps}.')
+        return loaded
+    # Check both profiles before any folder is created.
+    color_profile = checked_profile(a.color_profile, serial_number)
+    external_profile = checked_profile(a.external_color_profile, a.external_serial)
     if plan_only:
         # Nothing is recorded: work in a temporary folder so the real --execute run can use --out.
         import tempfile
-        a.out = Path(tempfile.mkdtemp(prefix='auto_plan_')) / (a.out.name if a.out else 'plan')
-    if a.out is None:
+        name = a.out.name if a.out else 'plan'
+        if a.trial_root:
+            if a.trial_root.is_dir():
+                compact_trials(a.trial_root)
+            name = next_trial_name(a.trial_root, a.color)
+            print(f'trial: --execute would record {a.trial_root / name}', flush=True)
+        a.out, a.trial_root = Path(tempfile.mkdtemp(prefix='auto_plan_')) / name, None
+    if a.trial_root:
+        a.out = reserve_trial(a.trial_root, a.color)
+    elif a.out is None:
         a.out = reserve_episode(a.out_root or Path(__file__).resolve().parents[1] / 'data' / 'raw')
     else:
         a.out.mkdir(parents=True, exist_ok=False)  # never overwrite an episode
     print('Recording folder:', a.out, flush=True)
-    (a.out / 'rgb').mkdir()
     source_gcode = a.mapping_gcode if a.teleop else a.gcode
     if source_gcode:
         shutil.copyfile(source_gcode, a.out / 'source.gcode')
         shutil.copyfile(a.reference, a.out / 'reference.jsonl')
-    color_profile = None
-    if a.color_profile:
-        from .color_calibration import load_profile
-        color_profile = load_profile(a.color_profile)
-        if (color_profile['camera_serial'] != serial_number or
-                (color_profile['width'], color_profile['height'], color_profile['fps']) != (a.width, a.height, a.fps)):
-            raise ValueError('Colour profile camera / resolution / fps differs from requested capture.')
-        shutil.copyfile(a.color_profile, a.out / 'color_profile.json')
+    # One camera: rgb/ + frames.jsonl at the top (as before). Two cameras: one folder per camera.
+    two = bool(a.external_serial)
+    streams = [Stream('wrist', serial_number, a.out / WRIST_FOLDER if two else a.out, color_profile)]
+    if two:
+        streams.append(Stream('external', a.external_serial, a.out / EXTERNAL_FOLDER, external_profile))
+    for stream, profile_path in zip(streams, (a.color_profile, a.external_color_profile)):
+        (stream.folder / 'rgb').mkdir(parents=True)
+        if profile_path:
+            shutil.copyfile(profile_path, stream.folder / 'color_profile.json')
+    wrist = streams[0]
     clock_ns = time.perf_counter_ns()
     from datetime import datetime
     meta = dict(format='w9-d405/1', clock='perf_counter_ns, shared process', clock_ns=clock_ns,
@@ -182,6 +283,19 @@ def main():
                 robot_port=a.port,
                 packages={n: importlib.metadata.version(n) for n in
                           ['pyrealsense2', 'numpy', 'opencv-python', 'pyserial', 'h5py']})
+    camera_docs = {}
+    if two:
+        # Same process clock and the same recording on/off for both cameras (multicamera_dataset.md).
+        meta['cameras'] = {s.name: dict(folder=s.folder.name, serial=s.serial,
+                                        review_mp4=f'{s.folder.name}/{s.folder.name}.mp4') for s in streams}
+        for stream in streams:
+            camera_docs[stream.name] = dict(
+                camera=stream.name, serial=stream.serial,
+                role='wrist (forearm) view; block measurement' if stream is wrist else 'fixed external view',
+                width=a.width, height=a.height, fps_requested=a.fps, frames='frames.jsonl', images='rgb/',
+                color_profile='color_profile.json' if stream.color_profile else None,
+                clock='perf_counter_ns, shared process; t_s = seconds since ../metadata.json clock_ns',
+                timestamp_basis='host receipt; NOT exposure time', review_mp4=f'{stream.folder.name}.mp4')
     if a.teleop:
         meta['homing'] = '$H at start and q exit' if a.homing else 'skipped; initial-pose move only'
         meta['discarded_takes'] = 0  # RESET count; robot.jsonl has a capture_reset mark for each
@@ -193,120 +307,94 @@ def main():
         from .layout_record import create_layout
         coordinates, photo = layout_inputs
         create_layout(a.out, coordinates, photo, target=a.color)
-    pipe, config = rs.pipeline(), rs.config()
-    config.enable_device(serial_number)
-    config.enable_stream(rs.stream.color, a.width, a.height, rs.format.rgb8, a.fps)
-    stop, ready = threading.Event(), threading.Event()
-    recording, first_recorded_frame = threading.Event(), threading.Event()
+    stop = threading.Event()
+    recording = threading.Event()  # one switch for every camera: they start and stop together
     from .recording_controls import RecordingControls
     controls = RecordingControls() if a.teleop else None
     if not a.teleop:
         recording.set()
     errors = queue.Queue()
-    profile = None
-    worker = None
     preview_title = 'D405 live - recording controls' if a.teleop else 'D405 - Esc stops capture'
-    set_aside = queue.Queue()  # RESET requests; only the camera thread touches frame files
     latest = None
     if a.auto:
         from .auto_pick import LatestFrame
-        latest = LatestFrame()  # newest raw frame for the block measurement at the initial pose
-    def camera_loop():
+        latest = LatestFrame()  # newest raw wrist frame for the block measurement at the initial pose
+    def camera_loop(stream):
         log = None
+        main_view = stream is wrist  # the preview window and the block measurement use the wrist camera only
+        preview = a.preview and main_view
         try:
-            if a.preview:
+            if preview:
                 cv2.namedWindow(preview_title)
                 if controls:
                     cv2.setMouseCallback(preview_title, controls.mouse)
-            log = (a.out / 'frames.jsonl').open('x', encoding='utf-8')
+            log = (stream.folder / 'frames.jsonl').open('x', encoding='utf-8')
             index = 0
             while not stop.is_set():
                 try:
-                    request = set_aside.get_nowait()
+                    request = stream.set_aside.get_nowait()
                 except queue.Empty:
                     request = None
                 if request is not None:
                     # RESET: delete the discarded take and restart numbering at 0.
                     log.close()
-                    clear_take(a.out)
-                    log = (a.out / 'frames.jsonl').open('x', encoding='utf-8')
+                    clear_take(stream.folder)
+                    log = (stream.folder / 'frames.jsonl').open('x', encoding='utf-8')
                     index = 0
                     request['done'].set()
-                frames = pipe.wait_for_frames(2000)
+                frames = stream.pipe.wait_for_frames(2000)
                 receipt_ns = time.perf_counter_ns()
                 frame = frames.get_color_frame()
                 if not frame:
                     continue
                 image = np.asanyarray(frame.get_data())
-                if latest is not None and not recording.is_set():
+                if main_view and latest is not None and not recording.is_set():
                     latest.update(receipt_ns, image)  # measured before F8 only; no extra work while saving
                 if recording.is_set():
                     name = f'rgb/{index:08d}.png'
-                    write_image(a.out / name, cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+                    write_image(stream.folder / name, cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
                     log.write(json.dumps(dict(file=name, t_s=(receipt_ns-clock_ns)/1e9,
                                              device_ms=frame.get_timestamp(),
                                              domain=str(frame.get_frame_timestamp_domain()),
                                              number=frame.get_frame_number())) + '\n')
                     log.flush()
-                    first_recorded_frame.set()
+                    stream.first_recorded_frame.set()
                     index += 1
-                ready.set()
-                if a.preview:
+                stream.ready.set()
+                if preview:
                     from .color_calibration import apply_rgb
                     view = cv2.cvtColor(apply_rgb(image, color_profile), cv2.COLOR_RGB2BGR)
                     cv2.imshow(preview_title, controls.draw(view) if controls else view)
                     if cv2.waitKey(1) & 0xff == 27:
                         stop.set()
         except Exception as e:
-            errors.put(e)
+            errors.put(RuntimeError(f'{stream.name} D405 {stream.serial}: {type(e).__name__}: {e}'))
             stop.set()
         finally:
             if log is not None:
                 log.close()
-            if a.preview:
+            if preview:
                 cv2.destroyAllWindows()
     try:
-        profile = pipe.start(config)
-        color_stream_profile = profile.get_stream(rs.stream.color).as_video_stream_profile()
-        intr = color_stream_profile.get_intrinsics()
-        meta['intrinsics'] = dict(width=intr.width, height=intr.height, fx=intr.fx, fy=intr.fy,
-                                  ppx=intr.ppx, ppy=intr.ppy, coeffs=intr.coeffs, model=str(intr.model))
-        # Auto exposure/WB settle before recording; lock supported controls.
-        for _ in range(45):
-            pipe.wait_for_frames(2000)
-        locked = {}
-        for sensor in profile.get_device().query_sensors():
-            for auto, value in [(rs.option.enable_auto_exposure, rs.option.exposure),
-                                (rs.option.enable_auto_white_balance, rs.option.white_balance)]:
-                if sensor.supports(auto) and sensor.supports(value):
-                    measured = (color_profile['camera_options'].get(str(value), sensor.get_option(value))
-                                if color_profile else sensor.get_option(value))
-                    sensor.set_option(auto, 0)
-                    sensor.set_option(value, measured)
-                    locked[str(value)] = measured
-            for option in [rs.option.gain, rs.option.gamma, rs.option.saturation,
-                           rs.option.brightness, rs.option.contrast, rs.option.hue, rs.option.sharpness]:
-                if sensor.supports(option):
-                    measured = sensor.get_option(option)
-                    if color_profile and str(option) in color_profile['camera_options']:
-                        measured = color_profile['camera_options'][str(option)]
-                        sensor.set_option(option, measured)
-                    locked[str(option)] = measured
-        meta['locked_camera_options'] = locked
-        if color_profile:
-            for key, value in color_profile['camera_options'].items():
-                if key not in locked or abs(locked[key]-value) > max(1, abs(value)*.001):
-                    raise ValueError('Cannot reproduce the colour-profile camera settings.')
-            # Discard buffered frames from before the profile settings took effect.
-            # The SDK option readback can update before delivered RGB frames do.
-            for _ in range(15):
-                pipe.wait_for_frames(2000)
-            meta['profile_settle_frames'] = 15
-        save_meta()
-        worker = threading.Thread(target=camera_loop, name='d405-capture')
-        worker.start()
-        if not ready.wait(10) or stop.is_set():
-            raise RuntimeError('Camera did not become ready.')
+        for stream in streams:
+            info = open_stream(rs, stream, a.width, a.height, a.fps)
+            if stream is wrist:
+                meta.update(info)  # top-level fields stay the wrist camera's, as in one-camera recordings
+            size = (info['intrinsics']['width'], info['intrinsics']['height'])
+            if size != (a.width, a.height):  # both cameras must deliver the same, requested resolution
+                raise RuntimeError(f'{stream.name} D405 {stream.serial} delivers {size[0]}x{size[1]}, '
+                                   f'not {a.width}x{a.height}.')
+            if two:
+                camera_docs[stream.name].update(info)
+                (stream.folder / 'camera.json').write_text(
+                    json.dumps(camera_docs[stream.name], indent=2, ensure_ascii=False), encoding='utf-8')
+            save_meta()
+        for stream in streams:
+            stream.thread = threading.Thread(target=camera_loop, args=(stream,), name=f'd405-{stream.name}')
+            stream.thread.start()
+        for stream in streams:
+            if not stream.ready.wait(10) or stop.is_set():
+                raise RuntimeError(f'{stream.name} D405 {stream.serial} did not become ready.')
         if plan_only:
             from .auto_pick import plan_only_report
             print(plan_only_report(a.port, latest, a.color, a.close_z, a.gripper_seconds, a.out), flush=True)
@@ -314,36 +402,46 @@ def main():
         if a.teleop:
             from .teleop import run
             def start_recording():
-                first_recorded_frame.clear()  # every take (also after RESET) waits for its own frame
+                for stream in streams:
+                    stream.first_recorded_frame.clear()  # every take (also after RESET) waits for its own frame
                 recording.set()
-                if not first_recorded_frame.wait(5) or stop.is_set():
-                    raise RuntimeError('Camera did not save a frame after recording started.')
+                for stream in streams:
+                    if not stream.first_recorded_frame.wait(5) or stop.is_set():
+                        raise RuntimeError(f'{stream.name} D405 did not save a frame after recording started.')
             def discard_take():
                 recording.clear()  # RESET: stop saving frames of the discarded take
                 meta['discarded_takes'] += 1
-                request = dict(number=meta['discarded_takes'], done=threading.Event())
-                set_aside.put(request)  # the camera thread deletes the discarded frames
-                if not request['done'].wait(10) or stop.is_set():
-                    raise RuntimeError('Camera did not clear the discarded take.')
+                requests = [dict(number=meta['discarded_takes'], done=threading.Event()) for _ in streams]
+                for stream, request in zip(streams, requests):
+                    stream.set_aside.put(request)  # each camera thread deletes its own discarded frames
+                for stream, request in zip(streams, requests):
+                    if not request['done'].wait(10) or stop.is_set():
+                        raise RuntimeError(f'{stream.name} D405 did not clear the discarded take.')
             meta['teleop_recording_mode'] = 'buttons_or_f8_f9_after_initial_idle'
+            meta['recording_start'] = 'first_motion_command' if a.start_on_motion else 'f8'
             keyboard = physical = None
             if a.auto:
                 from .auto_pick import AutoKeyboard, PhysicalKeys, frame_measure, write_auto_layout
                 physical = PhysicalKeys() if os.name == 'nt' else None  # Esc stop, F10 RESET
                 keyboard = AutoKeyboard(a.color, frame_measure(latest), close_z=a.close_z,
                                         gripper_seconds=a.gripper_seconds, physical=physical,
+                                        start_on_motion=a.start_on_motion,
                                         on_layout=lambda doc, rgb, plan: write_auto_layout(a.out, doc, rgb, plan))
                 meta['teleop_recording_mode'] = 'auto_virtual_keyboard'
                 print('AUTO: keys come from the plan, not the keyboard. Esc stops, F10/RESET discards the take.')
             else:
                 print('Live preview during homing. After initial Idle: START/F8, STOP/F9, '
                       'RESET discards the take, q saves and exits.')
+            if len(streams) > 1:
+                print(f'Cameras: wrist {serial_number} -> {WRIST_FOLDER}/, external {a.external_serial} -> '
+                      f'{EXTERNAL_FOLDER}/ (same start/stop).', flush=True)
             try:
                 run(a.out, clock_ns, stop, a.initial_s, port=a.port, controls=controls,
                     on_start=start_recording, on_end=recording.clear,
                     on_reset=discard_take, skip_homing=not a.homing,
                     auto_stop_seconds=a.auto_stop_seconds, pickup_timeout=a.pickup_timeout,
-                    episode_timeout=a.episode_timeout, closed_s=a.closed_s, keyboard=keyboard)
+                    episode_timeout=a.episode_timeout, closed_s=a.closed_s, keyboard=keyboard,
+                    start_on_motion=a.start_on_motion)
             finally:
                 if keyboard is not None:
                     meta['auto_collect'] = keyboard.summary()
@@ -362,10 +460,12 @@ def main():
         raise
     finally:
         stop.set()
-        if worker:
-            worker.join(timeout=5)
-        if profile:
-            pipe.stop()
+        for stream in streams:
+            if stream.thread:
+                stream.thread.join(timeout=5)
+        for stream in streams:
+            if stream.pipe is not None:
+                stream.pipe.stop()
         if not errors.empty():
             meta['complete'] = False
             meta['error'] = str(errors.get())
@@ -380,7 +480,13 @@ def main():
         raise RuntimeError(meta.get('error', 'Incomplete capture'))
     print('Saved:', a.out, '(real_success still needs review)')
     from .preview import create_review
-    create_review(a.out)
+    if two:
+        from .preview import shared_fps
+        fps = shared_fps([s.folder for s in streams])  # same resolution and same MP4 frame rate
+        for stream in streams:
+            create_review(stream.folder, out=stream.folder / f'{stream.folder.name}.mp4', fps=fps)
+    else:
+        create_review(a.out)
 
 
 if __name__ == '__main__':

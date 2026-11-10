@@ -26,7 +26,7 @@ SCRIPT_POSE = ('current_x', 'current_y', 'current_z', 'current_a', 'current_b', 
 class TeleopSession:
     def __init__(self, out, clock_ns, stop, initial_s, port=None, keyboard=None,
                  controls=None, on_start=None, on_end=None, on_reset=None, skip_homing=False, auto_stop_seconds=3.0,
-                 pickup_timeout=15.0, episode_timeout=120.0, lift_mm=10.0, closed_s=60):
+                 pickup_timeout=15.0, episode_timeout=120.0, lift_mm=10.0, closed_s=60, start_on_motion=False):
         self.out, self.clock_ns, self.stop = out, clock_ns, stop
         self.initial_s = initial_s
         self.port, self.keyboard = port, keyboard
@@ -34,6 +34,9 @@ class TeleopSession:
         self.on_reset, self.skip_homing = on_reset, skip_homing
         self.auto_stop_seconds, self.pickup_timeout = auto_stop_seconds, pickup_timeout
         self.episode_timeout, self.lift_mm, self.closed_s = episode_timeout, lift_mm, closed_s
+        # True: the first motion command after the initial pose starts recording instead of F8
+        # (Mirobot_data/W11/multicamera_dataset.md). The end condition is unchanged.
+        self.start_on_motion = start_on_motion
         self.take_started = self.close_time = self.close_z = self.lift_command_time = None
         self.lift_stable = 0
         self.lift_motion_complete = False
@@ -160,6 +163,8 @@ class TeleopSession:
             raise RuntimeError('Serial recording failed') from self.failure
         if self.stop.is_set():
             raise RuntimeError('Camera capture stopped; no further commands sent.')
+        if self.start_on_motion and self.initial_ready and not self.started and self.is_motion(command):
+            self.start_capture(trigger='motion', cmd=command)  # frames saved before this move is sent
         request = dict(cmd=command, done=threading.Event(), ok=False)
         self.requests.put(request)
         while not request['done'].wait(.05):
@@ -233,7 +238,13 @@ class TeleopSession:
         self.controls.set_state('ready')
         print('=== HOMING / INITIAL MOVE COMPLETE - click START REC or press F8 ===', flush=True)
 
-    def start_capture(self):
+    def is_motion(self, command):
+        """A G0 that leaves the last acknowledged pose (gripper and ? commands are not motion)."""
+        goal = pose_of(command)
+        return goal is not None and (self.last_motion is None or
+                                     any(abs(g-c) > 1e-6 for g, c in zip(goal, self.last_motion)))
+
+    def start_capture(self, **mark):
         if self.started or (self.controls is not None and not self.initial_ready):
             return
         if self.controls:
@@ -241,7 +252,7 @@ class TeleopSession:
         if self.on_start:
             self.on_start()
         self.take_started = time.perf_counter()
-        self.emit('capture_start')
+        self.emit('capture_start', **mark)
         self.started = True
         if self.controls:
             self.controls.set_state('recording')
@@ -328,6 +339,7 @@ class TeleopSession:
             return
         if self.controls:
             self.controls.set_state('resetting')
+        self.initial_ready = False  # the return move below must not start a recording (start_on_motion)
         discarded = self.started
         if discarded and self.on_reset:
             self.on_reset()  # stop saving frames before the reset mark

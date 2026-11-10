@@ -72,9 +72,11 @@ def main():
     if not meta.get('complete') or not meta.get('robot'):
         raise ValueError('Incomplete capture.')
     ref = read_jsonl(a.episode/'reference.jsonl')[0]['meta']
-    frames = read_jsonl(a.episode/'frames.jsonl')
+    from .capture_storage import wrist_dir
+    camera = wrist_dir(a.episode)  # wrist_camera/ in two-camera recordings
+    frames = read_jsonl(camera/'frames.jsonl')
     from .color_calibration import load_profile
-    profile_path = a.episode/'color_profile.json'
+    profile_path = camera/'color_profile.json'
     color_profile = load_profile(profile_path) if profile_path.is_file() else None
     with np.load(a.episode/'aligned.npz', allow_pickle=False) as aligned:
         aligned = {k: aligned[k] for k in aligned.files}
@@ -112,7 +114,7 @@ def main():
             gaps.append([dp*1000*settings['scale'], dq])
             # obs[k] BEFORE action[k]; next physical pose is the action target.
             primary.append(np.flipud(obs['agentview_image']).copy())
-            wrists.append(wrist_image(a.episode/frames[int(aligned['frame_indices'][k])]['file'], a.rotate, color_profile))
+            wrists.append(wrist_image(camera/frames[int(aligned['frame_indices'][k])]['file'], a.rotate, color_profile))
             action = servo_action(obs['robot0_eef_pos'], current_q, pos[k+1], tuple(quat[k+1]), float(grip))
             actions.append(action)
             obs, _, _, _ = env.step(action)

@@ -21,9 +21,10 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from docs.W9.d405.capture_storage import wrist_dir
 from docs.W9.d405.prepare import input_hashes_match, read_jsonl
 
-NAME = re.compile(r"(L\d+)_(red|green|blue)(?:_\d+)?")
+NAME = re.compile(r"([A-Z]+\d+)_(red|green|blue)(?:_\d+)?")  # L31_red, T1_red (two cameras)
 
 
 def read_json(path: Path):
@@ -37,10 +38,11 @@ def inspect(ep: Path, max_frame_ms: float, max_gap_ms: float) -> dict:
     result = read_json(ep / "capture_result.json") or {}
     layout = read_json(ep / "layout.json")
     report = read_json(ep / "alignment_report.json")
-    frames = read_jsonl(ep / "frames.jsonl") if (ep / "frames.jsonl").exists() else []
+    cam = wrist_dir(ep)  # wrist_camera/ in two-camera recordings
+    frames = read_jsonl(cam / "frames.jsonl") if (cam / "frames.jsonl").exists() else []
     events = read_jsonl(ep / "robot.jsonl") if (ep / "robot.jsonl").exists() else []
     ref = read_jsonl(ep / "reference.jsonl")[0].get("meta", {}) if (ep / "reference.jsonl").exists() else {}
-    pngs = len(list((ep / "rgb").glob("*.png"))) if (ep / "rgb").is_dir() else 0
+    pngs = len(list((cam / "rgb").glob("*.png"))) if (cam / "rgb").is_dir() else 0
     states = [e for e in events if e.get("kind") == "state"]
     after = max((e["t_s"] for e in events if e.get("kind") == "capture_reset"), default=float("-inf"))
     starts = [e["t_s"] for e in events if e.get("kind") == "capture_start" and e["t_s"] > after]

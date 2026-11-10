@@ -16,6 +16,7 @@ import numpy as np
 
 from common.proprio import settings_from_gcode
 from .action_labels import follow_actions
+from .capture_storage import wrist_dir
 from .color_calibration import load_profile
 from .export_hdf5 import wrist_image
 from .prepare import input_hashes, input_hashes_match, read_jsonl
@@ -86,11 +87,12 @@ def export_episode(episode, out, target, real_success=False, rotate=0,
             not np.allclose(np.diff(aligned['times']), .05, atol=1e-7) or
             not all(np.isfinite(v).all() for v in aligned.values())):
         raise ValueError('Invalid aligned timeline or state arrays.')
-    frames = read_jsonl(episode/'frames.jsonl')
+    camera = wrist_dir(episode)  # wrist_camera/ in two-camera recordings
+    frames = read_jsonl(camera/'frames.jsonl')
     indices = aligned['frame_indices']
     if not np.issubdtype(indices.dtype, np.integer) or np.min(indices) < 0 or np.max(indices) >= len(frames):
         raise ValueError('Frame index outside the recorded PNG timeline.')
-    profile = load_profile(episode/'color_profile.json')
+    profile = load_profile(camera/'color_profile.json')
     reference = read_jsonl(episode/'reference.jsonl')[0]['meta']
     settings = settings_from_gcode((episode/'source.gcode').read_text(encoding='utf-8'))
     actions, gaps, label_report = action_generator(aligned, reference, settings['scale'])
@@ -114,7 +116,7 @@ def export_episode(episode, out, target, real_success=False, rotate=0,
             for k, index in enumerate(indices):
                 index = int(index)
                 if index not in cache:
-                    source = episode/frames[index]['file']
+                    source = camera/frames[index]['file']
                     cache = {index: wrist_image(source, rotate, profile)}
                     png_hashes[frames[index]['file']] = hashlib.sha256(source.read_bytes()).hexdigest()
                 wrist[k] = cache[index]
