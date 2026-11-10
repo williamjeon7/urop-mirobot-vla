@@ -1,0 +1,470 @@
+"""Automatic pick recording: press the keys a person pressed in W10, computed from the measured blocks.
+
+배경: W11 데이터 수집 자동화(docs/W11/AUTO_COLLECT.md). 사람 조작 스크립트(robot/inverse_kinematics.py)와 teleop
+기록 코드는 그대로 두고, 키보드만 계산된 키를 누르는 객체(AutoKeyboard)로 바꾼다. 그래서 명령 생성·robot.jsonl
+기록·자동 종료·저장이 사람 시연과 같은 코드로 돈다.
+
+No serial port or camera opens just by importing this file.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import re
+import sys
+import threading
+import time
+from dataclasses import asdict, dataclass
+from datetime import datetime
+from pathlib import Path
+
+from common.workspace import MIROBOT_CARTESIAN_LIMITS_MM
+
+COLORS = ('red', 'green', 'blue')
+INITIAL_POSE = (198.67, 0.0, 230.72, 0.0, 0.0, 0.0)  # robot/inverse_kinematics.py initial G0
+STEP_MM = 5.0                                         # robot/inverse_kinematics.py step_linear
+CLOSE_Z = 70.72                                       # D6 (11/10)
+# W10 90 demos: closing X·Y (mm) from layout.json `blocks` (cm). docs/W11/AUTO_COLLECT.md 4-2
+FIT_X = (9.87, 292.7)
+FIT_Y = (10.15, -3.6)
+# W10 medians (s) before the first press of each run, docs/W11/AUTO_COLLECT.md 4-4. Presses inside a run
+# need no delay: the script loop (ok wait + 0.1 s sleep) already gives the human 0.17 s interval.
+GAPS_S = dict(start=1.09, y_to_x=0.74, to_down=0.84, down_to_close=0.61, close_to_lift=0.76)
+PLACE_START_S = 0.3   # after the recording ends, before lowering the block back (D7; not from W10)
+W10_PAPER_RANGE_CM = dict(x=(18.0, 27.0), y=(-10.0, 14.0))  # 세로·가로 covered by W10 and the fit
+YAW_WARN_DEG = 10.0   # the automatic path never turns the wrist
+AUTO_SOURCE = 'auto_wrist_camera_initial_pose'        # common/block_layout.estimate_layout
+STEP_KEYS = dict(x=('w', 's'), y=('a', 'd'), z=('up', 'down'))  # (+, -), Mirobot_data/README.md table
+MOTION_KEYS = {'w', 's', 'a', 'd', 'up', 'down', 'left', 'right', 'q'}
+KEY_WORDS = dict(w='w(앞)', s='s(뒤)', a='a(왼쪽)', d='d(오른쪽)', up='up', down='down', right='닫기')
+
+
+class AutoStop(RuntimeError):
+    """Esc or cancel. teleop.run marks an open take abnormal and closes the serial port."""
+
+
+def grid_steps(value, origin):
+    return math.floor((value - origin) / STEP_MM + 0.5)
+
+
+def close_z_steps(close_z):
+    """Down presses from the initial height; only 230.72 - 5k is reachable with keys (D6)."""
+    steps = (INITIAL_POSE[2] - close_z) / STEP_MM
+    if not math.isfinite(close_z) or abs(steps - round(steps)) > 1e-6 or round(steps) < 1:
+        raise ValueError(f'close Z {close_z} is not reachable with 5 mm keys from Z {INITIAL_POSE[2]}; '
+                         f'use {INITIAL_POSE[2]} - 5k such as 70.72')
+    zmin = MIROBOT_CARTESIAN_LIMITS_MM[2][0]
+    if close_z < zmin:
+        raise ValueError(f'close Z {close_z} is below the safe floor {zmin} mm (common/workspace.py)')
+    return int(round(steps))
+
+
+@dataclass(frozen=True)
+class Plan:
+    color: str
+    block_cm: tuple       # layout.json `blocks` frame (x = 세로 - 30, y = 가로)
+    fitted_mm: tuple      # FIT_X / FIT_Y before rounding
+    target_mm: tuple      # X, Y on the 5 mm grid, close Z
+    y_steps: int          # + = a (left)
+    x_steps: int          # + = w (away from the robot)
+    down_steps: int
+
+    def segments(self):
+        """Recording keys in order: (key, presses, gap name before the first press)."""
+        runs = []
+        if self.y_steps:
+            runs.append((STEP_KEYS['y'][self.y_steps < 0], abs(self.y_steps), 'start'))
+        if self.x_steps:
+            runs.append((STEP_KEYS['x'][self.x_steps < 0], abs(self.x_steps), 'y_to_x' if runs else 'start'))
+        runs.append(('down', self.down_steps, 'to_down' if runs else 'start'))
+        runs.append(('right', 1, 'down_to_close'))
+        return runs
+
+    def as_dict(self):
+        return dict(asdict(self), segments=[list(s) for s in self.segments()])
+
+
+def plan_pick(color, block_cm, close_z=CLOSE_Z, limits=MIROBOT_CARTESIAN_LIMITS_MM, fit=(FIT_X, FIT_Y)):
+    """fit: ((a, b) for X, (c, d) for Y); other fits only for checks such as docs/W11/step3_holdout.py."""
+    x_cm, y_cm = (float(v) for v in block_cm)
+    (ax, bx), (ay, by) = fit
+    fitted = (ax*x_cm + bx, ay*y_cm + by)
+    down = close_z_steps(close_z)
+    xs, ys = grid_steps(fitted[0], INITIAL_POSE[0]), grid_steps(fitted[1], INITIAL_POSE[1])
+    target = (round(INITIAL_POSE[0] + STEP_MM*xs, 2), round(INITIAL_POSE[1] + STEP_MM*ys, 2), round(close_z, 2))
+    for value, (lo, hi), name in zip(target, limits, 'XYZ'):
+        if not lo <= value <= hi:
+            raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+                             '(common/workspace.py)')
+    return Plan(color, (x_cm, y_cm), tuple(round(v, 2) for v in fitted), target, ys, xs, down)
+
+
+def layout_problems(doc, color):
+    """(errors that block the run, warnings to read before Enter) for an estimate_layout document."""
+    errors, warnings = [], []
+    if doc.get('source') != AUTO_SOURCE:
+        errors.append(f"not measured: {doc.get('errors') or doc.get('source')}")
+    for name, reason in (doc.get('errors') or {}).items():
+        if doc.get('source') == AUTO_SOURCE:
+            errors.append(f'{name}: {reason}')
+    for c in COLORS:
+        paper = (doc.get('paper_xy_cm') or {}).get(c)
+        if paper is None:
+            continue
+        (xlo, xhi), (ylo, yhi) = W10_PAPER_RANGE_CM['x'], W10_PAPER_RANGE_CM['y']
+        if not (xlo <= paper[0] <= xhi and ylo <= paper[1] <= yhi):
+            warnings.append(f'{c}: 매트 (가로 {paper[1]:.1f}, 세로 {paper[0]:.1f}) cm 가 W10 범위 '
+                            f'(가로 {ylo:g}..{yhi:g}, 세로 {xlo:g}..{xhi:g}) 밖 — 변환식을 확인하지 않은 곳')
+    yaw = (doc.get('yaw_mod_90_deg') or {}).get(color)
+    if yaw is not None and min(yaw, 90 - yaw) > YAW_WARN_DEG:
+        warnings.append(f'{color}: 블록이 {min(yaw, 90 - yaw):.0f}° 돌아가 있음 — 자동 경로는 손목을 돌리지 않는다')
+    return errors, warnings
+
+
+def describe(plan, doc, gripper_seconds):
+    mat = doc.get('blocks_mat_cm') or {}
+    lines = ['[auto] 측정 매트 (가로, 세로) cm: ' + '  '.join(
+        f'{c} ({mat[c][0]:.1f}, {mat[c][1]:.1f})' if mat.get(c) else f'{c} 없음' for c in COLORS)]
+    x, y, z = plan.target_mm
+    lines.append(f'[auto] 목표 {plan.color}: 식 X {plan.fitted_mm[0]:.2f} Y {plan.fitted_mm[1]:.2f} '
+                 f'-> 5 mm 칸 X {x:.2f} Y {y:.2f}, 닫는 Z {z:.2f}')
+    pose = list(INITIAL_POSE[:3])
+    steps = []
+    for key, count, _ in plan.segments():
+        if key == 'right':
+            steps.append('닫기')
+            continue
+        axis = next(a for a, keys in STEP_KEYS.items() if key in keys)
+        i = 'xyz'.index(axis)
+        start = pose[i]
+        pose[i] += STEP_MM*count*(1 if key == STEP_KEYS[axis][0] else -1)
+        steps.append(f'{KEY_WORDS[key]} {count}번 ({axis.upper()} {start:g} -> {pose[i]:g})')
+    lines.append('[auto] 녹화: ' + ' -> '.join(steps) + ' -> up (첫 올리기 3초 뒤 녹화 끝)')
+    lines.append(f'[auto] 녹화 뒤 (D7): down 으로 Z {z:.2f} -> 열기 -> {gripper_seconds:g}초 -> '
+                 f'Z {INITIAL_POSE[2]:g} -> 초기 자세')
+    return '\n'.join(lines)
+
+
+def drain_typed_ahead():
+    """Drop keys typed before the prompt: an Enter pressed during start-up must not confirm a plan unread.
+
+    L31_blue (11/10) was confirmed 0.02 s after the measurement by such an Enter (docs/W11/AUTO_COLLECT.md 7-3).
+    """
+    try:
+        if os.name == 'nt':
+            import msvcrt
+            while msvcrt.kbhit():
+                msvcrt.getwch()
+        elif sys.stdin.isatty():
+            import termios
+            termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+    except (ImportError, OSError, ValueError):
+        pass
+
+
+def ask_terminal(text, can_run=True):
+    drain_typed_ahead()
+    print(text, flush=True)
+    prompt = ('[auto] 터미널에서 Enter = 실행, r = 다시 측정, q = 취소: ' if can_run else
+              '[auto] r = 다시 측정, q = 취소: ')
+    while True:
+        answer = input(prompt).strip().lower()
+        if answer == '' and can_run:
+            return 'run'
+        if answer == 'r':
+            return 'again'
+        if answer == 'q':
+            return 'quit'
+
+
+class LatestFrame:
+    """Newest raw RGB frame from the camera thread, for the measurement at the initial pose."""
+
+    def __init__(self):
+        self.condition = threading.Condition()
+        self.t_ns, self.rgb = None, None
+
+    def update(self, t_ns, rgb):
+        with self.condition:
+            self.t_ns, self.rgb = t_ns, rgb.copy()
+            self.condition.notify_all()
+
+    def newer_than(self, t_ns, timeout=3.0):
+        with self.condition:
+            if not self.condition.wait_for(lambda: self.t_ns is not None and self.t_ns > t_ns, timeout):
+                raise TimeoutError('No new camera frame for the block measurement.')
+            return self.rgb
+
+
+def frame_measure(latest):
+    """measure(cart6) for AutoKeyboard: a frame taken after the robot settled -> estimate_layout."""
+    def measure(cart):
+        from common.block_layout import estimate_layout
+        rgb = latest.newer_than(time.perf_counter_ns())
+        return estimate_layout(rgb, list(cart)), rgb
+    return measure
+
+
+class PhysicalKeys:
+    """Windows global keys (the `keyboard` package W10 teleop uses): Esc stops, F10 keeps RESET."""
+
+    def __init__(self):
+        import keyboard
+        self.keyboard = keyboard
+        self.stop = threading.Event()
+        self.hook = keyboard.on_press_key('esc', lambda event: self.stop.set())
+
+    def stop_requested(self):
+        return self.stop.is_set()
+
+    def is_pressed(self, key):
+        return self.keyboard.is_pressed(key)
+
+    def close(self):
+        self.keyboard.unhook(self.hook)
+
+
+RECORDING_PHASES = {'moves', 'lift', 'after', 'place', 'release', 'release_wait'}
+
+
+class AutoKeyboard:
+    """Keyboard object for robot/inverse_kinematics.py: one planned key per script tick.
+
+    Flow (docs/W11/AUTO_COLLECT.md 2-3): open S40 at the initial pose -> measure -> print plan, wait Enter ->
+    F8 -> Y -> X -> down -> close -> up until the 3 s tail ends -> down to the close Z, open, wait -> q
+    (teleop rises to the initial height and returns to the initial pose).
+    """
+
+    def __init__(self, color, measure, close_z=CLOSE_Z, ask=ask_terminal, gaps=None, gripper_seconds=1.0,
+                 physical=None, on_layout=None, clock=time.perf_counter, say=print):
+        if color not in COLORS:
+            raise ValueError(f'color must be one of {COLORS}')
+        close_z_steps(close_z)
+        self.color, self.measure, self.close_z, self.ask = color, measure, close_z, ask
+        self.gaps = dict(GAPS_S, **(gaps or {}))
+        self.gripper_seconds, self.physical, self.on_layout = gripper_seconds, physical, on_layout
+        self.clock, self.say = clock, say
+        self.session = None
+        self.phase = 'open'
+        self.keys = set()
+        self.plan = self.layout = None
+        self.measurements = self.resets = 0
+        self.wait_until = self.last_press = self.f8_time = None
+        self.run_index = self.run_done = self.lift_presses = 0
+
+    def attach(self, session):
+        self.session = session
+
+    # keyboard interface used by teleop.tick() and the original script
+    def poll(self):
+        self.keys.clear()
+        if self.physical is not None and self.physical.stop_requested():
+            raise AutoStop('Esc: automatic run stopped (a 5 mm step already sent may still finish).')
+        if self.phase in RECORDING_PHASES and not self.session.started:
+            self._after_reset()
+            return
+        getattr(self, '_' + self.phase)(self.clock())
+
+    def is_pressed(self, key):
+        if key == 'f10':
+            return self.physical is not None and bool(self.physical.is_pressed('f10'))
+        if key not in self.keys:
+            return False
+        self.keys.discard(key)
+        if key in MOTION_KEYS and self.phase in RECORDING_PHASES and not self.session.started:
+            return False  # RESET in this tick: never step away from the re-synced initial pose
+        return True
+
+    def press(self, key, now):
+        self.keys.add(key)
+        self.last_press = now
+
+    # phases
+    def _open(self, now):
+        self.press('left', now)  # S40 before measuring, also after a RESET (docs/W11 4-5)
+        self.wait_until = now + self.gripper_seconds
+        self.phase = 'settle'
+
+    def _settle(self, now):
+        if now >= self.wait_until:
+            self.phase = 'measure'
+            self._measure(now)
+
+    def _measure(self, now):
+        goal = INITIAL_POSE
+        cart = self.session.wait_idle_at(goal, timeout=30, what='Initial pose before the block measurement')
+        doc, rgb = self.measure(cart)
+        self.measurements += 1
+        errors, warnings = layout_problems(doc, self.color)
+        plan = None
+        if not errors:
+            try:
+                plan = plan_pick(self.color, doc['blocks'][self.color], self.close_z)
+            except ValueError as error:
+                errors.append(str(error))
+        if errors:
+            text = '[auto] 블록 측정 실패 — 로봇을 움직이지 않는다:\n  ' + '\n  '.join(errors)
+        else:
+            text = describe(plan, doc, self.gripper_seconds)
+        if warnings:
+            text += '\n[auto] 주의:\n  ' + '\n  '.join(warnings)
+        self.session.emit('auto_measure', number=self.measurements, cart=list(cart), source=doc.get('source'),
+                          blocks=doc.get('blocks'), paper_xy_cm=doc.get('paper_xy_cm'),
+                          yaw_mod_90_deg=doc.get('yaw_mod_90_deg'), errors=errors, warnings=warnings)
+        choice = self.ask(text, can_run=not errors)
+        if choice == 'quit':
+            raise AutoStop('Cancelled before recording; the arm did not leave the initial pose.')
+        if choice != 'run' or errors:
+            self.phase = 'settle'  # 'again': measure a new frame on the next tick
+            self.wait_until = self.clock()
+            return
+        self.plan, self.layout = plan, doc
+        if self.on_layout:
+            self.on_layout(doc, rgb, plan)
+        self.session.emit('auto_plan', **plan.as_dict())
+        self.phase = 'start'
+
+    def _start(self, now):
+        self.press('f8', now)
+        self.f8_time = now
+        self.run_index = self.run_done = self.lift_presses = 0
+        self.phase = 'moves'
+
+    def _moves(self, now):
+        runs = self.plan.segments()
+        key, count, gap = runs[self.run_index]
+        if self.run_done == 0:
+            due = (self.f8_time if gap == 'start' else self.last_press) + self.gaps[gap]
+            if now < due:
+                return
+        self.press(key, now)
+        self.run_done += 1
+        if self.run_done == count:
+            self.run_index, self.run_done = self.run_index + 1, 0
+            if self.run_index == len(runs):
+                self.wait_until = now + self.gaps['close_to_lift']
+                self.phase = 'lift'
+
+    def _lift(self, now):
+        if self.session.ended:
+            self.phase = 'after'
+            self.wait_until = now + PLACE_START_S
+        elif now >= self.wait_until and self.lift_presses < self.plan.down_steps:
+            self.press('up', now)
+            self.lift_presses += 1
+
+    def _after(self, now):
+        if self.session.close_time is None:  # ended before the close: nothing held
+            self.phase = 'quit'
+        elif now >= self.wait_until:
+            self.phase = 'place'
+            self._place(now)
+
+    def _place(self, now):
+        z = self.session.last_motion[2]
+        if z > self.close_z + 1e-6:
+            self.press('down', now)
+            return
+        x, y = self.session.last_motion[:2]
+        goal = (x, y, self.close_z, 0.0, 0.0, 0.0)
+        self.session.wait_idle_at(goal, timeout=30, what='Lowering the block back to the mat')
+        self.session.emit('auto_place', pose=list(goal))
+        self.phase = 'release'
+
+    def _release(self, now):
+        self.press('left', now)
+        self.wait_until = now + self.gripper_seconds
+        self.phase = 'release_wait'
+
+    def _release_wait(self, now):
+        if now >= self.wait_until:
+            self.phase = 'quit'
+            self._quit(now)
+
+    def _quit(self, now):
+        self.press('q', now)  # teleop: end_capture, rise to the initial height, initial pose, M30
+        self.phase = 'done'
+
+    def _done(self, now):
+        pass
+
+    def _after_reset(self):
+        self.resets += 1
+        self.phase = 'open'
+        choice = self.ask('[auto] RESET — 이번 녹화를 지우고 초기 자세로 돌아왔다. 다음에 집게를 연다 '
+                          '(S40). 집게에 블록이 있으면 손으로 받친다. 블록 배치를 확인한다.', can_run=True)
+        if choice == 'quit':
+            raise AutoStop('Cancelled after RESET.')
+
+    def summary(self):
+        return dict(mode='virtual_keyboard', doc='docs/W11/AUTO_COLLECT.md', close_z=self.close_z,
+                    step_mm=STEP_MM, fit_mm_from_cm=dict(x=FIT_X, y=FIT_Y), gaps_s=self.gaps,
+                    gripper_seconds=self.gripper_seconds, randomization=None,
+                    after_recording='lower to close Z, open, rise, initial pose (D7)',
+                    measurements=self.measurements, resets=self.resets,
+                    plan=None if self.plan is None else self.plan.as_dict())
+
+
+def write_auto_layout(out, doc, rgb, plan):
+    """layout.json in the W10 dataset frame, marked as an automatic measurement; real_success waits for review."""
+    from .capture_storage import write_image
+    import cv2
+    out = Path(out)
+    write_image(out/'auto_layout.png', cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+    match = re.match(r'(L\d+)_', out.name)
+    layout = dict(layout_id=match.group(1) if match else out.name, target=plan.color, unit='cm',
+                  blocks=doc['blocks'], blocks_mat_cm=doc['blocks_mat_cm'],
+                  yaw_mod_90_deg=doc.get('yaw_mod_90_deg'), photo='rgb/00000000.png',
+                  measured_photo='auto_layout.png', estimated=True, source=doc['source'],
+                  coordinate_frame=dict(id='paper_top_border_zero_Xup_Yleft_cm', robot_base_center_cm=[-30, 0]),
+                  real_success=None, measured_at=datetime.now().astimezone().isoformat(timespec='seconds'),
+                  auto_measurement=dict(paper_xy_cm=doc.get('paper_xy_cm'), fit_rms_px=doc.get('fit_rms_px'),
+                                        errors=doc.get('errors'), estimation=doc.get('estimation')),
+                  auto_plan=plan.as_dict())
+    (out/'layout.json').write_text(json.dumps(layout, indent=2, ensure_ascii=False), encoding='utf-8')
+
+
+def plan_only_report(port, latest, color, close_z, gripper_seconds, folder):
+    """capture.py --teleop --auto without --execute: measure and print the plan; the robot only gets '?'."""
+    from .capture_storage import write_image
+    import cv2
+    cart = query_pose(port)
+    doc, rgb = frame_measure(latest)(cart)
+    errors, warnings = layout_problems(doc, color)
+    plan = None
+    if not errors:
+        try:
+            plan = plan_pick(color, doc['blocks'][color], close_z)
+        except ValueError as error:
+            errors.append(str(error))
+    folder = Path(folder)
+    write_image(folder/'auto_layout.png', cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+    (folder/'auto_plan.json').write_text(json.dumps(
+        dict(cart=list(cart), layout=doc, plan=plan.as_dict() if plan else None, errors=errors, warnings=warnings),
+        indent=2, ensure_ascii=False), encoding='utf-8')
+    lines = ['[auto] 경로만 출력 — 로봇에는 ? (위치 묻기)만 보냈다. 로봇 위치 '
+             + ' '.join(f'{v:.2f}' for v in cart)]
+    lines.append(describe(plan, doc, gripper_seconds) if plan else
+                 '[auto] 블록 측정 실패 — 실제 실행도 움직이지 않고 멈춘다:\n  ' + '\n  '.join(errors))
+    if warnings:
+        lines.append('[auto] 주의:\n  ' + '\n  '.join(warnings))
+    lines.append(f'[auto] 측정 사진·계획: {folder}')
+    return '\n'.join(lines)
+
+
+def query_pose(port, settle_s=2.0, timeout=5.0):
+    """Plan-only: send only '?' (no motion) and return the idle Cartesian pose."""
+    import serial
+    from tools.probe_mirobot import fields, find_field, is_status, state_of
+    with serial.Serial(port=port, baudrate=115200, timeout=0.1) as ser:
+        time.sleep(settle_s)  # same connection settling as robot/inverse_kinematics.py
+        deadline = time.perf_counter() + timeout
+        while time.perf_counter() < deadline:
+            ser.write(b'?\n')
+            line = ser.readline().decode('utf-8', errors='replace').strip()
+            if is_status(line):
+                cart = find_field(fields(line), 'Cartesian')
+                if cart and len(cart) >= 6 and state_of(line).lower() == 'idle':
+                    return cart[:6]
+        raise TimeoutError('No Idle status from the robot.')

@@ -400,8 +400,12 @@ class TeleopSession:
 
 
 def run(out, clock_ns, stop, initial_s, port=None, controls=None, on_start=None, on_end=None,
-        on_reset=None, skip_homing=False, **pickup_options):
-    if os.name == 'posix':
+        on_reset=None, skip_homing=False, keyboard=None, **pickup_options):
+    # keyboard: a ready object with poll()/is_pressed(), e.g. auto_pick.AutoKeyboard (W11 --auto).
+    # None keeps the person's keyboard: terminal keys on Linux, global keys on Windows.
+    if keyboard is not None:
+        keyboard_context = nullcontext(keyboard)
+    elif os.name == 'posix':
         from .terminal_keyboard import TerminalKeyboard
         keyboard_context = TerminalKeyboard()
     else:
@@ -410,6 +414,8 @@ def run(out, clock_ns, stop, initial_s, port=None, controls=None, on_start=None,
         session = TeleopSession(out, clock_ns, stop, initial_s, port=port, keyboard=keyboard,
                                 controls=controls, on_start=on_start, on_end=on_end,
                                 on_reset=on_reset, skip_homing=skip_homing, **pickup_options)
+        if hasattr(keyboard, 'attach'):
+            keyboard.attach(session)
         try:
             path = Path(__file__).resolve().parents[3]/'robot/inverse_kinematics.py'
             # Run the unchanged script in globals we own (runpy keeps a private copy)

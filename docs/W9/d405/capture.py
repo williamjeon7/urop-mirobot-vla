@@ -35,6 +35,12 @@ def main():
                         'the arm only moves to the initial pose; home separately with '
                         'python -m docs.W9.d405.home_robot after power-on or a collision.')
     p.add_argument('--no-homing', action='store_true', help=argparse.SUPPRESS)  # old commands; now the default
+    p.add_argument('--auto', action='store_true',
+                   help='With --teleop: measure the blocks at the initial pose and press the W10 human key '
+                        'sequence automatically (docs/W11/AUTO_COLLECT.md). Without --execute: plan only, '
+                        'the robot is only queried with ?')
+    p.add_argument('--close-z', type=float, default=70.72,
+                   help='--auto: closing Z in mm, one of 230.72 - 5k (default 70.72, decision D6)')
     p.add_argument('--mapping-gcode', type=Path, help='Coordinate mapping header only; not executed in teleop mode')
     p.add_argument('--color-profile', type=Path, help='Fixed Classic Mini correction; raw PNG remains unmodified')
     p.add_argument('--layout', type=Path, help='Manually measured initial paper coordinates JSON (cm)')
@@ -68,10 +74,23 @@ def main():
         p.error('--homing / --no-homing only apply to --teleop.')
     if a.homing and a.no_homing:
         p.error('Choose either --homing or the default (no homing), not both.')
+    plan_only = a.auto and not a.execute
+    if a.auto:
+        if not a.teleop:
+            p.error('--auto runs the teleop controller; add --teleop.')
+        if a.layout or a.layout_photo or a.homing:
+            p.error('--auto measures the layout itself and never homes; drop --layout/--layout-photo/--homing.')
+        from .auto_pick import close_z_steps
+        try:
+            close_z_steps(a.close_z)
+        except ValueError as error:
+            p.error(str(error))
+        if a.out is not None and a.out.exists():
+            p.error(f'{a.out} already exists; move it to trash/<week>/ first (Mirobot_data/README.md).')
     if a.teleop:
         if a.gcode or not a.reference or not a.mapping_gcode:
             p.error('--teleop requires --reference and --mapping-gcode; do not pass --gcode.')
-        if not a.execute:
+        if not a.execute and not a.auto:
             print('Teleop launch requires --execute. Homing is skipped unless --homing is given.')
             return
         if os.name == 'posix' and not sys.stdin.isatty():
@@ -99,7 +118,7 @@ def main():
     elif a.execute and not a.teleop:
         p.error('--execute requires --gcode.')
 
-    if (a.teleop or entries) and a.execute and not a.port:
+    if (a.teleop or entries) and (a.execute or a.auto) and not a.port:
         if os.name == 'nt':
             a.port = 'COM3' if a.teleop else 'COM4'
         else:
@@ -130,6 +149,10 @@ def main():
     dev = candidates[0]
     serial_number = dev.get_info(rs.camera_info.serial_number)
     from .capture_storage import clear_take, reserve_episode, write_image
+    if plan_only:
+        # Nothing is recorded: work in a temporary folder so the real --execute run can use --out.
+        import tempfile
+        a.out = Path(tempfile.mkdtemp(prefix='auto_plan_')) / (a.out.name if a.out else 'plan')
     if a.out is None:
         a.out = reserve_episode(a.out_root or Path(__file__).resolve().parents[1] / 'data' / 'raw')
     else:
@@ -184,6 +207,10 @@ def main():
     worker = None
     preview_title = 'D405 live - recording controls' if a.teleop else 'D405 - Esc stops capture'
     set_aside = queue.Queue()  # RESET requests; only the camera thread touches frame files
+    latest = None
+    if a.auto:
+        from .auto_pick import LatestFrame
+        latest = LatestFrame()  # newest raw frame for the block measurement at the initial pose
     def camera_loop():
         log = None
         try:
@@ -211,6 +238,8 @@ def main():
                 if not frame:
                     continue
                 image = np.asanyarray(frame.get_data())
+                if latest is not None and not recording.is_set():
+                    latest.update(receipt_ns, image)  # measured before F8 only; no extra work while saving
                 if recording.is_set():
                     name = f'rgb/{index:08d}.png'
                     write_image(a.out / name, cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
@@ -278,6 +307,10 @@ def main():
         worker.start()
         if not ready.wait(10) or stop.is_set():
             raise RuntimeError('Camera did not become ready.')
+        if plan_only:
+            from .auto_pick import plan_only_report
+            print(plan_only_report(a.port, latest, a.color, a.close_z, a.gripper_seconds, a.out), flush=True)
+            return
         if a.teleop:
             from .teleop import run
             def start_recording():
@@ -293,13 +326,29 @@ def main():
                 if not request['done'].wait(10) or stop.is_set():
                     raise RuntimeError('Camera did not clear the discarded take.')
             meta['teleop_recording_mode'] = 'buttons_or_f8_f9_after_initial_idle'
-            print('Live preview during homing. After initial Idle: START/F8, STOP/F9, '
-                  'RESET discards the take, q saves and exits.')
-            run(a.out, clock_ns, stop, a.initial_s, port=a.port, controls=controls,
-                on_start=start_recording, on_end=recording.clear,
-                on_reset=discard_take, skip_homing=not a.homing,
-                auto_stop_seconds=a.auto_stop_seconds, pickup_timeout=a.pickup_timeout,
-                episode_timeout=a.episode_timeout, closed_s=a.closed_s)
+            keyboard = physical = None
+            if a.auto:
+                from .auto_pick import AutoKeyboard, PhysicalKeys, frame_measure, write_auto_layout
+                physical = PhysicalKeys() if os.name == 'nt' else None  # Esc stop, F10 RESET
+                keyboard = AutoKeyboard(a.color, frame_measure(latest), close_z=a.close_z,
+                                        gripper_seconds=a.gripper_seconds, physical=physical,
+                                        on_layout=lambda doc, rgb, plan: write_auto_layout(a.out, doc, rgb, plan))
+                meta['teleop_recording_mode'] = 'auto_virtual_keyboard'
+                print('AUTO: keys come from the plan, not the keyboard. Esc stops, F10/RESET discards the take.')
+            else:
+                print('Live preview during homing. After initial Idle: START/F8, STOP/F9, '
+                      'RESET discards the take, q saves and exits.')
+            try:
+                run(a.out, clock_ns, stop, a.initial_s, port=a.port, controls=controls,
+                    on_start=start_recording, on_end=recording.clear,
+                    on_reset=discard_take, skip_homing=not a.homing,
+                    auto_stop_seconds=a.auto_stop_seconds, pickup_timeout=a.pickup_timeout,
+                    episode_timeout=a.episode_timeout, closed_s=a.closed_s, keyboard=keyboard)
+            finally:
+                if keyboard is not None:
+                    meta['auto_collect'] = keyboard.summary()
+                if physical is not None:
+                    physical.close()
         elif entries:
             from .robot_capture import run_robot
             run_robot(a.port, entries, a.out, clock_ns, stop, a.gripper_seconds, a.initial_s)
