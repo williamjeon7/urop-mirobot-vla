@@ -1,7 +1,9 @@
-"""Export real wrist recordings for Cosmos LIBERO with third-person images disabled.
+"""Export real recordings for Cosmos LIBERO: wrist only, or wrist + fixed external camera.
 
-The upstream reader requires both image keys even in wrist-only mode. Its unused
+wrist_only: the upstream reader requires both image keys even in wrist-only mode. Its unused
 agentview key is a hard link to the real wrist RGB, not a simulated external view.
+two_view (W11, docs/W11/EXTERNAL_CROP.md): agentview_rgb = external D405 colour-corrected, cropped
+to EXTERNAL_ROI and resized to 256x256; eye_in_hand_rgb = wrist as before.
 """
 from __future__ import annotations
 
@@ -16,13 +18,32 @@ import numpy as np
 
 from common.proprio import settings_from_gcode
 from .action_labels import follow_actions
-from .capture_storage import wrist_dir
-from .color_calibration import load_profile
+from .capture_storage import external_dir, read_image, wrist_dir
+from .color_calibration import apply_rgb, load_profile
 from .export_hdf5 import wrist_image
 from .prepare import input_hashes, input_hashes_match, read_jsonl
 
 SCHEMA = 'mirobot-cosmos-wrist/1'
+TWO_VIEW_SCHEMA = 'mirobot-cosmos-two-view/1'
+VIEWS = ('wrist_only', 'two_view')
+# External D405 640x480 crop (x0, y0, x1, y1), decided 2026-11-11 (docs/W11/EXTERNAL_CROP.md).
+# The robot runtime must crop live external frames with the same box.
+EXTERNAL_ROI = (140, 40, 540, 440)
+EXTERNAL_SOURCE_SIZE = (640, 480)
 
+
+def external_image(path, color_profile=None, roi=EXTERNAL_ROI):
+    """Colour-correct, crop the fixed ROI and resize to 256x256 RGB (same order as the wrist image)."""
+    import cv2
+    image = read_image(path)
+    if image is None:
+        raise ValueError(f'Unreadable RGB PNG: {path}')
+    h, w = image.shape[:2]
+    if (w, h) != EXTERNAL_SOURCE_SIZE:
+        raise ValueError(f'External frame is {w}x{h}, ROI expects {EXTERNAL_SOURCE_SIZE}: {path}')
+    image = apply_rgb(cv2.cvtColor(image, cv2.COLOR_BGR2RGB), color_profile)
+    x0, y0, x1, y1 = roi
+    return cv2.resize(image[y0:y1, x0:x1], (256, 256), interpolation=cv2.INTER_AREA)
 
 def episode_id(episode):
     name = Path(episode).name
@@ -38,10 +59,15 @@ def episode_id(episode):
 
 
 def export_episode(episode, out, target, real_success=False, rotate=0,
-                   skip_existing=False, action_generator=follow_actions):
+                   skip_existing=False, action_generator=follow_actions, views='wrist_only'):
     episode, out = Path(episode), Path(out)
     if target not in ('red', 'green', 'blue') or rotate not in (0, 90, 180, 270):
         raise ValueError('Invalid reviewed target or image rotation.')
+    if views not in VIEWS:
+        raise ValueError(f'views must be one of {VIEWS}.')
+    two_view = views == 'two_view'
+    if two_view and external_dir(episode) is None:
+        raise ValueError('two_view needs a two-camera recording (external_camera/ folder).')
     if not real_success:
         raise ValueError('Review the real pickup success before exporting a demonstration.')
     meta = json.loads((episode/'metadata.json').read_text(encoding='utf-8'))
@@ -59,12 +85,14 @@ def export_episode(episode, out, target, real_success=False, rotate=0,
             raise FileExistsError(output)
         with h5py.File(output, 'r') as f:
             attrs = f['data/demo_0'].attrs
-            if (attrs.get('schema') != SCHEMA or
+            same_view = f['data/demo_0/obs/agentview_rgb'].id == f['data/demo_0/obs/eye_in_hand_rgb'].id
+            if (attrs.get('schema') != (TWO_VIEW_SCHEMA if two_view else SCHEMA) or
                     attrs.get('instruction') != instruction or attrs.get('wrist_rotate_ccw') != rotate or
-                    attrs.get('observation_mode') != 'wrist_only' or
+                    attrs.get('observation_mode') != views or
                     attrs.get('aligned_sha256') != aligned_hash or
                     json.loads(attrs.get('input_sha256', '{}')) != source_hashes or
-                    f['data/demo_0/obs/agentview_rgb'].id != f['data/demo_0/obs/eye_in_hand_rgb'].id):
+                    same_view == two_view or
+                    (two_view and json.loads(attrs.get('external_roi_xyxy', 'null')) != list(EXTERNAL_ROI))):
                 raise ValueError(f'Existing output differs from current inputs/options: {output}')
             for name, digest in json.loads(attrs.get('source_png_sha256', '{}')).items():
                 if hashlib.sha256((episode/name).read_bytes()).hexdigest() != digest:
@@ -73,6 +101,7 @@ def export_episode(episode, out, target, real_success=False, rotate=0,
             n = len(demo['actions'])
             if (demo['actions'].shape != (n,7) or demo['robot_states'].shape != (n,9) or
                     demo['obs/eye_in_hand_rgb'].shape != (n,256,256,3) or
+                    demo['obs/agentview_rgb'].shape != (n,256,256,3) or
                     not np.isfinite(demo['actions'][:]).all() or
                     not np.allclose(np.diff(demo['timestamps'][:]), .05, atol=1e-7)):
                 raise ValueError(f'Existing output has invalid arrays: {output}')
@@ -93,6 +122,20 @@ def export_episode(episode, out, target, real_success=False, rotate=0,
     if not np.issubdtype(indices.dtype, np.integer) or np.min(indices) < 0 or np.max(indices) >= len(frames):
         raise ValueError('Frame index outside the recorded PNG timeline.')
     profile = load_profile(camera/'color_profile.json')
+    # PNG hash keys are relative to the episode (wrist_camera/rgb/... in two-camera recordings).
+    prefix = camera.relative_to(episode).as_posix()
+    rel = (lambda file: f'{prefix}/{file}') if prefix != '.' else (lambda file: file)
+    if two_view:
+        ext_camera = external_dir(episode)
+        ext_frames = read_jsonl(ext_camera/'frames.jsonl')
+        ext_indices = aligned.get('external_frame_indices')
+        if (ext_indices is None or aligned.get('external_frame_error_s') is None or
+                ext_indices.shape != (n,) or aligned['external_frame_error_s'].shape != (n,) or
+                not np.issubdtype(ext_indices.dtype, np.integer) or
+                np.min(ext_indices) < 0 or np.max(ext_indices) >= len(ext_frames)):
+            raise ValueError('aligned.npz has no valid external_frame_indices. Run prepare again.')
+        ext_profile = load_profile(ext_camera/'color_profile.json')
+        ext_prefix = ext_camera.relative_to(episode).as_posix()
     reference = read_jsonl(episode/'reference.jsonl')[0]['meta']
     settings = settings_from_gcode((episode/'source.gcode').read_text(encoding='utf-8'))
     actions, gaps, label_report = action_generator(aligned, reference, settings['scale'])
@@ -118,16 +161,31 @@ def export_episode(episode, out, target, real_success=False, rotate=0,
                 if index not in cache:
                     source = camera/frames[index]['file']
                     cache = {index: wrist_image(source, rotate, profile)}
-                    png_hashes[frames[index]['file']] = hashlib.sha256(source.read_bytes()).hexdigest()
+                    png_hashes[rel(frames[index]['file'])] = hashlib.sha256(source.read_bytes()).hexdigest()
                 wrist[k] = cache[index]
-            obs['agentview_rgb'] = wrist
+            if two_view:
+                agent = obs.create_dataset('agentview_rgb', shape=(n,256,256,3), dtype=np.uint8,
+                                           chunks=(1,256,256,3), compression='lzf')
+                cache = {}
+                for k, index in enumerate(aligned['external_frame_indices']):
+                    index = int(index)
+                    if index not in cache:
+                        source = ext_camera/ext_frames[index]['file']
+                        cache = {index: external_image(source, ext_profile)}
+                        png_hashes[f"{ext_prefix}/{ext_frames[index]['file']}"] = \
+                            hashlib.sha256(source.read_bytes()).hexdigest()
+                    agent[k] = cache[index]
+                demo.create_dataset('external_frame_indices', data=aligned['external_frame_indices'])
+                demo.create_dataset('external_frame_error_s', data=aligned['external_frame_error_s'])
+            else:
+                obs['agentview_rgb'] = wrist
             for key, value in [('actions', actions.astype(np.float32)),
                     ('robot_states', aligned['robot_states'][:-1].astype(np.float32)),
                     ('timestamps', aligned['times'][:-1]), ('frame_indices', indices),
                     ('frame_error_s', aligned['frame_error_s']), ('follow_error_mm_deg', gaps)]:
                 demo.create_dataset(key, data=value)
-            attrs = dict(schema=SCHEMA, instruction=instruction, observation_mode='wrist_only',
-                agentview_is_wrist_alias=True, source_episode=episode.name,
+            attrs = dict(schema=TWO_VIEW_SCHEMA if two_view else SCHEMA, instruction=instruction,
+                observation_mode=views, agentview_is_wrist_alias=not two_view, source_episode=episode.name,
                 recorded_capture_color=meta['color'], reviewed_target=target, real_success=True,
                 review_source='user confirmed real pickup and target colour',
                 input_sha256=json.dumps(source_hashes, sort_keys=True), aligned_sha256=aligned_hash,
@@ -137,6 +195,14 @@ def export_episode(episode, out, target, real_success=False, rotate=0,
                 default_frame_limit_passed=bool((np.abs(aligned['frame_error_s']) <= .04).all()),
                 action_method=label_report['method'], label_report=json.dumps(label_report),
                 image_orientation='upright RGB, center square crop, no overlays')
+            if two_view:
+                attrs.update(external_roi_xyxy=json.dumps(list(EXTERNAL_ROI)),
+                             external_source_size=json.dumps(list(EXTERNAL_SOURCE_SIZE)),
+                             external_camera_serial=str(json.loads(
+                                 (ext_camera/'camera.json').read_text(encoding='utf-8')).get('serial', ''))
+                             if (ext_camera/'camera.json').exists() else '',
+                             agentview_source='external D405, colour profile, ROI crop, INTER_AREA 256x256',
+                             external_max_frame_ms=float(np.abs(aligned['external_frame_error_s']).max()*1000))
             for key, value in attrs.items():
                 demo.attrs[key] = value
             demo.create_dataset('alignment_report_json', data=json.dumps(report))
@@ -163,13 +229,15 @@ def main():
     parser.add_argument('--real-success', action='store_true')
     parser.add_argument('--rotate', type=int, choices=(0,90,180,270), default=0)
     parser.add_argument('--skip-existing', action='store_true')
+    parser.add_argument('--views', choices=VIEWS, default='wrist_only',
+                        help='two_view: agentview = external camera ROI (two-camera recordings only)')
     args = parser.parse_args()
     results = []
     failed = False
     for episode in args.episodes:
         try:
             result = export_episode(episode, args.out, args.target, args.real_success,
-                                    args.rotate, args.skip_existing)
+                                    args.rotate, args.skip_existing, views=args.views)
         except Exception as error:
             failed = True
             result = dict(episode=str(episode), status='failed', error=f'{type(error).__name__}: {error}')
