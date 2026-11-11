@@ -113,7 +113,7 @@
 
 - **왜** — 이번 주 학습은 W11 의 T1–T30 90개만 쓰기로 했고(사용자), 녹화는 git 이 아니라 2시간 걸리는 직접 전송으로 와서 다 받았는지 확인하는 단계와 받는 중에 먼저 바꾸는 방법이 필요했다
 - **한 것** — 서버 코드 갱신(`26654815`), 다 받은 T1–T5 15개로 점검 → 변환 → 학습 로더 검사를 임시 폴더에서 시험, 절차 문서
-- **결과** — ready 15/15, `created: 15`(65초, 90개면 약 6–7분), 구조·T5 통과, 로더 `passed`·`training_ready: true`. HDF5 에는 손목 영상만 들어간다(→ 16 에서 두 카메라로 바꿈). 출력 폴더는 `cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed`(임의 판단)
+- **결과** — ready 15/15, `created: 15`(65초, 90개면 약 6–7분), 구조·T5 통과, 로더 `passed`·`training_ready: true`. HDF5 에는 손목 영상만 들어간다(→ 16 에서 두 카메라로 바꿈). 출력 폴더는 `cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed`(임의 판단, → 18 에서 `data/hdf5_w11` 로 옮김)
 - **문서** — [HDF5_CONVERT.md](HDF5_CONVERT.md)
 
 ## 11/11 15. 외부 카메라 화면 자르기 — ROI 400
@@ -136,3 +136,10 @@
 - **한 것** — 다 받았는지 확인(사진 수·사진 열어 보기·외부 카메라 오차), 점검표 저장, `--views two_view` 로 90개 변환, 학습 로더 검사. 문서에 외부 오차 확인 명령·초기 가중치 경로·학습 실행 안내를 채우고, 변환 끝에 찍는 학습 명령의 GPU 수 오류를 고침
 - **결과** — ready 90/90(색마다 30), `created: 90`, 25,511칸, 9분 39초, 8.0 GB, 로더 `passed`·`two_view`. 외부 최대 오차 47.2 ms. 남은 것: GPU dryrun·메모리(사용자), 실물 실행 도구에 외부 카메라
 - **문서** — [HDF5_CONVERT.md](HDF5_CONVERT.md) 4절
+
+## 11/11 18. W11 HDF5 를 `data/hdf5_w11` 로 옮김
+
+- **왜** — 변환 결과를 Claude 가 임의로 정한 `cosmos-policy/W11/…/processed` 에 만들었는데, 노트북 문서와 W10 학습(`data/hdf5_w10`)은 `data/hdf5_<주차>` 를 쓴다. 노트북 문서의 변환 명령에는 `--views two_view` 가 없어 그대로 돌리면 손목 전용이 나온다
+- **한 것** — 폴더를 `data/hdf5_w11` 로 옮기고(같은 디스크, 다시 만들지 않음) 변환·로더 검사를 새 경로로 다시 돌림. `HDF5_CONVERT.md`·`build_real_dataset.py` 경로, 노트북 문서 `multicamera_dataset.md` 의 변환 명령(`--views two_view`)과 "학습 데이터로 쓸 때" 고침
+- **결과** — `existing: 90`, 로더 `passed`·`two_view`. 학습은 `--data-dir data/hdf5_w11` (사용자 결정 ①)
+- **문서** — [HDF5_CONVERT.md](HDF5_CONVERT.md) 4·6절

@@ -11,7 +11,7 @@
 
     cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W10 --out data/hdf5_w10
     cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --views two_view \
-        --out cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed      # W11 손목 + 외부 (docs/W11/HDF5_CONVERT.md)
+        --out data/hdf5_w11      # W11 손목 + 외부 (docs/W11/HDF5_CONVERT.md)
 """
 
 from __future__ import annotations

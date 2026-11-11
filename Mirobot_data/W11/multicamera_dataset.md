@@ -292,10 +292,10 @@ docs/W9/.venv/Scripts/python.exe tools/send_to_oasys.py Mirobot_data/W11/T1_red 
 - `yaw_mod_90_deg`는 잰 기울기(0 또는 90에 가까우면 반듯함).
 - `real_success`는 영상을 본 뒤 채운다 (6번).
 
-## 학습 데이터로 쓸 때 (아직 안 된 것)
+## 학습 데이터로 쓸 때
 
-- `export_real_hdf5.py`는 지금 **손목 영상만** HDF5로 내보낸다 (가운데 480×480을 256×256으로 줄임). LIBERO 형식의 `agentview_rgb` 자리에는 손목 영상을 그대로 넣는다(예전과 같음). 외부 카메라 영상을 `agentview_rgb`로 넣으려면 내보내기를 바꿔야 한다. 정렬 대응표(`external_frame_indices`)는 이미 `aligned.npz`에 있다.
-- 외부 카메라 화면에서 블록은 약 15–20 px라 256×256으로 줄이면 6–8 px다. 외부 영상을 학습에 넣을 때는 해상도를 올리기보다 매트·로봇 영역만 잘라(ROI) 줄이는 쪽을 먼저 본다.
+- 11/11 서버에서 두 카메라 내보내기를 넣었다. `build_real_dataset.py --views two_view` 를 주면 `agentview_rgb` = 외부 카메라(색 보정 → ROI 400, x 140–540 · y 40–440 → 256×256), `eye_in_hand_rgb` = 손목(가운데 480×480 → 256×256). 정렬 대응표 `external_frame_indices` 를 쓴다. 옵션을 빼면 예전처럼 손목 전용(외부 자리에 손목 영상 복사)이다. 절차·결과: [../../docs/W11/HDF5_CONVERT.md](../../docs/W11/HDF5_CONVERT.md)
+- 외부 카메라 화면에서 블록은 원본 약 16×19 px, ROI 400 으로 줄이면 약 10×12 px 다 (11/11 측정, 처음 어림한 15–20 px 보다 크다). 자르기 비교: [../../docs/W11/EXTERNAL_CROP.md](../../docs/W11/EXTERNAL_CROP.md)
 
 ## 문제가 생기면
 
@@ -415,4 +415,4 @@ T17 초록, T27 빨강, T28 초록은 미리 정한 좌표보다 세로 5 cm 먼
 - 정렬: 90개 모두 `prepare --max-frame-ms 70` 통과. 25,511칸 (녹화 하나 230–340칸). 최대 프레임 오차 손목 56.5 ms, 외부 47.2 ms. 로봇 기록 최대 간격 124 ms (기준 150 ms).
 - `python -m tools.inventory_recordings Mirobot_data/W11`: ready 90개 (색마다 30개). L31–L36은 판정·정렬하지 않아 ready가 아니다.
 - 11/11 OASYS로 전송 시작 (7번 `send_to_oasys.py`). 90개 17.65 GB, Wi‑Fi에서 잰 속도 초당 2.8 MB, 약 2시간.
-- 서버에서 HDF5를 만들기 전에 서버 저장소를 이 문서가 들어간 커밋 이후로 받는다 (`git pull --ff-only`). 11/11 서버 저장소(`afcd4270`)에는 카메라 폴더(`wrist_camera/`)를 읽는 코드가 없다. 그다음 `cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --out data/hdf5_w11`. HDF5에는 지금 손목 영상만 들어간다 (위 "학습 데이터로 쓸 때").
+- 서버에서 HDF5를 만들기 전에 서버 저장소를 이 문서가 들어간 커밋 이후로 받는다 (`git pull --ff-only`). 11/11 서버 저장소(`afcd4270`)에는 카메라 폴더(`wrist_camera/`)를 읽는 코드가 없다. 그다음 `cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --views two_view --out data/hdf5_w11`. **`--views two_view` 를 빼면 손목 전용이 나온다.** 11/11 서버에서 90개를 손목 + 외부 두 카메라로 만들었다 — `data/hdf5_w11/`, 결과는 [../../docs/W11/HDF5_CONVERT.md](../../docs/W11/HDF5_CONVERT.md) 4절.

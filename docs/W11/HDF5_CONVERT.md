@@ -10,7 +10,7 @@
 | 항목 | 내용 |
 | --- | --- |
 | 입력 | `Mirobot_data/W11/T1_red` … `T30_blue` (90개). 노트북에서 성공 판정(`real_success: true`)과 정렬(`aligned.npz`, 70 ms, 두 카메라)을 마친 녹화 ([../../Mirobot_data/W11/multicamera_dataset.md](../../Mirobot_data/W11/multicamera_dataset.md) "판정·정렬 — T1–T30") |
-| 출력 | `cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed/` |
+| 출력 | `data/hdf5_w11/` (HDF5 는 `data/hdf5_w11/mirobot_real/`, W10 은 `data/hdf5_w10/`) |
 | HDF5 하나 | 녹화 하나. 0.05초 칸마다 아래 값 |
 | `obs/agentview_rgb` (칸, 256, 256, 3) | **외부** D405 — 색 보정 → ROI 400 (x 140–540, y 40–440) 자르기 → 256×256 ([EXTERNAL_CROP.md](EXTERNAL_CROP.md)) |
 | `obs/eye_in_hand_rgb` (칸, 256, 256, 3) | **손목** D405 — 색 보정 → 가운데 480×480 → 256×256 (W10 과 같음) |
@@ -70,7 +70,7 @@ print(len(r), '개, 외부 최대 오차', round(r[-1][0], 1), 'ms', r[-1][1], '
 
 ```bash
 cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --views two_view \
-  --out cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed
+  --out data/hdf5_w11
 ```
 
 - **`--views two_view` 를 빼면 손목 전용 HDF5 가 나온다.** 같은 출력 폴더에 이미 다른 방식으로 만든 파일이 있으면 그 녹화는 `failed` (`Existing output differs …`)로 멈춘다 — 섞이지 않게 막는 것이다
@@ -85,7 +85,7 @@ cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --vi
 변환이 끝나면 찍어 주는 첫 번째 명령이다.
 
 ```bash
-P=cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed
+P=data/hdf5_w11
 CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset \
   --data-dir $P --statistics $P/dataset_statistics.json --t5 $P/t5_embeddings.pkl --report $P/loader_validation.json
 ```
@@ -122,7 +122,7 @@ for d in Mirobot_data/W11/T*_*; do
     ln -sfn $PWD/$d $STAGE/$(basename $d); fi; done 2>/dev/null
 ls $STAGE | wc -l
 cosmos-policy/.venv/bin/python -m tools.build_real_dataset $STAGE --views two_view \
-  --out cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed
+  --out data/hdf5_w11
 ```
 
 다 받은 뒤 2-3·2-4 를 `Mirobot_data/W11` 로 다시 돌리면 이미 만든 것은 확인만 하고 나머지를 만든다. 링크 폴더(`data/w11_stage`)는 그 뒤 지워도 된다.
@@ -133,7 +133,7 @@ cosmos-policy/.venv/bin/python -m tools.build_real_dataset $STAGE --views two_vi
 
 ### 전체 90개 (실제 학습 데이터)
 
-`cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed/` 에 만들었다.
+`data/hdf5_w11/` 에 있다 (처음 만든 곳에서 옮김, 6절 출력 폴더).
 
 | 단계 | 결과 |
 | --- | --- |
@@ -142,6 +142,7 @@ cosmos-policy/.venv/bin/python -m tools.build_real_dataset $STAGE --views two_vi
 | 2-4 변환 | `created: 90`, 구조·T5 검사 통과(25,511칸, 지시문 3개), 9분 39초, 8.0 GB. HDF5 90개 모두 `two_view`, ROI `[140, 40, 540, 440]`, 외부·손목 영상이 서로 다름(복사 아님) |
 | action 라벨 | 시뮬 Panda 가 실물 자세를 따라간 오차 평균 3.41 mm, 최대 6.19 mm (W10: 3.14 · 6.69 mm) |
 | 2-5 로더 | `status: passed`, `training_ready: true`, `observation_mode: two_view`, 샘플 181개, 배치 영상 (2, 3, 33, 224, 224), action (2, 16, 7), 1분 7초 |
+| `data/hdf5_w11` 로 옮긴 뒤 | 2-4 다시 돌림 `existing: 90`(15초), 2-5 다시 돌림 `passed`·`two_view`(57초) — 요약·검사 파일의 경로도 새 폴더로 바뀜 |
 | 2-6 dryrun | 아직 — GPU 라 사용자가 실행 |
 
 ### T1–T5 15개 시험 (변환기를 고칠 때)
@@ -177,7 +178,7 @@ cosmos-policy/.venv/bin/python -m tools.build_real_dataset $STAGE --views two_vi
 | 학습 데이터 | W11 T1–T30 90개만, **90개 모두 학습**(검증용으로 나누지 않음. 계획의 "(60/30)"은 이 나눔이 아님) | 사용자, 11/11 |
 | batch | 유효 batch 16 = GPU 2개 × GPU당 1개 × 8번 모음 (W10 과 같음) | 사용자, 11/11 |
 | 카메라 | 손목 + 외부 두 카메라, 외부는 ROI 400 ([EXTERNAL_CROP.md](EXTERNAL_CROP.md)) | 사용자, 11/11 |
-| 출력 폴더 | `cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed` — W10 학습 데이터(`cosmos-policy/W10/datasets/real/mirobot_l01_l30/processed`)와 같은 구조 | Claude 임의 판단, 11/11. 노트북 문서(`multicamera_dataset.md`)에는 `data/hdf5_w11` 로 적혀 있다 — 하나로 맞춰야 한다 |
+| 출력 폴더 | `data/hdf5_w11` — W10 학습(`data/hdf5_w10`)·노트북 문서(`multicamera_dataset.md`)와 같은 이름. 처음에는 Claude 가 임의로 `cosmos-policy/W11/datasets/real/mirobot_t01_t30/processed` 에 만들었다가 옮겼다 | 사용자, 11/11 |
 | `--views` 기본값 | `wrist_only` 그대로 (W10 다시 만들기가 바뀌지 않게). W11 은 명령에 `--views two_view` 를 꼭 적는다 | Claude 임의 판단, 11/11 |
 
 ## 7. 아직 안 된 것
