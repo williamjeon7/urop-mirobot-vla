@@ -19,7 +19,9 @@ Mirobot_data/
     L02_red/
     ...
   W11/                 자동 수집 (L31부터) — git 제외, OASYS로 직접 보냄 (7번)
-    L31_red/
+    L31_red/           카메라 한 대 (L31–L36)
+    ...
+    T1_red/            카메라 두 대 — 시행 T1에서 빨강 (T1부터 따로 센다, 4번)
     ...
   trash/               쓰지 않기로 한 녹화 (git 제외)
 ```
@@ -37,18 +39,30 @@ Mirobot_data/
 
 D405와 Mirobot USB를 노트북에 연결하고, RealSense Viewer와 다른 로봇 조작 프로그램은 닫는다.
 
+카메라 한 대(손목):
+
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.devices --robot-port COM3 --camera-serial 262422272124 --check
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.devices --robot-port COM6 --camera-serial 262422272124 --check
 ```
 
-`robot_found`와 `camera_found`가 둘 다 `true`여야 한다. 로봇 COM 번호가 다르면 이후 명령의 `--port`를 바꾼다.
+`robot_found`와 `camera_found`가 둘 다 `true`여야 한다.
+
+카메라 두 대(손목 + 외부):
+
+```powershell
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.devices --robot-port COM6
+```
+
+`realsense_cameras`에 `262422272124`(손목)와 `262422270733`(외부)이 둘 다 있고(`usb_type_descriptor` 3.x), `robot_found`가 `true`여야 한다.
+
+로봇 포트는 11/10부터 `COM6`이다 (그 전 W10·L31–L36은 `COM3`). USB를 꽂는 자리에 따라 바뀔 수 있으니, `robot_serial_ports`의 `device`가 다르면 이후 명령의 `--port`를 그 값으로 바꾼다.
 
 ### 2. 호밍 — 기계를 처음 켰을 때 반드시
 
 **Mirobot 전원을 켠 뒤에는 녹화 전에 반드시 한 번 호밍한다.** 관절 위치를 끝 스위치로 다시 맞추는 과정이다. 녹화 명령은 호밍하지 않고 초기 자세로만 움직이므로, 호밍을 건너뛰면 위치가 틀어진 채로 녹화된다.
 
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.home_robot --port COM3
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.home_robot --port COM6
 ```
 
 - 팔이 크게 움직이므로 주변을 비운다. 녹화 프로그램이 켜져 있을 때는 실행하지 않는다 (같은 포트).
@@ -67,25 +81,56 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.home_robot --port COM3
 
 ### 4. 자동 녹화 — W11부터 (빨강 → 초록 → 파랑)
 
-색마다 아래 명령을 그대로 쓴다. **배치가 바뀔 때는 맨 끝 `--out Mirobot_data/W11/L31_<색>`에서 `L31`만 그 배치 번호로 바꾼다.** 앞부분은 고치지 않는다.
 **`--preview`(미리보기 창)는 붙이지 않는다** — 켜면 카메라 저장이 초당 6–7장으로 떨어져 정렬 기준을 못 맞출 때가 있다 (끄면 15장, [AUTO_COLLECT.md](../docs/W11/AUTO_COLLECT.md) 7-4).
+색 이름은 명령 안 세 곳(`--color`, `pickup-<색>-s2.jsonl`, `pickup-<색>-s2-e5.gcode`)이 같아야 하므로, 다른 색 명령을 고쳐 쓰지 말고 그 색의 명령을 복사한다.
+
+#### 카메라 두 대 — `T<번호>_<색>` (11/10부터)
+
+손목 카메라와 외부 고정 카메라를 같은 스위치로 함께 녹화한다. **폴더 이름(`T11_red` 등)은 프로그램이 정하므로 시행이 바뀌어도 명령을 고치지 않는다** (`--trial-root`). 녹화는 F8 대신 로봇이 처음 움직이는 순간 시작한다(`--start-on-motion`).
+두 카메라 수집 절차 전체(외부 카메라 화면 확인, 번호 자동 맞춤, 시행별 블록 위치)는 [W11/multicamera_dataset.md](W11/multicamera_dataset.md).
 
 red:
 
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --color red --seed 2 --reference docs/W6/poses/pickup-red-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-red-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM3 --serial 262422272124 --execute --out Mirobot_data/W11/L31_red
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --start-on-motion --color red --seed 2 --reference docs/W6/poses/pickup-red-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-red-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --external-serial 262422270733 --external-color-profile docs/W9/data/calibration/classic_mini_270733.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --trial-root Mirobot_data/W11
 ```
 
 green:
 
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --color green --seed 2 --reference docs/W6/poses/pickup-green-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-green-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM3 --serial 262422272124 --execute --out Mirobot_data/W11/L31_green
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --start-on-motion --color green --seed 2 --reference docs/W6/poses/pickup-green-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-green-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --external-serial 262422270733 --external-color-profile docs/W9/data/calibration/classic_mini_270733.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --trial-root Mirobot_data/W11
 ```
 
 blue:
 
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --color blue --seed 2 --reference docs/W6/poses/pickup-blue-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-blue-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM3 --serial 262422272124 --execute --out Mirobot_data/W11/L31_blue
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --start-on-motion --color blue --seed 2 --reference docs/W6/poses/pickup-blue-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-blue-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --external-serial 262422270733 --external-color-profile docs/W9/data/calibration/classic_mini_270733.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --trial-root Mirobot_data/W11
+```
+
+- 사진·기록은 카메라마다 `wrist_camera/`, `external_camera/` 폴더에 따로 저장되고, 확인용 영상도 `wrist_camera.mp4`, `external_camera.mp4` 두 개가 생긴다. 끝나면 터미널에 두 MP4의 `N frames` 줄이 나온다.
+- 한 카메라라도 프레임을 못 받으면 녹화 전체가 오류로 멈춘다. RealSense Viewer나 `live.py`가 외부 카메라를 열고 있으면 안 된다.
+- 같은 시행의 다른 색이면 `T11 already has red; the blocks must be placed as in T11`이 나온다 — 블록이 그 시행 배치 그대로인지 본다.
+
+#### 카메라 한 대 — `L<번호>_<색>` (L31–L36)
+
+**배치가 바뀔 때는 맨 끝 `--out Mirobot_data/W11/L31_<색>`에서 `L31`만 그 배치 번호로 바꾼다.** 앞부분은 고치지 않는다. 폴더가 이미 있으면 시작 전에 멈춘다 (L31–L35 세 색, L36 파랑은 이미 있다).
+
+red:
+
+```powershell
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --color red --seed 2 --reference docs/W6/poses/pickup-red-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-red-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --out Mirobot_data/W11/L31_red
+```
+
+green:
+
+```powershell
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --color green --seed 2 --reference docs/W6/poses/pickup-green-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-green-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --out Mirobot_data/W11/L31_green
+```
+
+blue:
+
+```powershell
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --auto --color blue --seed 2 --reference docs/W6/poses/pickup-blue-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-blue-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --out Mirobot_data/W11/L31_blue
 ```
 
 **`--execute`를 빼면 경로만 출력한다** — 로봇에는 위치를 묻는 `?`만 보내고 움직이지 않으며, 폴더도 만들지 않는다. 새 배치에서 측정이 맞는지 먼저 볼 때 쓴다.
@@ -132,19 +177,19 @@ W11 이후에 쓸 때는 `--out`을 그 주차·배치(예: `Mirobot_data/W11/L3
 red:
 
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --color red --seed 2 --reference docs/W6/poses/pickup-red-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-red-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM3 --serial 262422272124 --execute --preview --out Mirobot_data/W10/L01_red
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --color red --seed 2 --reference docs/W6/poses/pickup-red-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-red-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --preview --out Mirobot_data/W10/L01_red
 ```
 
 green:
 
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --color green --seed 2 --reference docs/W6/poses/pickup-green-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-green-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM3 --serial 262422272124 --execute --preview --out Mirobot_data/W10/L01_green
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --color green --seed 2 --reference docs/W6/poses/pickup-green-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-green-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --preview --out Mirobot_data/W10/L01_green
 ```
 
 blue:
 
 ```powershell
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --color blue --seed 2 --reference docs/W6/poses/pickup-blue-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-blue-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM3 --serial 262422272124 --execute --preview --out Mirobot_data/W10/L01_blue
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --teleop --color blue --seed 2 --reference docs/W6/poses/pickup-blue-s2.jsonl --mapping-gcode trajectories/2026_10_11-w6-pickup-blue-s2-e5.gcode --color-profile docs/W9/data/calibration/classic_mini.json --initial-s 40 --open-s 40 --closed-s 60 --gripper-seconds 1.0 --port COM6 --serial 262422272124 --execute --preview --out Mirobot_data/W10/L01_blue
 ```
 
 색 이름은 명령 안 네 곳(`--color`, `pickup-<색>-s2.jsonl`, `pickup-<색>-s2-e5.gcode`, 폴더 이름)이 같아야 하므로, 다른 색 명령을 고쳐 쓰지 말고 그 색의 명령을 복사한다.

@@ -8,7 +8,7 @@ else:
 # 시리얼 포트 초기화
 # ser = serial.Serial(port="/dev/ttyUSB0", baudrate=115200, timeout=1)
 ser = (_w9_session.open_serial(port="COM3", baudrate=115200, timeout=1)
-       if "_w9_session" in globals() else serial.Serial(port="COM3", baudrate=115200, timeout=1))
+       if "_w9_session" in globals() else serial.Serial(port="COM6", baudrate=115200, timeout=1))
 
 time.sleep(2)  # 연결 안정화 대기
 
