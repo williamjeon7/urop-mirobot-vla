@@ -1,0 +1,32 @@
+{
+  "schema": "mirobot-launch/1",
+  "started_at": "2026-11-09T16:58:57.169971+09:00",
+  "mode": "execute",
+  "status": "failed",
+  "pid": 2848249,
+  "stage": "initialization",
+  "policy_arguments": [
+    "--color",
+    "red",
+    "--until-pickup",
+    "--open-loop-steps",
+    "16",
+    "--motion-scale",
+    "3",
+    "--max-step-mm",
+    "24",
+    "--pickup-timeout",
+    "600"
+  ],
+  "bridge_recording_name": "I11red",
+  "finished_at": "2026-11-09T17:02:59.948893+09:00",
+  "exit_code": null,
+  "error": "",
+  "video_transfer": {
+    "status": "saved",
+    "source_name": "I11red",
+    "video": "~/UROP/Mirobot_data/W10/I7red/I7red.mp4",
+    "frames": "~/UROP/Mirobot_data/W10/I7red/I7red_frames.jsonl",
+    "metadata": "~/UROP/Mirobot_data/W10/I7red/I7red_video.json"
+  }
+}

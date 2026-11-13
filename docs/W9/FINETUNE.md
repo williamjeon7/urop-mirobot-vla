@@ -85,7 +85,7 @@ cosmos-policy/.venv/bin/python -m docs.W9.d405.train \
 시간 측정은 같은 명령에서 `--steps 20`, `--job-name w9_mix_timing20_2gpu`(또는 `_4gpu` 와 `CUDA_VISIBLE_DEVICES=0,1,2,3` · `--gpus 4`).
 
 - **`--gpus` 는 `CUDA_VISIBLE_DEVICES` 의 GPU 개수와 같아야 한다** — 모델을 그 수로 나눠 든다 (`model.config.fsdp_shard_size`)
-- **두 학습을 동시에 못 돌린다** — 통신 포트가 12341 로 고정이다 (`train.py:85`)
+- **두 학습을 동시에 돌리려면 포트를 다르게** — 예전에는 12341 로 고정이라 못 돌렸다. 11/11 부터 `--master-port` 로 바꾼다 ([../W11/Trainingbatch.md](../W11/Trainingbatch.md))
 - **`HF_HUB_OFFLINE=1` 필수** — 설정을 읽을 때 Video2World·ALOHA 체크포인트도 `hf_hub_download` 로 찾는다. 캐시에 있어서 오프라인이면 받지 않는다 (11/02 설정 확인)
 - 서버 메모리는 GPU 프로세스마다 이미지 약 6.9 GB 를 올린다 — 손목만 학습해도 외부 영상까지 읽는다
 - 체크포인트는 `outputs/cosmos_policy/w9_mirobot/<job>/checkpoints/iter_<번호>` (DCP 형식), 1000 step 마다 (`save_iter`, `cosmos_policy_experiment_configs.py:151`)

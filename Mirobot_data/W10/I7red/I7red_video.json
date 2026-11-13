@@ -1,0 +1,13 @@
+{
+  "path": "C:\\Users\\user\\mirobot-policy\\policy_recordings\\I11red\\I11red.mp4",
+  "fps": 30,
+  "width": 640,
+  "height": 480,
+  "started_at": "2026-11-09T16:59:16.045593+09:00",
+  "start_monotonic_s": 973352.937,
+  "recording": false,
+  "frames": 3215,
+  "duration_s": 214.35899999993853,
+  "encoded_duration_s": 107.16666666666667,
+  "stopped_at": "2026-11-09T17:02:50.403954+09:00"
+}
