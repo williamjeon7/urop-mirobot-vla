@@ -38,6 +38,20 @@ def wrist_from_rgb(rgb: np.ndarray, profile, rotate: int = 0) -> np.ndarray:
     return cv2.resize(image, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA)
 
 
+def external_from_rgb(rgb: np.ndarray, profile) -> np.ndarray:
+    """외부 D405 RGB (640×480) → 학습과 같은 256×256 외부 영상 (W11 two_view).
+
+    `docs/W9/d405/export_real_hdf5.external_image` 와 같은 순서: 색 보정 → 고정 ROI 자르기 → INTER_AREA 축소.
+    """
+    from docs.W9.d405.export_real_hdf5 import EXTERNAL_ROI, EXTERNAL_SOURCE_SIZE
+    h, w = rgb.shape[:2]
+    if (w, h) != EXTERNAL_SOURCE_SIZE:
+        raise ValueError(f"External frame is {w}x{h}, ROI expects {EXTERNAL_SOURCE_SIZE}")
+    image = apply_rgb(rgb, profile)
+    x0, y0, x1, y1 = EXTERNAL_ROI
+    return cv2.resize(image[y0:y1, x0:x1], (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA)
+
+
 def read_rgb(path) -> np.ndarray:
     """녹화 PNG → RGB. `capture_storage.read_image` 와 같이 읽는다 (한글 경로 대응)."""
     image = cv2.imdecode(np.fromfile(str(path), dtype=np.uint8), cv2.IMREAD_COLOR)

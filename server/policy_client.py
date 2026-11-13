@@ -136,9 +136,6 @@ class PolicyClient:
             "stale_retries")
 
     def _observation_once(self):
-        import cv2
-        import numpy as np
-
         result = self._request("/observation")
         if result.get("protocol") != PROTOCOL:
             raise RuntimeError("Unsupported Mirobot policy bridge protocol")
@@ -157,18 +154,35 @@ class PolicyClient:
         # Bridge and server monotonic clocks have different origins: use remote ages plus RTT.
         if min(frame_age, state_age) < 0 or max(frame_age, state_age)+result["http_rtt_s"] > self.max_frame_age_s or abs(skew) > self.max_skew_s:
             raise RuntimeError("Camera/robot observation is stale or unsynchronized")
-        camera = result.get("camera", {})
+        result["rgb"] = self._decode_frame(result)
+        external = result.get("external")
+        if external is not None:
+            # W11 two-camera bridge: the fixed external D405, timed against the same robot state.
+            timing = [external.get(key) for key in ("frame_age_s", "frame_state_skew_s")]
+            if not all(isinstance(v, (float, int)) and math.isfinite(v) for v in timing):
+                raise RuntimeError("Bridge returned invalid external camera timing")
+            if timing[0] < 0 or timing[0]+result["http_rtt_s"] > self.max_frame_age_s or abs(timing[1]) > self.max_skew_s:
+                raise RuntimeError("External camera observation is stale or unsynchronized")
+            result["external_rgb"] = self._decode_frame(external)
+        return result
+
+    @staticmethod
+    def _decode_frame(payload):
+        """Bridge frame dict (camera metadata + PNG) -> RGB uint8, checked against its metadata."""
+        import cv2
+        import numpy as np
+
+        camera = payload.get("camera", {})
         if camera.get("encoding") != "png" or camera.get("color_order") != "RGB" or camera.get("preprocessing") != "none":
             raise RuntimeError("Expected an unprocessed, lossless RGB camera frame")
         try:
-            encoded = base64.b64decode(result.pop("image_rgb_png_base64"), validate=True)
+            encoded = base64.b64decode(payload.pop("image_rgb_png_base64"), validate=True)
         except (KeyError, ValueError) as exc:
             raise RuntimeError("Invalid bridge PNG payload") from exc
         bgr = cv2.imdecode(np.frombuffer(encoded, np.uint8), cv2.IMREAD_COLOR)
         if bgr is None or bgr.shape != (camera.get("height"), camera.get("width"), 3):
             raise RuntimeError("Bridge PNG shape differs from camera metadata")
-        result["rgb"] = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-        return result
+        return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
 
     def command(self, command: str, request_id=None):
         """Send a command; on a dropped connection resend with the SAME request_id.

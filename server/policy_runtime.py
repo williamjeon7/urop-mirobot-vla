@@ -1,4 +1,4 @@
-"""W10 wrist-only Cosmos Policy inference, shared by robot runners.
+"""Cosmos Policy inference for Mirobot (W10 wrist-only, W11 wrist + external two_view), shared by robot runners.
 
 Use the Cosmos virtualenv. Importing this module does not initialize CUDA or
 import Cosmos; a runner can inspect its CLI and validate paths without a GPU.
@@ -32,7 +32,29 @@ WRIST_ONLY_OPTS = (
     "model.config.max_num_conditional_frames=3",
     "model.config.tokenizer.chunk_duration=25",
 )
+# W11 two-camera layout, same as the official LIBERO model (docs/W9/d405/train.py, docs/W11/HDF5_CONVERT.md):
+# [blank, proprio, wrist, external, action, future proprio, future wrist, future external, value]
+TWO_VIEW_OPTS = (
+    "model.config.state_t=9",
+    "model.config.min_num_conditional_frames=4",
+    "model.config.max_num_conditional_frames=4",
+    "model.config.tokenizer.chunk_duration=33",
+)
+VIEW_OPTS = {"wrist_only": WRIST_ONLY_OPTS, "two_view": TWO_VIEW_OPTS}
+ACTION_LATENT_INDEX = {"wrist_only": 3, "two_view": 4}
 CHUNK_SIZE = 16
+
+
+def detect_views(data_dir: Path) -> str:
+    """Observation mode of a converted dataset: build_summary.json `views` (W11), else W10 wrist_only."""
+    import json
+    summary = Path(data_dir) / "build_summary.json"
+    if summary.is_file():
+        views = json.loads(summary.read_text(encoding="utf-8")).get("views", "wrist_only")
+        if views not in VIEW_OPTS:
+            raise ValueError(f"Unknown observation mode {views!r} in {summary}")
+        return views
+    return "wrist_only"
 
 
 @dataclass(frozen=True)
@@ -44,6 +66,7 @@ class PolicyConfig:
     denoising_steps: int = 5
     seed: int = 1
     capture_features: bool = True
+    views: str = "wrist_only"
 
 
 class PolicyFeatureCapture:
@@ -53,14 +76,15 @@ class PolicyFeatureCapture:
     tokens and pooled latent-frame features are stored separately: these are
     Cosmos features, not OpenVLA tokens or trained SAFE/Hide-and-Seek scores.
     """
-    def __init__(self, model, enabled=True):
+    def __init__(self, model, enabled=True, action_index=3):
+        self.action_index = action_index
         self.handle = None
         self.tensor = None
         self.calls = 0
         self.step_means = []
         self.metadata = {"status": "disabled" if not enabled else "unsupported",
                          "source": "net.final_layer.linear input",
-                         "action_latent_index": 3, "selection": "last forward call (final denoising step), all batch rows; per-step means in action_token_mean_by_step",
+                         "action_latent_index": action_index, "selection": "last forward call (final denoising step), all batch rows; per-step means in action_token_mean_by_step",
                          "guidance_branch": "not_inferred"}
         layer = getattr(getattr(getattr(model, "net", None), "final_layer", None), "linear", None)
         if enabled and hasattr(layer, "register_forward_pre_hook"):
@@ -71,8 +95,8 @@ class PolicyFeatureCapture:
             self.tensor = inputs[0].detach()
             self.calls += 1
             # One call per denoising step; SAFE also reads non-final steps.
-            if self.tensor.ndim == 5 and self.tensor.shape[1] > 3:
-                self.step_means.append(self.tensor[:, 3].float().mean(dim=(1, 2)).cpu())
+            if self.tensor.ndim == 5 and self.tensor.shape[1] > self.action_index:
+                self.step_means.append(self.tensor[:, self.action_index].float().mean(dim=(1, 2)).cpu())
 
     def close(self):
         if self.handle is not None:
@@ -85,11 +109,11 @@ class PolicyFeatureCapture:
         if value is None:
             return {}
         self.metadata.update(shape=list(value.shape), forward_calls=self.calls)
-        if value.ndim != 5 or value.shape[1] <= 3:
+        if value.ndim != 5 or value.shape[1] <= self.action_index:
             self.metadata["status"] = "unsupported_shape"
             return {}
         self.metadata["status"] = "captured"
-        arrays = {"action_spatial_tokens": value[:, 3].float().cpu().numpy(),
+        arrays = {"action_spatial_tokens": value[:, self.action_index].float().cpu().numpy(),
                   "latent_frame_mean": value.float().mean(dim=(2, 3)).cpu().numpy()}
         if self.step_means:
             import torch
@@ -270,6 +294,8 @@ class CosmosPolicy:
             t5_embeddings=_absolute(config.t5_embeddings),
             cosmos_repo=_absolute(config.cosmos_repo),
         )
+        if self.config.views not in VIEW_OPTS:
+            raise ValueError(f"views must be one of {tuple(VIEW_OPTS)}")
         if self.config.denoising_steps <= 0:
             raise ValueError("denoising_steps must be positive")
         for path in (
@@ -305,7 +331,8 @@ class CosmosPolicy:
             self._embeddings[instruction] = embedding.reshape(1, 512, 1024)
 
         self.checkpoint = consolidate_checkpoint(self.config.checkpoint)
-        self.cfg = InferenceConfig()
+        self.cfg = InferenceConfig(use_third_person_image=self.config.views == "two_view")
+        opts = list(VIEW_OPTS[self.config.views])
         self.last_inference_seconds = None
         with _working_directory(self.config.cosmos_repo):
             from cosmos_policy.experiments.robot.cosmos_utils import get_action, load_dataset_stats
@@ -326,7 +353,7 @@ class CosmosPolicy:
                 config_file="cosmos_policy/config/config.py",
                 load_ema_to_reg=False,
                 instantiate_ema=False,
-                experiment_opts=list(WRIST_ONLY_OPTS),
+                experiment_opts=opts,
                 skip_load_model=True,
             )
             state = torch.load(str(self.checkpoint), map_location="cpu", weights_only=False, mmap=True)
@@ -338,19 +365,23 @@ class CosmosPolicy:
                 "missing_non_net_keys": [],
                 "unexpected_keys": [],
                 "experiment": EXPERIMENT,
-                "experiment_opts": list(WRIST_ONLY_OPTS),
-                "compatibility": "official get_action with inactive third-person metadata indices initialized to -1",
+                "experiment_opts": opts,
+                "views": self.config.views,
+                "compatibility": ("official get_action with inactive third-person metadata indices initialized to -1"
+                                  if self.config.views == "wrist_only" else "official get_action, wrist + third-person"),
             }
             del state
             self.model = model.eval().to("cuda")
-            self._get_action = _wrist_only_compatibility(get_action)
+            self._get_action = (_wrist_only_compatibility(get_action) if self.config.views == "wrist_only"
+                                else get_action)
         print(f"Loaded trained policy: {self.load_report['loaded_keys']} keys, no missing net.* or unexpected keys")
 
     @property
     def instructions(self) -> tuple[str, ...]:
         return tuple(sorted(self._embeddings))
 
-    def predict(self, wrist_rgb, proprio, instruction: str):
+    def predict(self, wrist_rgb, proprio, instruction: str, external_rgb=None):
+        """two_view also needs ``external_rgb``: the external D405 frame, colour-corrected, ROI-cropped, 256x256 uint8."""
         import numpy as np
 
         if instruction not in self._embeddings:
@@ -361,10 +392,20 @@ class CosmosPolicy:
             raise ValueError("wrist_rgb must be a calibrated 256x256x3 RGB uint8 image")
         if state.shape != (9,) or not np.isfinite(state).all():
             raise ValueError("proprio must contain nine finite values in the training order")
-        observation = {"wrist_image": image, "primary_image": image, "proprio": state}
+        primary = image
+        if self.config.views == "two_view":
+            if external_rgb is None:
+                raise ValueError("two_view policy needs external_rgb")
+            primary = np.asarray(external_rgb)
+            if primary.shape != (256, 256, 3) or primary.dtype != np.uint8:
+                raise ValueError("external_rgb must be a calibrated, ROI-cropped 256x256x3 RGB uint8 image")
+        elif external_rgb is not None:
+            raise ValueError("wrist_only policy takes no external_rgb")
+        observation = {"wrist_image": image, "primary_image": primary, "proprio": state}
         self._torch.cuda.synchronize()
         started = time.perf_counter()
-        capture = PolicyFeatureCapture(self.model, enabled=self.config.capture_features)
+        capture = PolicyFeatureCapture(self.model, enabled=self.config.capture_features,
+                                       action_index=ACTION_LATENT_INDEX[self.config.views])
         try:
             with _working_directory(self.config.cosmos_repo):
                 output = self._get_action(

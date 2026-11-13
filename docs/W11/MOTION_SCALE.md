@@ -52,3 +52,26 @@
 - 배율이 2 근처면: 2를 근거와 함께 유지하고, 이 문서에 숫자를 남긴다.
 - 배율이 2와 많이 다르면: 새 배율로 실물 시행 한 배치(세 색)를 해서 2배 결과와 비교한다. 결과에 따라 `DEPLOY_MIROBOT.md` 3-3절 실행 명령의 숫자를 바꾼다.
 - 구간마다 배율이 크게 다르거나 방향이 안 맞으면: 배율로는 해결되지 않으므로 ③(라벨 다시 만들기) 또는 ④를 다시 본다.
+
+## 4. 도구 준비 (11/12) — 두 카메라 체크포인트로 재기
+
+1주차 독립 평가는 W11 두 카메라 체크포인트(`w11_t01_t30_two_view_b16_3000/iter_000003000`)로 하므로, 배율도 이 체크포인트로 잰다 (사용자 D3, 11/12).
+
+- `tools/eval_offline.py`: HDF5 의 `observation_mode` 를 읽어 two_view 면 외부 영상(`agentview_rgb`)을 넣고 모델을 두 카메라 설정(`state_t=9`, 조건 4칸, 33장)으로 만든다. 3절의 배율 계산을 넣었다 — 전체 · 축별 `k`, `|l|/|p|` 중앙값, `cos(p, l)` 중앙값을 구간 approach · lowering · after_close 별로도 낸다
+  - 구간 나누기 (Claude 임의 판단): 묶음 첫 칸 라벨의 집게가 닫힘(+1)이면 after_close, 열림이면 라벨 이동 합이 아래쪽(−z)이고 수평보다 크면 lowering, 아니면 approach. W11 HDF5 10개에서 approach 59 · lowering 78 · after_close 47 묶음
+- `server/policy_runtime.py`: 두 카메라 설정을 한곳에 둔다(`VIEW_OPTS`, `detect_views`). `CosmosPolicy` 는 `views="two_view"` 면 외부 사진(`external_rgb`)을 받아 공식 `get_action` 으로 추론한다 (손목 전용 때의 우회 코드 없이). 실물 실행 쪽 연결(외부 사진 전처리, 노트북 연결 프로그램)은 아직이다
+- 확인 (GPU 없이): 관측 모드 읽기(W11 two_view, W10 wrist_only), 구간 나누기, 배율 계산(예측의 2배를 라벨로 주면 k 2.0, cos 1.0), 테스트 244개 통과. 실패 1개(`test_run_mirobot_local.py` 미리보기 영상 옵션)는 이번에 건드리지 않은 실행기 검사로 원래 있던 실패다 (고치기 전 상태로 다시 돌려 확인하지는 않음)
+
+재는 명령 (GPU — 사용자가 tmux 에서, GPU 번호는 `nvidia-smi` 로 고른다). 처음에 체크포인트를 한 파일(`model_consolidated.pt`, 약 4 GB)로 합친다:
+
+```bash
+cd ~/UROP
+tmux new -s w11_scale
+CUDA_VISIBLE_DEVICES=2 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 cosmos-policy/.venv/bin/python -m tools.eval_offline \
+  --ckpt outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b16_3000/checkpoints/iter_000003000 \
+  --hdf5 'data/hdf5_w11/mirobot_real/*.hdf5' --stats data/hdf5_w11/dataset_statistics.json \
+  --t5 data/hdf5_w11/t5_embeddings.pkl --report docs/W11/data/eval_offline_w11_b16_3000.json \
+  2>&1 | tee docs/W11/data/eval_offline_w11_b16_3000.log
+```
+
+끝에 `배율 [all] … k …` 줄과 구간별 줄이 나온다. 결과 파일 `docs/W11/data/eval_offline_w11_b16_3000.json` 의 `motion_scale` 을 읽어 정한다.

@@ -15,6 +15,8 @@ def package(output: Path) -> int:
         "trajectories/policy_start.gcode", "docs/W10/DEPLOY_MIROBOT.md",
         "Mirobot_data/W10/L01_red/color_profile.json",
         "Mirobot_data/W10/L01_red/reference.jsonl", "Mirobot_data/W10/L01_red/source.gcode",
+        "data/hdf5_w11/external_color_profile.json",  # W11 two-camera: external D405 identity and sensor controls
+        "docs/W11/data/external_reference.png",       # tools/align_external_view.py: training-time external view
     )}
     for directory in ("common", "robot", "server", "tools", "docs/W9/d405"):
         files.update((REPO / directory).glob("*.py"))

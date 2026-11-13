@@ -456,16 +456,20 @@ class RobotIO:
 
 
 class PolicyBridge:
-    def __init__(self, robot, camera, *, max_frame_age_s=.5, max_skew_s=.15):
-        self.robot, self.camera = robot, camera
+    def __init__(self, robot, camera, *, max_frame_age_s=.5, max_skew_s=.15, external=None):
+        # external: fixed external D405 for W11 two-camera policies (docs/W11/MOTION_SCALE.md 4절); None = wrist only.
+        self.robot, self.camera, self.external = robot, camera, external
         self.max_frame_age_s = positive(max_frame_age_s, "max_frame_age_s")
         self.max_skew_s = positive(max_skew_s, "max_skew_s")
 
     def observation(self):
         state = self.robot.status()
         frame = self.camera.snapshot(state["state_monotonic_s"], self.max_frame_age_s, self.max_skew_s)
+        extra = {}
+        if self.external is not None:
+            extra["external"] = self.external.snapshot(state["state_monotonic_s"], self.max_frame_age_s, self.max_skew_s)
         now = time.monotonic()
-        return {"ok": True, "protocol": PROTOCOL, **state, **frame,
+        return {"ok": True, "protocol": PROTOCOL, **state, **frame, **extra,
                 "observation_monotonic_s": now, "state_age_s": now-state["state_monotonic_s"],
                 "execute_enabled": self.robot.execute, "fault": self.robot.fault}
 
@@ -492,9 +496,13 @@ def make_handler(bridge, token=None):
                 return
             try:
                 if self.path == "/health":
-                    self._json(HTTPStatus.OK, {"ok": not bridge.camera.error and not bridge.robot.fault,
+                    external = getattr(bridge, "external", None)
+                    self._json(HTTPStatus.OK, {"ok": not bridge.camera.error and not bridge.robot.fault
+                               and not (external is not None and external.error),
                                "protocol": PROTOCOL, "execute_enabled": bridge.robot.execute,
                                "camera": bridge.camera.metadata, "camera_error": bridge.camera.error,
+                               "external_camera": external.metadata if external is not None else None,
+                               "external_camera_error": external.error if external is not None else None,
                                "recording_name_format": "color-v1", "prepare_without_homing": True,
                                "move_settle_check": "after_motion",
                                "limits": {"z_floor_mm": bridge.robot.limits.z_floor_mm,
@@ -570,6 +578,9 @@ def main():
     video.add_argument("--video-dir", type=Path, help="Directory for repeated remote I1, I2, ... recordings")
     parser.add_argument("--color-profile", type=Path, default=DEFAULT_COLOR_PROFILE,
                         help="Training colour profile: fixes camera identity, stream profile and sensor controls; RGB stays uncorrected")
+    parser.add_argument("--external-color-profile", type=Path,
+                        help="W11 two-camera policies: colour profile of the fixed external D405 (e.g. data/hdf5_w11/external_color_profile.json). "
+                             "Opens that camera and adds its raw frame to /observation; omit for wrist-only")
     parser.add_argument("--width", type=int, default=640)
     parser.add_argument("--height", type=int, default=480)
     parser.add_argument("--fps", type=int, default=30)
@@ -597,9 +608,13 @@ def main():
         raise SystemExit("Install robot requirements and pyrealsense2 before starting the policy bridge") from exc
     camera = D405Camera(args.camera_serial, args.width, args.height, args.fps, args.color_profile,
                         video_path=args.video_out, video_dir=args.video_dir)
+    external = (D405Camera(None, args.width, args.height, args.fps, args.external_color_profile)
+                if args.external_color_profile else None)
     server = None
     try:
         camera.start()
+        if external is not None:
+            external.start()
         with serial.Serial(args.serial_port, args.baud, timeout=.01, write_timeout=1) as ser:
             # Opening a USB serial device can reset firmware. Never follow that with a home/move.
             time.sleep(2)
@@ -608,7 +623,8 @@ def main():
             robot = RobotIO(ser, execute=args.execute, limits=limits, timeout_s=args.command_timeout,
                             gripper_seconds=args.gripper_seconds, initial_s=args.initial_s)
             initial = robot.status()
-            bridge = PolicyBridge(robot, camera, max_frame_age_s=args.max_frame_age, max_skew_s=args.max_skew)
+            bridge = PolicyBridge(robot, camera, max_frame_age_s=args.max_frame_age, max_skew_s=args.max_skew,
+                                  external=external)
             token = os.environ.get("MIROBOT_POLICY_TOKEN")
             server = ThreadingHTTPServer((args.listen_host, args.http_port), make_handler(bridge, token))
             server.daemon_threads = True
@@ -621,6 +637,8 @@ def main():
         if server is not None:
             server.server_close()
         camera.close()
+        if external is not None:
+            external.close()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,7 @@
-"""Run the trained W10 policy through the D405/Mirobot bridge.
+"""Run the trained policy (W10 wrist-only, W11 wrist + external two_view) through the D405/Mirobot bridge.
+
+The observation mode follows --data-dir (build_summary.json `views`); two_view reads the external camera
+colour profile from --data-dir/external_color_profile.json and needs a bridge started with --external-color-profile.
 
 Without --execute this predicts one chunk and writes a G-code preview only.
 --offline-smoke uses a recorded observation without connecting to hardware.
@@ -17,7 +20,7 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 
-from server.policy_runtime import CHUNK_SIZE, CosmosPolicy, PolicyConfig, REPO, W10_DATA
+from server.policy_runtime import CHUNK_SIZE, CosmosPolicy, PolicyConfig, REPO, W10_DATA, detect_views
 from common.workspace import MIROBOT_CARTESIAN_LIMITS_MM
 from server.start_pose import move, segment_mm
 from server.experiment_log import (export_trial, layout_document, manifest, serializable,
@@ -258,7 +261,7 @@ class RunLog:
         image = self.image(observation["rgb"], self.observation_count, prefix="rgb") if "rgb" in observation else None
         self.observation_count += 1
         self.write("observation", phase=phase, image=image,
-                   observation={k: v for k, v in observation.items() if k != "rgb"}, **values)
+                   observation={k: v for k, v in observation.items() if k not in IMAGE_KEYS}, **values)
 
     def configure(self, args, config):
         if self.file is None:
@@ -325,24 +328,43 @@ def offline_observation(path, index, frame):
             raise ValueError("--sample-index outside the recorded episode")
         state = np.asarray(demo["robot_states"][index], dtype=np.float32)
         wrist = demo["obs/eye_in_hand_rgb"][index]
+        external = demo["obs/agentview_rgb"][index] if demo.attrs.get("observation_mode") == "two_view" else None
     xyz, abc = frame.to_mirobot(state[2:5], quat_xyzw_to_wxyz(state[5:9]))
-    return dict(cart6=list((*xyz, *abc)), closure=0.0, state="Idle"), wrist, state
+    observation = dict(cart6=list((*xyz, *abc)), closure=0.0, state="Idle")
+    if external is not None:
+        observation["external_input"] = external  # already the training 256x256 external image
+    return observation, wrist, state
 
 
-def live_input(observation, frame, profile, rotate):
-    from tools.policy_obs import wrist_from_rgb
-    camera = observation.get("camera", {})
+IMAGE_KEYS = ("rgb", "external_rgb", "external_input")  # arrays: never written to JSON logs
+
+
+def check_camera(camera, profile, name="Bridge camera"):
     if (camera.get("serial") != profile["camera_serial"] or
             any(camera.get(key) != profile[key] for key in ("width", "height", "fps"))):
-        raise RuntimeError("Bridge camera identity/resolution/fps differs from the training colour profile")
+        raise RuntimeError(f"{name} identity/resolution/fps differs from the training colour profile")
     locked = camera.get("locked_camera_options", {})
     for key, value in profile["camera_options"].items():
         actual = locked.get(key)
         if not isinstance(actual, (int, float)) or not math.isfinite(actual) or abs(actual-value) > max(1, abs(value)*.001):
-            raise RuntimeError(f"Bridge camera setting {key} differs from the training colour profile")
+            raise RuntimeError(f"{name} setting {key} differs from the training colour profile")
+
+
+def live_input(observation, frame, profile, rotate, external_profile=None):
+    """Check the bridge frame(s) and return (wrist image, proprio). two_view also stores the preprocessed
+    external image in observation["external_input"], taken from the same observation as the wrist image."""
+    from tools.policy_obs import wrist_from_rgb
+    check_camera(observation.get("camera", {}), profile)
+    if external_profile is not None:
+        if "external_rgb" not in observation:
+            raise RuntimeError("two_view policy needs an external camera frame; start robot.policy_bridge with --external-color-profile")
+        check_camera(observation.get("external", {}).get("camera", {}), external_profile, "External camera")
     if str(observation["state"]).lower() != "idle":
         raise RuntimeError(f"Robot must be Idle, got {observation['state']!r}")
     wrist = wrist_from_rgb(observation["rgb"], profile, rotate)
+    if external_profile is not None:
+        from tools.policy_obs import external_from_rgb
+        observation["external_input"] = external_from_rgb(observation["external_rgb"], external_profile)
     return wrist, frame.proprio(observation["cart6"], observation["closure"])
 
 
@@ -354,22 +376,25 @@ def run(args):
     instruction = f"pick up the {args.color} block on the table"
     frame = MirobotFrame.from_files(args.reference / "reference.jsonl", args.reference / "source.gcode")
     profile = load_profile(args.reference / "color_profile.json")
-    config = PolicyConfig(checkpoint=args.checkpoint, statistics=args.data_dir / "dataset_statistics.json",
+    views = detect_views(args.data_dir)
+    external_profile = load_profile(args.data_dir / "external_color_profile.json") if views == "two_view" else None
+    config = PolicyConfig(checkpoint=args.checkpoint, statistics=args.data_dir / "dataset_statistics.json", views=views,
                           t5_embeddings=args.data_dir / "t5_embeddings.pkl", denoising_steps=args.denoising_steps,
                           capture_features=not getattr(args, "no_save", False))
     client = None
     if args.offline_smoke:
-        files = sorted((args.data_dir / "mirobot_real").glob(f"MIROBOT_L01_{args.color}_*.hdf5"))
+        episode = getattr(args, "offline_episode", None) or ("T1" if views == "two_view" else "L01")
+        files = sorted((args.data_dir / "mirobot_real").glob(f"MIROBOT_{episode}_{args.color}_*.hdf5"))
         if len(files) != 1:
-            raise ValueError("Expected exactly one L01 HDF5 for --color in --data-dir")
+            raise ValueError(f"Expected exactly one {episode} HDF5 for --color in --data-dir")
         observation, wrist, state = offline_observation(files[0], args.sample_index, frame)
     else:
         from server.policy_client import PolicyClient
         client = PolicyClient(args.bridge_url, timeout_s=args.timeout)
         observation = client.observation()
-        wrist, state = live_input(observation, frame, profile, args.rotate)
+        wrist, state = live_input(observation, frame, profile, args.rotate, external_profile)
         if args.bridge_check:
-            print(json.dumps({k: v for k, v in observation.items() if k != "rgb"}, indent=2, ensure_ascii=False))
+            print(json.dumps({k: v for k, v in observation.items() if k not in IMAGE_KEYS}, indent=2, ensure_ascii=False))
             print("Bridge, latest RGB, Cartesian state and preprocessing: OK (no commands sent)")
             return
         if args.execute and not observation.get("execute_enabled"):
@@ -414,7 +439,7 @@ def run(args):
         # Get a fresh observation after model initialization; it can take minutes.
         if client:
             observation = client.observation()
-            wrist, state = live_input(observation, frame, profile, args.rotate)
+            wrist, state = live_input(observation, frame, profile, args.rotate, external_profile)
         log.observation(observation, "ready", query=0, step=0)
         summary["stage"] = "translator_initialization"
         log.write("translator_initialized", **translator.initialize(observation["cart6"], observation["closure"]))
@@ -445,7 +470,7 @@ def run(args):
                 raise TimeoutError("Visual pickup was not confirmed before --pickup-timeout")
             if client and summary["queries"]:
                 observation = client.observation()
-                wrist, state = live_input(observation, frame, profile, args.rotate)
+                wrist, state = live_input(observation, frame, profile, args.rotate, external_profile)
             log.observation(observation, "query", query=summary["queries"], step=summary["steps"])
             gap = translator.gap(observation["cart6"])
             # Off by default (inf): clamping makes the real arm lag the virtual one on purpose.
@@ -455,8 +480,11 @@ def run(args):
                 recording_requested = True  # set first so a lost start reply still triggers a stop
                 start_recording(args, client, summary, log)
             summary["stage"] = "policy_inference"
-            actions = policy.predict(wrist, state, instruction)
+            external = observation.get("external_input") if views == "two_view" else None
+            actions = (policy.predict(wrist, state, instruction, external_rgb=external) if external is not None
+                       else policy.predict(wrist, state, instruction))
             log.write("prediction", query=summary["queries"], image=log.image(wrist, summary["queries"]),
+                      external_image=log.image(external, summary["queries"], prefix="external") if external is not None else None,
                       cart6=list(map(float, observation["cart6"])), proprio=list(map(float, state)),
                       seconds=policy.last_inference_seconds, actions=actions.tolist(), virtual_gap=gap,
                       features=log.features(policy, summary["queries"]),
@@ -472,7 +500,7 @@ def run(args):
                     summary["stage"] = "pre_command_observation"
                     current = client.observation()
                     log.observation(current, "before_command", query=summary["queries"]-1, step=summary["steps"])
-                    live_input(current, frame, profile, args.rotate)
+                    live_input(current, frame, profile, args.rotate, external_profile)
                     # A robot moved during inference invalidates that observation.
                     if math.dist(current["cart6"][:3], measured[:3]) > args.max_state_change_mm:
                         raise RuntimeError("Robot changed position during inference or between commands")
@@ -521,7 +549,7 @@ def run(args):
                     # The bridge waits for Idle; observation verifies arrival.
                     settled = client.observation()
                     log.observation(settled, "after_command", query=summary["queries"]-1, step=summary["steps"])
-                    live_input(settled, frame, profile, args.rotate)
+                    live_input(settled, frame, profile, args.rotate, external_profile)
                     error_mm = math.dist(settled["cart6"][:3], goal[:3])
                     error_deg = max(abs((a-b+180) % 360-180) for a, b in zip(settled["cart6"][3:], goal[3:]))
                     log.write("arrival_check", step=summary["steps"], query=summary["queries"]-1,
@@ -609,7 +637,9 @@ def main():
     p.add_argument("--bridge-url", default="http://127.0.0.1:8891")
     p.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
     p.add_argument("--checkpoint", type=Path, default=PolicyConfig().checkpoint)
-    p.add_argument("--data-dir", type=Path, default=W10_DATA)
+    p.add_argument("--data-dir", type=Path, default=W10_DATA,
+                   help="Training data folder: statistics, T5, observation mode (W11: data/hdf5_w11 → two_view)")
+    p.add_argument("--offline-episode", help="--offline-smoke episode id (default L01 for wrist_only, T1 for two_view)")
     modes = p.add_mutually_exclusive_group()
     modes.add_argument("--execute", action="store_true", help="Send validated commands to the armed bridge")
     modes.add_argument("--offline-smoke", action="store_true", help="Infer one recorded observation and preview actions")

@@ -46,7 +46,8 @@ def checkpoint_file(path):
 
 
 def training_command(cosmos, data, checkpoint, gpus=1, batch_size=1, accum=8, steps=1000,
-                     view_mode='two_view', job_name='d405_libero_finetune', smoke_proof_dir=None):
+                     view_mode='two_view', job_name='d405_libero_finetune', smoke_proof_dir=None,
+                     master_port=12341):
     dataset = {
         'data_dir': str(data), 't5_text_embeddings_path': str(data/'t5_embeddings.pkl'),
         'rollout_data_dir': '', 'demonstration_sampling_prob': 1.0,
@@ -82,7 +83,7 @@ def training_command(cosmos, data, checkpoint, gpus=1, batch_size=1, accum=8, st
     for prefix in ['dataloader_train.dataset', 'dataloader_train.sampler.dataset']:
         overrides += [prefix+'.'+k+'='+json.dumps(v) for k, v in dataset.items()]
     return [sys.executable, '-m', 'torch.distributed.run', f'--nproc_per_node={gpus}',
-            '--master_port=12341', '-m', 'tools.train_cosmos_libero',
+            f'--master_port={master_port}', '-m', 'tools.train_cosmos_libero',
             '--config=cosmos_policy/config/config.py', '--', *overrides]
 
 
@@ -132,6 +133,8 @@ def main():
     p.add_argument('--accum', type=int, default=8)
     p.add_argument('--steps', type=int, default=1000)
     p.add_argument('--job-name', default='d405_libero_finetune', help='Separate smoke-run output from a fine-tuning run')
+    p.add_argument('--master-port', type=int, default=12341,
+                   help='torch.distributed port; give each concurrent training run its own port')
     p.add_argument('--run', action='store_true', help='Actually launch GPU training; default prints only')
     p.add_argument('--dryrun', action='store_true', help='Resolve the actual Cosmos training configuration without training')
     p.add_argument('--config-report', type=Path, help='JSON output for --dryrun; defaults to <data-dir>/training_config_validation.json')
@@ -154,7 +157,8 @@ def main():
         proof_dir = smoke_report.parent/'training_smoke_runs'/run_id
     report = check(data)
     mode = observation_mode(data)
-    cmd = training_command(cosmos, data, ckpt, a.gpus, a.batch_size, a.accum, a.steps, mode, a.job_name, proof_dir)
+    cmd = training_command(cosmos, data, ckpt, a.gpus, a.batch_size, a.accum, a.steps, mode, a.job_name, proof_dir,
+                         a.master_port)
     print('Working directory:', cosmos)
     print('Train data:', json.dumps(report, indent=2))
     print('Observation mode:', mode)

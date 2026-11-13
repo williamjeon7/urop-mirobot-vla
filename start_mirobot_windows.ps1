@@ -113,6 +113,12 @@ try {
     try { $probe.Start() } finally { $probe.Stop() }
     $videoDirectory = Join-Path $repo "policy_recordings"
     $arguments = '-m robot.policy_bridge --serial-port "{0}" --execute --video-dir "{1}"' -f $SerialPort, $videoDirectory
+    # W11 two-camera policies also need the fixed external D405 (serial in this profile).
+    $externalProfile = Join-Path $repo "data\hdf5_w11\external_color_profile.json"
+    if (Test-Path $externalProfile) {
+        $arguments += (' --external-color-profile "{0}"' -f $externalProfile)
+        Write-Host "External D405: $externalProfile"
+    }
     $bridgeProcess = Start-Process -FilePath $python -ArgumentList $arguments -WorkingDirectory $repo -NoNewWindow -PassThru
     $ready = $false
     for ($attempt = 0; $attempt -lt 40; $attempt++) {
