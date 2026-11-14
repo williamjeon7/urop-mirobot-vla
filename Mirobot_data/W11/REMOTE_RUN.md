@@ -46,10 +46,23 @@ ssh robot "cd C:\Users\user\mirobot-vla; tar -xf bridge.tar; Remove-Item bridge.
 
 로봇 노트북은 켜져 있고 인터넷 · Tailscale 에 연결돼 있어야 한다 (로그인 안 해도 sshd · Tailscale 은 뜬다). 이 노트북 Tailscale 도 켠다.
 
-**창 1 — 로봇 노트북 브리지** (VS Code 에서 Remote-SSH → `robot` 으로 붙어 그 터미널에서, 또는 이 노트북 PowerShell 에서):
+> **어느 노트북에서 치는지 확인한다.** `robot` 은 GPU 노트북 `~/.ssh/config` 에만 있는 이름이다. 로봇 노트북에서 `ssh robot …` 을 치면 `Could not resolve hostname robot` 이 난다. 창 2 · 창 3 의 `remote_run/` · `local_run/` 스크립트는 git 에 없어 GPU 노트북에만 있다.
+
+**창 1 — 로봇 노트북 브리지.** 둘 중 하나로 켠다.
+
+GPU 노트북 PowerShell 에서 (원격, 보통 이쪽):
 
 ```powershell
 ssh robot "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\user\mirobot-vla\start_bridge_remote.ps1"
+```
+
+로봇 노트북 앞에 있을 때 (로봇 노트북 PowerShell 에서, `ssh robot` 없이):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\user\mirobot-vla\start_bridge_remote.ps1
+```
+
+```
 # 출력: Mirobot: COM6 | bridge: http://127.0.0.1:8891
 #       Policy bridge http://127.0.0.1:8891 | Idle [...]   /   Commands enabled; no homing or startup movement.
 ```
@@ -57,10 +70,12 @@ ssh robot "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\user\mir
 켜질 때 로봇은 움직이지 않는다. `SyntaxWarning: invalid escape sequence '\S'` 는 무시해도 된다.
 **이 창(SSH)이 끊기면 브리지도 꺼진다** → 로봇은 그 자리에 멈춘다. 다시 켜고 호밍부터 한다.
 
-**창 2 — WSL 터널** (켜 둔다. 끊기면 5초 뒤 다시 붙는다):
+**창 2 — WSL 터널** (GPU 노트북. 켜 둔다. 끊기면 5초 뒤 다시 붙는다):
+
+창 2 · 창 3 은 **GPU 노트북의 저장소 폴더에서 연 PowerShell** 에서 친다 (VS Code 터미널은 처음부터 저장소 폴더다). `wsl` 은 지금 폴더에서 시작하므로 아래 상대 경로가 그대로 맞는다.
 
 ```powershell
-wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/remote_run/tunnel.sh
+wsl -d Ubuntu -- bash Mirobot_data/W11/remote_run/tunnel.sh
 ```
 
 `fwd.py` (LOCAL_RUN 창 2) 와 **같이 켜지 않는다** — 같은 포트다.
@@ -69,11 +84,11 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/remote_run/tunnel.sh
 
 ```powershell
 # 연결 확인 (모델 안 불러옴, 로봇 안 움직임)
-wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 --check
+wsl -d Ubuntu -- bash Mirobot_data/W11/local_run/run.sh b32 --check
 # 끝 줄: Bridge, latest RGB, Cartesian state and preprocessing: OK (no commands sent)
 
 # 호밍 — 로봇이 움직인다. 전원을 켠 뒤 · 브리지를 다시 켠 뒤 · Alarm/잠김 · 손으로 움직인 뒤
-wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/home.sh
+wsl -d Ubuntu -- bash Mirobot_data/W11/local_run/home.sh
 # 초기화 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
 ```
 
@@ -85,7 +100,7 @@ LOCAL_RUN 3절 b32 명령에서 **`--no-record-video` 만 뺀다.** 실행하면
 
 ```powershell
 # 색만 red | green | blue 로 바꾼다
-wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 --color red --execute --until-pickup --open-loop-steps 16 `
+wsl -d Ubuntu -- bash Mirobot_data/W11/local_run/run.sh b32 --color red --execute --until-pickup --open-loop-steps 16 `
   --motion-scale 2 --denoising-steps 3 --max-step-mm 24 --pickup-timeout 250 --reach-by-height --max-radius 301 `
   --output-root Mirobot_data/W11_local
 ```
@@ -113,7 +128,7 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 -
 
 - 실행 멈추기: 창 3 Ctrl+C. 창이 없으면 `wsl -d Ubuntu -- pkill -INT -f server.run_policy`
 - 끝내기: 창 2 (터널) Ctrl+C → 창 1 (브리지) Ctrl+C
-- 창 1 을 닫았는데 브리지가 남아 있으면 (`8891` 사용 중 오류) 로봇 노트북에서 끈다:
+- 창 1 을 닫았는데 브리지가 남아 있으면 (`8891` 사용 중 오류) 로봇 노트북에서 끈다 (GPU 노트북에서. 로봇 노트북 앞이면 `ssh robot "…"` 을 빼고 따옴표 안만 친다):
   ```powershell
   ssh robot "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { `$_.CommandLine -match 'robot.policy_bridge' } | ForEach-Object { Stop-Process -Id `$_.ProcessId -Force }"
   ```
