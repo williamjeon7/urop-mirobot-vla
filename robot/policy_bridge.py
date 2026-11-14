@@ -144,7 +144,7 @@ class D405Camera:
     """One capture thread; bounded waits and host-receipt timestamps."""
 
     def __init__(self, serial_number=None, width=640, height=480, fps=30, color_profile=DEFAULT_COLOR_PROFILE,
-                 video_path=None, video_dir=None):
+                 video_path=None, video_dir=None, file_suffix=""):
         from docs.W9.d405.color_calibration import load_profile
         self.profile = load_profile(color_profile)
         self.requested_serial = serial_number or self.profile["camera_serial"]
@@ -161,6 +161,8 @@ class D405Camera:
         from robot.policy_video import PolicyVideo
         self.video = PolicyVideo(video_path, width, height, fps) if video_path is not None else None
         self.video_dir = Path(video_dir) if video_dir is not None else None
+        # "" = wrist camera (I3red.mp4), "_external" = fixed external camera (I3red_external.mp4) in the same folder
+        self.file_suffix = file_suffix
         self.recording_lock = threading.Lock()
 
     def start(self):
@@ -259,8 +261,14 @@ class D405Camera:
                     raise ValueError("Recording name must be I1red, I1blue, I1green, ... (legacy I1 also supported)")
                 if self.video is not None and self.video.writer is not None:
                     raise RuntimeError("A recording is already active")
-                path = self.video_dir / run_name / f"{run_name}.mp4"
-                self.video = PolicyVideo(path, self.metadata["width"], self.metadata["height"], self.metadata["fps"])
+                path = self.video_dir / run_name / f"{run_name}{self.file_suffix}.mp4"
+                camera = dict(role="external" if self.file_suffix == "_external" else "wrist",
+                              serial=self.metadata.get("serial"), name=self.metadata.get("name"),
+                              color_order="BGR in MP4 (RGB from the camera)",
+                              timestamp_basis=self.metadata.get("timestamp_basis"),
+                              locked_camera_options=self.metadata.get("locked_camera_options"))
+                self.video = PolicyVideo(path, self.metadata["width"], self.metadata["height"], self.metadata["fps"],
+                                         camera=camera)
             return self._start_recording()
 
     def recording_names(self):
@@ -282,11 +290,12 @@ class D405Camera:
         return self.video.stop()
 
     def recording_file(self, name, kind):
-        if (self.video is None or self.video.path.stem != name or
+        stem = name + self.file_suffix
+        if (self.video is None or self.video.path.stem != stem or
                 self.video.writer is not None or not self.video.result):
             raise RuntimeError("Requested recording is not finalized")
         suffix = {"video": ".mp4", "frames": "_frames.jsonl", "metadata": "_video.json"}[kind]
-        return self.video.path.with_name(name + suffix)
+        return self.video.path.with_name(stem + suffix)
 
 
 class RobotIO:
@@ -520,6 +529,7 @@ def make_handler(bridge, token=None):
                                "external_camera": external.metadata if external is not None else None,
                                "external_camera_error": external.error if external is not None else None,
                                "recording_name_format": "color-v1", "prepare_without_homing": True,
+                               "external_recording": bool(bridge.external is not None and bridge.external.video_dir is not None),
                                "move_settle_check": "after_motion",
                                "limits": {"z_floor_mm": bridge.robot.limits.z_floor_mm,
                                           "max_step_mm": bridge.robot.limits.max_step_mm,
@@ -534,8 +544,12 @@ def make_handler(bridge, token=None):
                     self._json(HTTPStatus.OK, bridge.observation())
                 elif self.path == "/recording/names":
                     self._json(HTTPStatus.OK, {"ok": True, "names": bridge.camera.recording_names()})
-                elif (match := re.fullmatch(r"/recording/(" + RECORDING_PATTERN + r")/(video|frames|metadata)", self.path)):
-                    path = bridge.camera.recording_file(*match.groups())
+                elif (match := re.fullmatch(r"/recording/(" + RECORDING_PATTERN + r")/(external_)?(video|frames|metadata)",
+                                            self.path)):
+                    name, external, kind = match.groups()
+                    if external and (bridge.external is None or bridge.external.video_dir is None):
+                        raise RuntimeError("External camera recording is not configured")
+                    path = (bridge.external if external else bridge.camera).recording_file(name, kind)
                     with path.open("rb") as source:
                         self.send_response(HTTPStatus.OK)
                         self.send_header("Content-Type", "application/octet-stream")
@@ -551,6 +565,21 @@ def make_handler(bridge, token=None):
         def do_POST(self):  # noqa: N802
             if not self._authorized():
                 return
+            if self.path == "/stop":
+                # Remote emergency stop: latch a fault so every later /command and /prepare is refused until the
+                # bridge is restarted (then home). A move already sent (<= 25 mm) finishes; nothing new is sent.
+                # The body is ignored on purpose — a stop must never be refused for a malformed request.
+                bridge.robot.fault = "Remote emergency stop (/stop) — restart the bridge and home before moving"
+                try:
+                    if bridge.camera.video is not None and bridge.camera.video.writer is not None:
+                        bridge.camera.stop_recording()
+                    if bridge.external is not None and bridge.external.video is not None and bridge.external.video.writer is not None:
+                        bridge.external.stop_recording()
+                except Exception:
+                    pass
+                print("EMERGENCY STOP latched", flush=True)
+                self._json(HTTPStatus.OK, {"ok": True, "stopped": True, "fault": bridge.robot.fault})
+                return
             if self.path not in ("/command", "/prepare", "/recording/start", "/recording/stop"):
                 self._json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Unknown endpoint"})
                 return
@@ -561,10 +590,19 @@ def make_handler(bridge, token=None):
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict):
                     raise ValueError("Request body must be a JSON object")
+                recording_external = bridge.external is not None and bridge.external.video_dir is not None
                 if self.path == "/recording/start":
                     result = {"ok": True, **bridge.camera.start_recording(data.get("run_name"))}
+                    if recording_external:
+                        try:
+                            result["external"] = bridge.external.start_recording(data.get("run_name"))
+                        except Exception:
+                            bridge.camera.stop_recording()  # both cameras or neither
+                            raise
                 elif self.path == "/recording/stop":
                     result = {"ok": True, **bridge.camera.stop_recording()}
+                    if recording_external:
+                        result["external"] = bridge.external.stop_recording()
                 elif self.path == "/prepare":
                     result = bridge.robot.prepare(data.get("request_id"), data.get("home", True))
                 else:
@@ -630,7 +668,8 @@ def main():
         raise SystemExit("Install robot requirements and pyrealsense2 before starting the policy bridge") from exc
     camera = D405Camera(args.camera_serial, args.width, args.height, args.fps, args.color_profile,
                         video_path=args.video_out, video_dir=args.video_dir)
-    external = (D405Camera(None, args.width, args.height, args.fps, args.external_color_profile)
+    external = (D405Camera(None, args.width, args.height, args.fps, args.external_color_profile,
+                           video_dir=args.video_dir, file_suffix="_external")
                 if args.external_color_profile else None)
     server = None
     try:

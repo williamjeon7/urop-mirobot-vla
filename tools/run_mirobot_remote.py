@@ -131,7 +131,8 @@ def _run(args, policy_args):
                     remote_name = json.loads(summary_path.read_text()).get("recording_name") or remote_name
                     if launch is not None:
                         launch["bridge_recording_name"] = remote_name
-                paths = client.download_recording(remote_name, directory, output_name=name)
+                paths = client.download_recording(remote_name, directory, output_name=name,
+                                                  external=bool(health.get("external_recording")))
                 transfer = dict(status="saved", source_name=remote_name, **paths)
                 summary_path = directory / "policy/summary.json"
                 if summary_path.exists():

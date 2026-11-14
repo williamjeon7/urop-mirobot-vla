@@ -10,9 +10,10 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 class PolicyVideo:
-    def __init__(self, path, width, height, fps):
+    def __init__(self, path, width, height, fps, camera=None):
         self.path = Path(path)
         self.size, self.fps = (width, height), fps
+        self.camera = camera  # e.g. {"role": "wrist"|"external", "serial": ..., ...}; written to <name>_video.json
         self.lock = threading.Lock()
         self.writer = self.frames_file = None
         self.result = None
@@ -44,6 +45,8 @@ class PolicyVideo:
                 self.result = dict(path=str(self.path), fps=self.fps, width=self.size[0], height=self.size[1],
                                    started_at=started_at,
                                    start_monotonic_s=self.started)
+                if self.camera:
+                    self.result["camera"] = dict(self.camera)
                 return dict(self.result, recording=True)
             except BaseException:
                 if self.frames_file is not None:

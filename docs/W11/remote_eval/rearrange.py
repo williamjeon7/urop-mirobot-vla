@@ -1,0 +1,184 @@
+"""최적화 시행 사이에 블록을 규칙 기반으로 옮겨 원하는 배치를 만든다. **최적화 중에만 쓴다** (사용자 11/13).
+
+usage (WSL, /root/UROP): urop/bin/python <this> <tune_layouts.json> <배치 이름, 예: O1>
+1. 초기 자세에서 손목 사진으로 블록 위치를 잰다 (common.block_layout.estimate_layout — 실행 기록 layout.json 과 같은 측정)
+2. 목표와 1.5 cm 넘게 다른 블록을 옮긴다. 목표 자리 6 cm 안에 다른 블록이 있으면 그 블록부터 옮기고,
+   서로 막히면 막는 블록을 빈 자리(주차)로 먼저 뺀다.
+   집기 · 놓기 위치는 W11 자동 수집과 같은 변환식(docs/W9/d405/auto_pick.plan_pick: 블록 cm → 닫는 X·Y, 닫는 Z 70.72).
+   경로도 같다: 초기 높이 Z 230.72 에서 Y 먼저, 그다음 X, 내려가서 닫기/열기, 다시 Z 230.72.
+3. 다시 재서 목표와의 차이를 찍는다. 1.5 cm 넘게 벗어났거나 10° 넘게 돌아간 블록이 있으면 다시 옮긴다 (최대 3번).
+   그래도 맞지 않으면 시행하지 않고 멈춘다 (사람 확인). 여유는 두지 않는다 — 똑바로 정렬된 배치에서만 시행 (사용자 11/13).
+"""
+import itertools
+import json
+import math
+import sys
+import time
+
+sys.path.insert(0, "/root/UROP")
+from common.block_layout import estimate_layout  # noqa: E402
+from docs.W9.d405.auto_pick import CLOSE_Z, plan_pick  # noqa: E402
+from server.policy_client import PolicyClient  # noqa: E402
+from server.start_pose import DIRECT_SEGMENT_MM, INITIAL_POSE, move  # noqa: E402
+
+SHIFT = 30.0            # paper 세로 = blocks X + 30
+COLORS = ("red", "green", "blue")
+OK_CM, YAW_OK_DEG, CLEAR_CM = 1.5, 10.0, 6.0  # 10° = auto_pick.YAW_WARN_DEG
+import os  # noqa: E402
+C_SIGN = float(os.environ.get("C_SIGN", "1"))  # measured turn → wrist C; checked on the robot 11/13
+OPEN_S, CLOSED_S, GRIP_S = 40, 60, 1.0
+TOP = INITIAL_POSE[2]
+TURN_Z = 150.72  # widest reach (docs/W11/REACH_LIMIT.md), above the 2 cm blocks
+
+layouts = json.load(open(sys.argv[1]))
+target = {c: tuple(v) for c, v in layouts[sys.argv[2]].items()}  # (세로, 가로)
+client = PolicyClient("http://127.0.0.1:8891", timeout_s=120)
+pose = list(INITIAL_POSE)
+
+
+def go(goal):
+    global pose
+    settled = move(client, pose, goal, DIRECT_SEGMENT_MM, settle=False)
+    pose = list(settled["cart6"])
+    if math.dist(pose[:3], goal[:3]) > 2:
+        raise RuntimeError(f"도착 실패: {pose[:3]} != {goal[:3]}")
+
+
+def to_initial():
+    # Pull X in at the current height first: the arm can be left far out (radius 282 at Z 207 after a
+    # b16 run on 11/13), where going straight up to Z 230.72 (reach 277) is refused with E118.
+    go([INITIAL_POSE[0], pose[1], pose[2], 0, 0, 0])
+    go([pose[0], pose[1], TOP, 0, 0, 0])
+    go([INITIAL_POSE[0], pose[1], TOP, 0, 0, 0])
+    go(list(INITIAL_POSE))
+
+
+def above(xy):  # Y first at the initial X, then X (plan_pick checks exactly these corners)
+    go([pose[0], pose[1], TOP, 0, 0, 0])
+    go([INITIAL_POSE[0], pose[1], TOP, 0, 0, 0])
+    go([INITIAL_POSE[0], xy[1], TOP, 0, 0, 0])
+    go([xy[0], xy[1], TOP, 0, 0, 0])
+
+
+def xy_of(paper):  # (세로, 가로) cm -> closing X, Y mm
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+    return plan.target_mm[:2]
+
+
+def grip(s):
+    client.command(f"M4 S{s}")
+    time.sleep(GRIP_S)
+
+
+def measure():
+    """(위치 {색: (세로, 가로)}, 돌아간 각 {색: −45..45°}) — yaw mod 90 을 가장 가까운 반듯한 방향 기준 부호 있는 각으로."""
+    to_initial()
+    obs = client.observation()
+    doc = estimate_layout(obs["rgb"], list(obs["cart6"]))
+    found = {c: tuple(v) if v else None for c, v in (doc.get("paper_xy_cm") or {}).items()}
+    missing = [c for c in COLORS if found.get(c) is None]
+    if missing:
+        raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
+    yaw = {c: (v if v <= 45 else v - 90) for c, v in ((c, (doc.get("yaw_mod_90_deg") or {}).get(c)) for c in COLORS)
+           if v is not None}
+    return found, {c: yaw.get(c, 0.0) for c in COLORS}
+
+
+def misplaced(found, yaw):
+    """목표에서 1.5 cm 넘게 벗어났거나 10° 넘게 돌아간 블록 (사용자 11/13: 똑바로 정렬된 상태에서만 진행)."""
+    return [c for c in COLORS if math.dist(found[c], target[c]) > OK_CM or abs(yaw[c]) > YAW_OK_DEG]
+
+
+def carry(color, src, dst, turn_deg=0.0):
+    """Pick at src, place at dst. turn_deg: the block's signed rotation from square (−45..45).
+    The wrist (C) turns to match it before closing and back to 0 after lifting, so the block is
+    put down square. A turned 2 cm cube is up to 2.8 cm across and the open gripper only pushes it
+    (11/13 O2). C is limited to ±30° by the bridge; C_SIGN maps the measured angle to C."""
+    a, b = xy_of(src), xy_of(dst)
+    c = max(-29.0, min(29.0, C_SIGN * turn_deg))
+    print(f"  {color}: (세로 {src[0]:.1f}, 가로 {src[1]:.1f}) → (세로 {dst[0]:.1f}, 가로 {dst[1]:.1f})"
+          + (f", 손목 C {c:+.0f}°" if c else ""), flush=True)
+    grip(OPEN_S)
+    above(a)
+    # Turn the wrist at Z 150 (reach 301 mm), not at the top height (277 mm): a turned wrist at the
+    # top was refused with E118 on 11/13.
+    go([a[0], a[1], TURN_Z, 0, 0, 0])
+    go([a[0], a[1], TURN_Z, 0, 0, c])
+    go([a[0], a[1], CLOSE_Z, 0, 0, c])
+    grip(CLOSED_S)
+    go([a[0], a[1], TURN_Z, 0, 0, c])
+    go([a[0], a[1], TURN_Z, 0, 0, 0])
+    above(b)
+    go([b[0], b[1], CLOSE_Z, 0, 0, 0])
+    grip(OPEN_S)
+    go([b[0], b[1], TOP, 0, 0, 0])
+
+
+def free_spot(blocks, targets):
+    """주차 자리: 다른 블록 · 세 목표 자리에서 떨어진 매트 위 정수 자리.
+    처음엔 7 cm (11/13 최적화 그대로). 15 배치 평가에서는 두 블록이 서로의 목표를 막을 때 7 cm 자리가
+    없었다 (11/14 E1) → 블록 5 · 목표 6 cm, 그다음 블록 4 · 목표 4 cm 로 줄여 찾는다.
+    블록 4 cm = 2 cm 블록 사이에 벌린 그리퍼가 들어갈 틈. 목표 4 cm 안이면 나중에 그 목표에 놓을 때 닿을 수 있다."""
+    for from_block, from_target in ((7, 7), (5, 6), (4, 4)):
+        for s, g in itertools.product(range(19, 27), range(-9, 14)):
+            spot = (float(s), float(g))
+            try:
+                xy_of(spot)
+            except ValueError:
+                continue
+            if (all(math.dist(spot, o) >= from_block for o in blocks)
+                    and all(math.dist(spot, t) >= from_target for t in targets)):
+                return spot
+    raise RuntimeError("주차할 빈 자리가 없음")
+
+
+def arrange(found, yaw, pending):
+    # A block only turned (right place, > 10°) is picked with the wrist turned to match and put back
+    # square on its target.
+    pending, yaw = list(pending), dict(yaw)
+    while pending:
+        for c in pending:
+            others = [found[o] for o in COLORS if o != c]
+            if all(math.dist(target[c], o) >= CLEAR_CM for o in others):
+                carry(c, found[c], target[c], yaw[c])
+                found[c], yaw[c] = target[c], 0.0
+                pending.remove(c)
+                break
+        else:  # every pending target is blocked: park one blocker
+            c = pending[0]
+            blocker = next(o for o in COLORS if o != c and math.dist(target[c], found[o]) < CLEAR_CM)
+            spot = free_spot([found[o] for o in COLORS if o != blocker], [target[x] for x in COLORS])
+            carry(blocker, found[blocker], spot, yaw[blocker])
+            found[blocker], yaw[blocker] = spot, 0.0
+            if blocker not in pending:
+                pending.append(blocker)
+
+
+health = client.health()
+if health.get("fault"):
+    sys.exit(f"브리지 오류 상태: {health['fault']}")
+client.command("G90")
+start = client.observation()
+if str(start.get("state", "")).lower() != "idle":
+    sys.exit(f"로봇이 Idle 이 아님: {start.get('state')}")
+pose = list(start["cart6"])
+print(f"배치 {sys.argv[2]} 목표 " + " ".join(f"{c}(세로 {v[0]}, 가로 {v[1]})" for c, v in target.items()), flush=True)
+def report(label, found, yaw):
+    print(f"{label}: " + " ".join(f"{c} {math.dist(found[c], target[c]):.1f}cm/{yaw[c]:.0f}°" for c in COLORS), flush=True)
+
+
+for attempt in (1, 2, 3):  # 맞지 않으면 다시 옮긴다 (사용자 11/13)
+    found, yaw = measure()
+    report(f"측정 {attempt}", found, yaw)
+    bad = misplaced(found, yaw)
+    if not bad:
+        break
+    arrange(found, yaw, bad)
+else:
+    found, yaw = measure()
+    report("최종", found, yaw)
+    if misplaced(found, yaw):  # no slack: the trial runs only on a correctly arranged layout
+        sys.exit(f"배치를 맞추지 못함 (1.5 cm · 10° 기준): {misplaced(found, yaw)} — 사람 확인 필요")
+grip(OPEN_S)
+to_initial()
+print(f"REARRANGED {sys.argv[2]} " + json.dumps({c: [round(v, 1) for v in found[c]] for c in COLORS}), flush=True)

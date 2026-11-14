@@ -1,0 +1,95 @@
+"""두 카메라 상시 감시 창 — 정책이 돌지 않을 때도 (재배치 · 원위치 · 대기 중) 손목 · 외부 사진과 로봇 상태를 보여 준다.
+
+usage (WSL): python3 watch_view.py [포트 8894] [episodes.jsonl]
+브라우저: http://127.0.0.1:8894 (휴대폰: Tailscale 켜고 http://<GPU Tailscale IP>:8894 — tailscale serve 로 연다)
+브리지(WSL 127.0.0.1:8891, 터널)에서 3초마다 /observation 을 한 번 받는다. 명령은 보내지 않는다 (읽기만).
+"""
+import base64
+import json
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.request import urlopen
+
+PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8894
+EPISODES = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+BRIDGE, PERIOD_S = "http://127.0.0.1:8891", 3.0
+latest = {"wrist": b"", "external": b"", "status": "starting"}
+lock = threading.Lock()
+
+
+def poll():
+    while True:
+        try:
+            with urlopen(BRIDGE + "/observation", timeout=10) as r:
+                obs = json.loads(r.read())
+            wrist = base64.b64decode(obs.get("image_rgb_png_base64", ""))
+            ext = base64.b64decode((obs.get("external") or {}).get("image_rgb_png_base64", ""))
+            status = f"{time.strftime('%H:%M:%S')}  {obs.get('state')}  " \
+                     f"{[round(v, 1) for v in obs.get('cart6', [])[:3]]}  gripper {obs.get('closure')}" \
+                     + (f"  FAULT: {obs['fault']}" if obs.get("fault") else "")
+            with lock:
+                latest.update(wrist=wrist or latest["wrist"], external=ext or latest["external"], status=status)
+        except Exception as exc:  # bridge busy/unreachable: keep the last pictures, show why
+            with lock:
+                latest["status"] = f"{time.strftime('%H:%M:%S')}  브리지에서 못 받음: {exc}"
+        time.sleep(PERIOD_S)
+
+
+def episodes_text():
+    if not EPISODES or not EPISODES.exists():
+        return "(아직 기록 없음)"
+    rows = [json.loads(x) for x in EPISODES.read_text(encoding="utf-8").splitlines() if x.strip()]
+    lines = [f"{r['trial']:<14} {r['layout']:<4} {r['color']:<6} {r['outcome']:<13} {r.get('rollout_s')} s" for r in rows[-12:]]
+    by = {}
+    for r in rows:
+        by.setdefault(r["model"], [0, 0])[0] += 1
+        by[r["model"]][1] += r["outcome"] == "success"
+    head = "  ".join(f"{m}: {s}/{n} 성공" for m, (n, s) in by.items())
+    return head + "\n" + "\n".join(lines)
+
+
+PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirobot 감시</title>
+<style>body{margin:0;background:#111;color:#ddd;font:14px monospace}div.c{display:flex;flex-wrap:wrap;gap:4px}
+img{width:calc(50% - 2px);min-width:320px;flex:1}pre{margin:6px;white-space:pre-wrap}</style>
+<div class="c"><img id="w"><img id="e"></div><pre id="s"></pre><pre id="p"></pre>
+<script>
+async function tick(){const t=Date.now();w.src='/wrist.png?'+t;e.src='/external.png?'+t;
+ try{const r=await fetch('/status');const j=await r.json();s.textContent='손목 | 외부   '+j.status;p.textContent=j.episodes}catch(x){s.textContent='감시 창 서버에 못 닿음'}}
+tick();setInterval(tick,3000);
+</script>"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def _send(self, body, kind):
+        self.send_response(200)
+        self.send_header("Content-Type", kind)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):  # noqa: N802
+        path = self.path.split("?")[0]
+        with lock:
+            snap = dict(latest)
+        if path == "/":
+            self._send(PAGE.encode("utf-8"), "text/html; charset=utf-8")
+        elif path in ("/wrist.png", "/external.png"):
+            self._send(snap[path[1:-4]], "image/png")
+        elif path == "/status":
+            self._send(json.dumps({"status": snap["status"], "episodes": episodes_text()}, ensure_ascii=False).encode(),
+                       "application/json")
+        else:
+            self.send_error(404)
+
+
+threading.Thread(target=poll, daemon=True).start()
+print(f"감시 창 http://127.0.0.1:{PORT}", flush=True)
+ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

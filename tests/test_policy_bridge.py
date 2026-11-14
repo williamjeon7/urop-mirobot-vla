@@ -1,6 +1,7 @@
 """Policy bridge checks with emulated serial and a local HTTP server, never hardware."""
 from collections import deque
 import base64
+import json
 from http.server import ThreadingHTTPServer
 import importlib.util
 import threading
@@ -195,6 +196,16 @@ class TestPolicyHTTP(unittest.TestCase):
             self.assertEqual(ser.commands, ["G90"])
             with self.assertRaisesRegex(RuntimeError, "Authentication"):
                 PolicyClient(client.base_url, token="wrong").health()
+            # Remote emergency stop latches: later commands are refused and nothing more reaches the serial port
+            from urllib.request import Request, urlopen
+            stop = urlopen(Request(client.base_url + "/stop", data=b"{}", method="POST",
+                                   headers={"Authorization": "Bearer test-token", "Content-Type": "application/json"}))
+            self.assertTrue(json.loads(stop.read())["stopped"])
+            with self.assertRaisesRegex(RuntimeError, "emergency stop"):  # /health reports ok=false with the fault
+                client.health()
+            with self.assertRaisesRegex(RuntimeError, "emergency stop"):
+                client.command("M20", request_id="two")
+            self.assertEqual(ser.commands, ["G90"])
         finally:
             server.shutdown()
             server.server_close()

@@ -85,19 +85,23 @@ class PolicyClient:
         """home=False: open the gripper and go to the initial pose without homing ($H)."""
         return self._request("/prepare", {"request_id": uuid.uuid4().hex, "home": bool(home)}, timeout_s=300)
 
-    def download_recording(self, name, directory, output_name=None):
-        import re
+    def download_recording(self, name, directory, output_name=None, external=False):
+        """Wrist files <out>.mp4/_frames.jsonl/_video.json; with external=True also the fixed external camera's
+        <out>_external.mp4/_external_frames.jsonl/_external_video.json (bridge health "external_recording")."""
         if not valid_recording_name(name):
             raise ValueError("Recording name must be I1red, I1blue, I1green, ... (legacy I1 also supported)")
         output_name = output_name or name
         if not valid_recording_name(output_name):
             raise ValueError("Invalid local recording name")
         paths = {}
-        for kind, suffix in (("video", ".mp4"), ("frames", "_frames.jsonl"), ("metadata", "_video.json")):
+        kinds = [("", "video", ".mp4"), ("", "frames", "_frames.jsonl"), ("", "metadata", "_video.json")]
+        if external:
+            kinds += [("external_", kind, "_external" + suffix) for _, kind, suffix in kinds]
+        for prefix, kind, suffix in kinds:
             path = Path(directory) / (output_name + suffix)
             temporary = path.with_name(path.name + ".partial")
             headers = {"Authorization": "Bearer " + self.token} if self.token else {}
-            request = Request(self.base_url + f"/recording/{name}/{kind}", headers=headers)
+            request = Request(self.base_url + f"/recording/{name}/{prefix}{kind}", headers=headers)
             owned = False
             try:
                 with urlopen(request, timeout=self.timeout_s) as source, temporary.open("xb") as target:
@@ -105,12 +109,12 @@ class PolicyClient:
                     shutil.copyfileobj(source, target, length=65536)
                     expected = source.headers.get("Content-Length")
                     if expected is None or target.tell() != int(expected):
-                        raise RuntimeError(f"Incomplete recording download: {kind}")
+                        raise RuntimeError(f"Incomplete recording download: {prefix}{kind}")
                 os.link(temporary, path)  # atomic, cannot overwrite an existing file
             finally:
                 if owned:
                     temporary.unlink(missing_ok=True)
-            paths[kind] = str(path)
+            paths[prefix + kind] = str(path)
         return paths
 
     # Network hiccups must not end a run: transient errors are retried for up to this long.
