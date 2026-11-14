@@ -95,13 +95,10 @@ def load_policy(pt: Path, views: str = "wrist_only"):
     model, _ = load_model_from_checkpoint(experiment_name=EXPERIMENT, s3_checkpoint_dir=str(pt),
                                           config_file="cosmos_policy/config/config.py", load_ema_to_reg=False,
                                           experiment_opts=list(VIEW_OPTS[views]), skip_load_model=True)
+    from server.policy_runtime import _load_network_state
     state = torch.load(pt, map_location="cpu", weights_only=False)
-    result = model.load_state_dict(state, strict=False)
-    missing_net = [k for k in result.missing_keys if k.startswith("net.")]
-    if result.unexpected_keys or missing_net:
-        raise RuntimeError(f"checkpoint keys do not match: unexpected {result.unexpected_keys[:5]}, "
-                           f"missing net.* {missing_net[:5]}")
-    print(f"loaded {len(state)} keys (missing non-net {len(result.missing_keys)})")
+    # Cosmos' model.load_state_dict(strict=False) returns None; load net.* strictly like the real-robot runtime.
+    print(f"loaded {_load_network_state(model, state)} keys (strict net.* names and shapes)")
     model.eval()
     return model.to("cuda")
 

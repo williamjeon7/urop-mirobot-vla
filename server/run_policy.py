@@ -64,6 +64,20 @@ def bridge_z_floor(client):
     return bridge_limits(client)["z_floor"]
 
 
+REACH_MARGIN_MM = 3.0
+
+
+def radius_limit(z_mm, args):
+    """Horizontal radius allowed at height z: args.max_radius, or with --reach-by-height the
+    measured height-dependent reach (common/workspace.reach_radius_mm), never above args.max_radius."""
+    if getattr(args, "reach_by_height", False):
+        from common.workspace import reach_radius_mm
+        # 3 mm inside the measured edge: the table is the last pose reached at A=B=C=0, and on 11/13
+        # (W11_tune/I5blue) Z 234 / radius 275.6 with A 0.9, B -0.9 was refused (E118).
+        return min(args.max_radius, reach_radius_mm(z_mm) - REACH_MARGIN_MM)
+    return args.max_radius
+
+
 def clamp_goal(cart6, args, measured=None):
     """Bring any target inside every limit instead of stopping (never refuse a policy action).
 
@@ -78,11 +92,11 @@ def clamp_goal(cart6, args, measured=None):
             cart6[index], clamped[axis] = lower, round(value - lower, 3)
         elif upper is not None and value > upper:
             cart6[index], clamped[axis] = upper, round(value - upper, 3)
-    radius = math.hypot(*cart6[:2])
-    if radius > args.max_radius - 0.01:
-        scale = (args.max_radius - 0.01) / radius  # stays inside after 3-decimal rounding
+    radius, allowed = math.hypot(*cart6[:2]), radius_limit(cart6[2], args)
+    if radius > allowed - 0.01:
+        scale = (allowed - 0.01) / radius  # stays inside after 3-decimal rounding
         cart6[0], cart6[1] = cart6[0] * scale, cart6[1] * scale
-        clamped["radius"] = round(radius - args.max_radius, 3)
+        clamped["radius"] = round(radius - allowed, 3)
     limit = args.max_angle - 0.01
     for index, axis in enumerate("ABC", start=3):
         if abs(cart6[index]) > limit:
@@ -116,8 +130,8 @@ def validate_goal(cart6, measured, args) -> dict:
             raise ValueError(f"Target {axis} {value:.2f} mm outside reach [{lower}, {upper}]")
     delta_mm = math.dist(cart6[:3], measured[:3])
     delta_deg = max(abs((a - b + 180) % 360 - 180) for a, b in zip(cart6[3:], measured[3:]))
-    if math.hypot(*cart6[:2]) > args.max_radius:
-        raise ValueError(f"Target exceeds {args.max_radius:g} mm horizontal radius")
+    if math.hypot(*cart6[:2]) > radius_limit(cart6[2], args):
+        raise ValueError(f"Target exceeds {radius_limit(cart6[2], args):.1f} mm horizontal radius at Z {cart6[2]:.1f}")
     if max(abs(v) for v in cart6[3:]) > args.max_angle:
         raise ValueError(f"Target exceeds {args.max_angle:g} degree orientation limit")
     if delta_mm > args.max_step_mm + 1e-6 or delta_deg > args.max_step_deg + 1e-6:
@@ -129,11 +143,13 @@ def pose_command(cart6) -> str:
     return "G0 " + " ".join(f"{axis}{value:.3f}" for axis, value in zip("XYZABC", cart6))
 
 
-def scale_motion_action(action, scale: float) -> tuple[float, ...]:
+def scale_motion_action(action, scale) -> tuple[float, ...]:
+    """Scale the three position values (clipped to ±1); `scale` is one number or (sx, sy, sz)."""
     values = tuple(float(value) for value in action)
-    if len(values) != 7 or not math.isfinite(scale) or scale <= 0:
-        raise ValueError("A seven-value action and positive finite motion scale are required")
-    return tuple(max(-1.0, min(1.0, value * scale)) if index < 3 else value
+    scales = tuple(float(s) for s in scale) if isinstance(scale, (tuple, list)) else (float(scale),) * 3
+    if len(values) != 7 or len(scales) != 3 or not all(math.isfinite(s) and s > 0 for s in scales):
+        raise ValueError("A seven-value action and positive finite motion scale(s) are required")
+    return tuple(max(-1.0, min(1.0, value * scales[index])) if index < 3 else value
                  for index, value in enumerate(values))
 
 
@@ -508,7 +524,7 @@ def run(args):
                     if angle_change > args.max_step_deg:
                         raise RuntimeError("Robot changed orientation during inference or between commands")
                     measured = current["cart6"]
-                motion_action = scale_motion_action(action, args.motion_scale)
+                motion_action = scale_motion_action(action, getattr(args, "motion_scale_xyz", None) or args.motion_scale)
                 target = translator.target(motion_action)
                 summary["stage"] = "target_validation"
                 goal, clamped = clamp_goal(target.cart6, args, measured)
@@ -524,7 +540,8 @@ def run(args):
                 print(f"{'send' if args.execute else 'preview'}: {command} ; M4 S{target.gripper_s:g}")
                 log.write("target", step=summary["steps"], cart6=list(goal), policy_cart6=list(target.cart6),
                           clamped=clamped, virtual_cart6=list(target.virtual_cart6), command=command,
-                          gripper_s=target.gripper_s, motion_scale=args.motion_scale,
+                          gripper_s=target.gripper_s,
+                          motion_scale=list(args.motion_scale_xyz) if getattr(args, "motion_scale_xyz", None) else args.motion_scale,
                           query=summary["queries"]-1, policy_action=list(map(float, action)),
                           applied_action=list(motion_action), executed=args.execute, **delta)
                 if pickup_deadline is not None and time.monotonic() >= pickup_deadline:
@@ -652,6 +669,8 @@ def main():
     p.add_argument("--open-loop-steps", type=int, default=1, help="Actions to execute before observing/predicting again (1..16)")
     p.add_argument("--motion-scale", type=float, default=1.0,
                    help="Scale XYZ action deltas before applying the same action to the virtual translator")
+    p.add_argument("--motion-scale-xyz", type=float, nargs=3, metavar=("SX", "SY", "SZ"),
+                   help="Per-axis version of --motion-scale (overrides it)")
     p.add_argument("--sample-index", type=int, default=0)
     p.add_argument("--denoising-steps", type=int, default=5)
     p.add_argument("--rotate", type=int, choices=(0, 90, 180, 270), default=0)
@@ -660,6 +679,9 @@ def main():
     p.add_argument("--z-floor", type=float, default=None,
                    help="Lowest flange Z (mm). Default: the floor the Windows bridge reports, else 66")
     p.add_argument("--max-radius", type=float, default=280.0)
+    p.add_argument("--reach-by-height", action="store_true",
+                   help="Clamp the horizontal radius to the measured reach at the target height "
+                        "(docs/W11/REACH_LIMIT.md) instead of one radius; use with a --full-reach bridge")
     p.add_argument("--limit-margin-mm", type=float, default=math.inf,
                    help="(kept for old commands; targets are always clamped inside the limits)")
     p.add_argument("--max-angle", type=float, default=30.0)
@@ -701,6 +723,8 @@ def main():
             p.error(f"--{key.replace('_', '-')} must be positive (inf disables it)")
     if not math.isfinite(a.pickup_timeout) or a.pickup_timeout <= 0:
         p.error("--pickup-timeout must be finite and positive")
+    if a.motion_scale_xyz is not None and not all(math.isfinite(s) and s > 0 for s in a.motion_scale_xyz):
+        p.error("--motion-scale-xyz values must be finite and positive")
     if not math.isfinite(a.motion_scale) or a.motion_scale <= 0:
         p.error("--motion-scale must be finite and positive")
     for key in ("reference", "checkpoint", "data_dir", "log_dir", "layout_json"):

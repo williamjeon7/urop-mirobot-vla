@@ -69,9 +69,21 @@ class LiveView:
         self.url = f"http://{host}:{self.server.server_address[1]}"
         threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": .2}, daemon=True).start()
 
-    def publish(self, rgb, text):
+    def publish(self, rgb, text, external_rgb=None):
         import cv2
+        import numpy as np
         image = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+        if external_rgb is not None:
+            # Two-view runs: wrist (left) and external D405 (right) side by side, same height.
+            other = cv2.cvtColor(external_rgb, cv2.COLOR_RGB2BGR)
+            if other.shape[0] != image.shape[0]:
+                width = round(other.shape[1] * image.shape[0] / other.shape[0])
+                other = cv2.resize(other, (width, image.shape[0]), interpolation=cv2.INTER_AREA)
+            image = np.hstack((image, other))
+            for label, x in (("wrist", 8), ("external", image.shape[1] - other.shape[1] + 8)):
+                y = image.shape[0] - 10
+                cv2.putText(image, label, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 3, cv2.LINE_AA)
+                cv2.putText(image, label, (x, y), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
         cv2.putText(image, text, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 3, cv2.LINE_AA)
         cv2.putText(image, text, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
         ok, jpeg = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 80])
@@ -100,7 +112,7 @@ def attach(client, port, describe, log=print):
         observation = original(*args, **kwargs)
         try:
             if observation.get("rgb") is not None:
-                view.publish(observation["rgb"], describe(observation))
+                view.publish(observation["rgb"], describe(observation), observation.get("external_rgb"))
         except Exception:  # the viewer must never stop the robot run
             pass
         return observation

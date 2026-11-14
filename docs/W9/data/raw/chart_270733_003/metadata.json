@@ -1,0 +1,56 @@
+{
+  "format": "w9-d405/1",
+  "clock": "perf_counter_ns, shared process",
+  "clock_ns": 2329724559687100,
+  "recorded_at": "2026-11-10T16:28:24+09:00",
+  "serial": "262422270733",
+  "color": "red",
+  "seed": 0,
+  "gripper_seconds": 1.0,
+  "initial_s": 40,
+  "open_s": 40,
+  "closed_s": 60,
+  "real_success": null,
+  "complete": true,
+  "robot": false,
+  "teleop": false,
+  "width": 640,
+  "height": 480,
+  "fps": 30,
+  "timestamp_basis": "host receipt; NOT exposure time",
+  "robot_port": null,
+  "packages": {
+    "pyrealsense2": "2.59.1.11053",
+    "numpy": "1.26.4",
+    "opencv-python": "4.10.0.84",
+    "pyserial": "3.5",
+    "h5py": "3.12.1"
+  },
+  "intrinsics": {
+    "width": 640,
+    "height": 480,
+    "fx": 392.28460693359375,
+    "fy": 391.3012390136719,
+    "ppx": 320.33929443359375,
+    "ppy": 248.8013458251953,
+    "coeffs": [
+      -0.05135327950119972,
+      0.05195276066660881,
+      -0.00046212910092435777,
+      0.00042851781472563744,
+      -0.01696948893368244
+    ],
+    "model": "distortion.inverse_brown_conrady"
+  },
+  "locked_camera_options": {
+    "Exposure": 33000.0,
+    "White Balance": 4600.0,
+    "Gain": 16.0,
+    "Gamma": 300.0,
+    "Saturation": 64.0,
+    "Brightness": 0.0,
+    "Contrast": 50.0,
+    "Hue": 0.0,
+    "Sharpness": 50.0
+  }
+}

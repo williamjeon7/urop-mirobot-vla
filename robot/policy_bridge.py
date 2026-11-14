@@ -51,6 +51,19 @@ def cartesian_status(line: str) -> dict:
     return {"cart6": cart[:6], "state": state_of(line), "raw": line}
 
 
+def complete_status(line: str) -> dict | None:
+    """cartesian_status, or None for a status line that lost bytes on the serial link.
+
+    11/13 laptop runs: '<Run,Angle(ABC0.158,Pump PWM:40,...>' arrived with its middle missing and the
+    parse error faulted the bridge. Polls repeat every 50 ms and arrival needs three equal readings,
+    so a damaged line is dropped and the next reply is used; its values are never acted on.
+    """
+    try:
+        return cartesian_status(line)
+    except ValueError:
+        return None
+
+
 @dataclass(frozen=True)
 class CommandLimits:
     z_floor_mm: float = MIROBOT_CARTESIAN_LIMITS_MM[2][0]
@@ -362,9 +375,9 @@ class RobotIO:
         self.ser.write(b"?\n")
         while time.monotonic()-started < timeout_s:
             line = self._line()
-            if line and is_status(line):
+            if line and is_status(line) and (status := complete_status(line)) is not None:
                 now = time.monotonic()
-                return {**cartesian_status(line), "state_monotonic_s": now,
+                return {**status, "state_monotonic_s": now,
                         "state_rtt_s": now-started, "gripper_s": self.gripper_s,
                         "closure": self.closure(now)}
         raise TimeoutError("No Cartesian status response to '?'")
@@ -412,8 +425,8 @@ class RobotIO:
                     if is_ok(line) and not ack:
                         ack, ack_at = True, time.monotonic()
                         stable.clear()  # statuses read before the ok may show the pose before the move
-                    if is_status(line):
-                        last_status = cartesian_status(line)
+                    if is_status(line) and (parsed := complete_status(line)) is not None:
+                        last_status = parsed
                         last_status["state_monotonic_s"] = time.monotonic()
                         stable.append(last_status["cart6"])
                         if ack and last_status["state"].lower() != "idle":
@@ -451,7 +464,10 @@ class RobotIO:
                     self.completed.popitem(last=False)
                 return result.copy()
             except Exception as exc:
-                self.fault = str(exc)
+                # E118 "outside the workspace": the robot refused the move and stays Idle where it was
+                # (no alarm, docs/W11/REACH_LIMIT.md), so this command fails but the bridge is not locked.
+                if "E118" not in str(exc):
+                    self.fault = str(exc)
                 raise
 
 
@@ -598,7 +614,13 @@ def main():
     parser.add_argument("--open-s", type=float, default=40)
     parser.add_argument("--closed-s", type=float, default=60)
     parser.add_argument("--gripper-seconds", type=float, default=1)
+    parser.add_argument("--full-reach", action="store_true",
+                        help="Use the measured reach edges (common/workspace.MIROBOT_REACH_EDGES_MM, docs/W11/REACH_LIMIT.md) "
+                             "as the X/Y/Z box and report them, with --max-radius-mm raised to 301; pair with run_policy "
+                             "--reach-by-height so targets are clamped there instead of being refused by the robot")
     args = parser.parse_args()
+    if args.full_reach:
+        args.max_radius_mm = max(args.max_radius_mm, 301.0)
     for name in ("width", "height", "fps", "baud"):
         if getattr(args, name) <= 0:
             parser.error(f"--{name} must be positive")
@@ -618,8 +640,13 @@ def main():
         with serial.Serial(args.serial_port, args.baud, timeout=.01, write_timeout=1) as ser:
             # Opening a USB serial device can reset firmware. Never follow that with a home/move.
             time.sleep(2)
+            box = {}
+            if args.full_reach:
+                from common.workspace import MIROBOT_REACH_EDGES_MM as edges
+                box = dict(x_min_mm=edges["x"][0], x_max_mm=edges["x"][1], y_min_mm=edges["y"][0],
+                           y_max_mm=edges["y"][1], z_max_mm=edges["z_max"])
             limits = CommandLimits(args.z_floor, args.max_step_mm, args.max_rotation_deg, args.open_s, args.closed_s,
-                                   args.max_radius_mm, args.max_angle_deg)
+                                   args.max_radius_mm, args.max_angle_deg, **box)
             robot = RobotIO(ser, execute=args.execute, limits=limits, timeout_s=args.command_timeout,
                             gripper_seconds=args.gripper_seconds, initial_s=args.initial_s)
             initial = robot.status()

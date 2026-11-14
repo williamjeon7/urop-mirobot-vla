@@ -235,52 +235,35 @@ docs/W9/.venv/Scripts/python.exe -c "import pyrealsense2 as rs; rs.context().que
 
 | 항목 | 값 |
 |---|---|
-| 저장소 경로 | `C:\Users\<USER>\Desktop\PML\urop\mirobot-vla`. `C:\mirobot-vla`는 이 폴더로 연결된 junction이라 같은 저장소. 예전 사본(2026-09-08)은 `C:\mirobot-vla.old-2026-09-08`로 보관 |
+| 저장소 경로 | `<저장소>`. `C:\mirobot-vla`는 이 폴더로 연결된 junction이라 같은 저장소. 예전 사본(2026-09-08)은 `C:\mirobot-vla.old-2026-09-08`로 보관 |
 | Python / venv | 시스템에 3.12·3.13·3.14만 있음(3.10 없음) → `docs/W9/.venv`는 **Python 3.12** |
 | D405 | 시리얼 `262422270733`, USB 3.2 |
 | COM3~COM8 | 모두 블루투스 직렬 링크 — 로봇 포트 아님 |
-| Claude Code CLI | `C:\Users\<USER>\.local\bin\claude.exe` (사용자 PATH에 추가함) |
+| Claude Code CLI | `%USERPROFILE%\.local\bin\claude.exe` (사용자 PATH에 추가함) |
 
-**색 보정 완료 (2026-11-10):** `docs/W9/data/calibration/classic_mini_270733.json` (affine v2)
-
-| 항목 | 이 카메라 `classic_mini_270733.json` | 기존 카메라 `classic_mini.json` |
-|---|---|---|
-| 촬영 | `chart_270733_004`, 블록 위치(매트 위)에 놓고 촬영 | — |
-| 카메라 설정 | 노출 33000, 게인 16, WB 5200, 감마 340, 채도 56, 대비 45 | 같음 |
-| 전체 평균 ΔE76 (전 → 후) | 13.65 → **3.41**, 최대 7.7 | 12.67 → 3.60, 최대 7.4 |
-| 교차검증 평균 / 최대 | 4.24 / 9.0 | 4.14 / 7.7 |
-
-이 노트북에서 프로필을 쓰는 방법:
+이 노트북의 색 보정 순서(2~4절과 같고 파일 이름만 다름):
 
 ```powershell
 cd C:\mirobot-vla
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.live --color-profile docs/W9/data/calibration/classic_mini_270733.json
-docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --out docs/W9/data/raw/<새이름> --seconds 10 --color-profile docs/W9/data/calibration/classic_mini_270733.json
-```
+powershell -ExecutionPolicy Bypass -File docs/W9/d405/setup.ps1     # 최초 1회, 이미 설치됨
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.devices --camera-only --camera-serial 262422270733 --check
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.live               # 화면·색상표 위치 확인
 
-`capture --color-profile`은 프로필의 카메라 설정(위 표)을 카메라에 다시 적용한 뒤 녹화합니다. 원본 PNG는 보정하지 않은 채 저장되고, `color_profile.json`이 폴더에 복사됩니다.
+# 2절: 색상표 3초 촬영 (이미 있는 번호는 쓸 수 없으므로 다음 번호 사용)
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --out docs/W9/data/raw/chart_270733_002 --seconds 3
 
-이 카메라에서 겪은 문제와 해결(다시 만들 때 참고):
+# 3절: 네 모서리 클릭 → 이 카메라 전용 프로필
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.color_calibration fit --image docs/W9/data/raw/chart_270733_002/rgb/00000010.png --camera-metadata docs/W9/data/raw/chart_270733_002/metadata.json --out docs/W9/data/calibration/classic_mini_270733.json --confirm-edition
 
-1. **처음 세 번 촬영은 진한 색이 0으로 잘려 `fit`이 거부**(`Chart patch clips >2%`)했습니다. 이 카메라 기본값(WB 4600, 감마 300, 채도 64, 대비 50)에서는 노랑의 파랑 채널, 파랑의 빨강 채널이 0이 됩니다. 게인을 올리면 흰색이 255로 날아가서 해결되지 않았습니다. **기존 카메라와 같은 설정으로 맞춘 뒤 촬영**하니 잘림이 없어졌습니다.
+# 4절: 다른 프레임에 적용해 확인 (3절에서 classic_mini_270733.json이 생긴 뒤에만 실행)
+docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.color_calibration apply --image docs/W9/data/raw/chart_270733_002/rgb/00000020.png --profile docs/W9/data/calibration/classic_mini_270733.json --out docs/W9/data/calibration/check_270733.png
+```ㄱㄱ
 
-   ```powershell
-   docs/W9/.venv/Scripts/python.exe -c "import pyrealsense2 as rs; s=[x for x in rs.context().query_devices()[0].query_sensors() if x.supports(rs.option.gain)][0]; O=rs.option; s.set_option(O.enable_auto_exposure,0); s.set_option(O.enable_auto_white_balance,0); [s.set_option(k,v) for k,v in {O.exposure:33000,O.gain:16,O.white_balance:5200,O.gamma:340,O.saturation:56,O.contrast:45,O.brightness:0,O.hue:0,O.sharpness:50}.items()]"
-   ```
-
-2. **외부 고정 카메라라 색상표를 가까이 둘 수 없어** 격자 면적이 약 4300px²로 기본 최소값 5000보다 작았습니다. 이때만 `fit --min-chart-area 3000`을 씁니다.
-3. **색상표가 작으면(가로 약 100px) 손으로 모서리를 찍기 어렵습니다.** 패치 안쪽을 찍으면 격자가 어긋나 오차가 커집니다(실패 예: 검증 ΔE 14.7, 흰색 53). 확대 화면에서 네 모서리 패치의 **중심**을 읽고 격자를 반 칸씩 바깥으로 늘려 모서리를 계산한 뒤 `--corners`로 넘겼습니다. 사용한 좌표는 `classic_mini_270733.corners.json`에 있습니다.
-
-   ```powershell
-   docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.color_calibration fit --model affine --image docs/W9/data/raw/chart_270733_004/rgb/00000010.png --camera-metadata docs/W9/data/raw/chart_270733_004/metadata.json --out docs/W9/data/calibration/classic_mini_270733.json --confirm-edition --min-chart-area 3000 --corners docs/W9/data/calibration/classic_mini_270733.corners.json
-   ```
-
-   결과 확인: `classic_mini_270733.patches.png`에서 24칸이 각 칸 가운데에 들어왔는지 봅니다. `classic_mini_270733.comparison.png`는 왼쪽이 원본, 오른쪽이 보정 결과입니다.
-
-이 노트북에서 실행 확인된 명령: `setup.ps1`, `capture --list`, `devices`, `live`, 카메라만 촬영, `color_calibration fit`·`apply`, `capture --color-profile`, `preview`.
+이 노트북에서 실행 확인된 명령: `setup.ps1`, `capture --list`, `devices`, `live`, 카메라만 촬영(`capture --out ... --seconds N`), `color_calibration apply`, `preview`. `fit`은 모서리 클릭이 필요해 아직 실행 전입니다.
 
 주의:
 
+- **색 보정 프로필:** `classic_mini.json`은 다른 카메라(`262422272124`)용이라 `--color-profile`이 거부됩니다. 위 순서로 `classic_mini_270733.json`을 따로 만듭니다. 첫 촬영 `chart_270733_001`은 색상표가 화면에서 약 100×45px로 너무 작아 `fit`에 쓰지 않습니다.
 - **실제 fps:** 30fps 요청에 실측 15fps(프레임 간격 0.067초). 녹화 전 `live` 창의 fps로 확인합니다. `--preview`를 켜면 저장 속도가 더 떨어질 수 있습니다([W11 AUTO_COLLECT](../W11/AUTO_COLLECT.md)).
 - **로봇 명령은 실행하지 않습니다.** `capture --teleop`, `--execute`, COM 포트 번호는 로봇 노트북 기준입니다.
 - **학습 데이터 정렬:** `prepare.py`는 카메라와 로봇이 **한 프로그램·한 시계**(`perf_counter_ns`)로 녹화된 경우만 받습니다. 이 노트북의 카메라만 녹화는 리뷰·결과 영상용이며 그대로 학습 HDF5로 변환할 수 없습니다. 학습용이면 녹화할 때 D405를 로봇 노트북에 꽂는 것이 가장 간단합니다.

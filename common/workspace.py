@@ -34,6 +34,34 @@ MIROBOT_CARTESIAN_LIMITS_MM: tuple[tuple[float, float], ...] = (
     (66.0, 275.0),
 )
 
+# Measured reach edges on 2026-11-10 (docs/W11/REACH_LIMIT.md): the last position the robot reached
+# before E118 "outside the workspace". No margin. Used only when a run asks for the full reach
+# (bridge --full-reach, run_policy --reach-by-height); the box above stays the default.
+# X 277.2 and Y ±226.5 were only the radius limit at the heights they were measured, so the outer
+# X/Y edges are left to MIROBOT_REACH_RADIUS_BY_Z_MM (largest 301): the box keeps X ≥ 133.7 (too close
+# to the base) and Z ≤ 307.7 (top).
+MIROBOT_REACH_EDGES_MM = dict(x=(133.7, 301.0), y=(-301.0, 301.0), z_max=307.7)
+# Horizontal radius limit by gripper height (direction does not matter). Below 110.72 mm it was not
+# swept sideways; recordings grasped at radius 276.5 there, so the 110.72 value is held.
+MIROBOT_REACH_RADIUS_BY_Z_MM: tuple[tuple[float, float], ...] = (
+    (110.72, 299.0),
+    (150.72, 301.0),
+    (190.72, 293.5),
+    (230.72, 277.0),
+)
+
+
+def reach_radius_mm(z_mm: float, table=MIROBOT_REACH_RADIUS_BY_Z_MM) -> float:
+    """Radius limit at height z: linear between measured heights, held below the lowest,
+    continued along the last slope above the highest (Z 307.7 was reached at radius 198.67)."""
+    if z_mm <= table[0][0]:
+        return table[0][1]
+    for (z0, r0), (z1, r1) in zip(table, table[1:]):
+        if z_mm <= z1:
+            return r0 + (r1 - r0) * (z_mm - z0) / (z1 - z0)
+    (z0, r0), (z1, r1) = table[-2], table[-1]
+    return r1 + (r1 - r0) * (z_mm - z1) / (z1 - z0)
+
 
 def libero_to_mirobot_xyz_mm(p_libero_m, ref_libero_m, ref_mirobot_mm: Vec3 = MIROBOT_HOME_MM,
                              scale: float = 1.0) -> Vec3:
