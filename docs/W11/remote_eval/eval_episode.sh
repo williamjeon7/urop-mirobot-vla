@@ -19,6 +19,10 @@ case "$M" in
   b16) OPTS="--motion-scale 1.5 --pickup-timeout 280";;                         # LOCAL_RUN.md 2-3절
   *) echo "EPISODE_ABORT model must be b16/b32: $M"; exit 1;;
 esac
+# 최적화용 (11/15): EXTRA_OPTS 는 정책 옵션 뒤에 붙인다 (뒤에 준 값이 이긴다). MIROBOT_EXTERNAL_ALIGN 은 외부 사진 보정
+# (tools/policy_obs.py), NO_WATCH=1 이면 첫 잡기가 빗나가도 멈추지 않고 시간 제한까지 다시 잡게 둔다. CONFIG 는 결과 줄에 적힌다.
+OPTS="$OPTS ${EXTRA_OPTS:-}"
+export MIROBOT_EXTERNAL_ALIGN="${MIROBOT_EXTERNAL_ALIGN:-}"
 source "$D/env.sh"
 cd /root/UROP
 CKPT=outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_${M}_3000/checkpoints/iter_000003000/model_consolidated.pt
@@ -33,12 +37,13 @@ urop/bin/python "$D/rearrange.py" "$D/layouts_rearrange.json" "$L" 2>&1 | grep -
 set +o pipefail
 
 mkdir -p "$ROOT"
-/root/cosmos-venv/bin/python "$D/watch_grasp.py" "$ROOT" & WATCH=$!
+WATCH=""
+[ -n "${NO_WATCH:-}" ] || { /root/cosmos-venv/bin/python "$D/watch_grasp.py" "$ROOT" & WATCH=$!; }
 NO_BROWSER=1 bash tools/run_mirobot_local.sh --remote --color "$C" --execute --until-pickup --open-loop-steps 16 \
   $OPTS --max-step-mm 24 --reach-by-height --max-radius 301 \
   $REC --no-return --output-root "$ROOT" --checkpoint "$CKPT" --data-dir data/hdf5_w11 2>&1 \
   | grep --line-buffered -E "^(Query 0|Pickup|Wrong|Completed|Policy stopped|중단|실행 기록|WATCH|Recording|OASYS 영상|영상 가져오기)|rror"
-kill $WATCH 2>/dev/null
+[ -n "$WATCH" ] && kill $WATCH 2>/dev/null
 src="$(cd "$ROOT" && ls -dt I*"$C" 2>/dev/null | head -1)"
 [ -n "$src" ] && [ -f "$ROOT/$src/policy/events.jsonl" ] || { echo "EPISODE_ABORT no trial record in $ROOT"; exit 4; }
 last="$ROOT/$src"
@@ -70,12 +75,14 @@ close = next((e for e in targets if e.get("gripper_s") == 60), None)
 lifted = close and next((e for e in targets if e["step"] > close["step"] and e["cart6"][2] > close["cart6"][2] + 15), None)
 name = os.path.basename(d)
 videos = {k: f"{name}{s}" for k, s in (("wrist", ".mp4"), ("external", "_external.mp4")) if os.path.exists(f"{d}/{name}{s}")}
-row = dict(trial=name, model=model, layout=l, color=c, outcome=outcome, detector=m.get("status"),
+row = dict(trial=name, model=model, config=os.environ.get("CONFIG") or None, layout=l, color=c, outcome=outcome, detector=m.get("status"),
            stop=miss and miss["reason"], held=held.get("held"), steps=m.get("steps"), queries=m.get("queries"),
            rollout_s=round(m.get("rollout_duration_s") or 0),
            pickup_at_s=round(lifted["rollout_t_s"]) if (outcome == "success" and lifted) else None,
            close_xyz=close and [round(v) for v in close["cart6"][:3]], videos=videos,
            source_trial=src, robot_recording=launch.get("bridge_recording_name"),
+           extra_opts=os.environ.get("EXTRA_OPTS") or None, external_align=os.environ.get("MIROBOT_EXTERNAL_ALIGN") or None,
+           no_watch=bool(os.environ.get("NO_WATCH")),
            error=None if miss else m.get("error"))
 print("EPISODE " + json.dumps(row, ensure_ascii=False))
 with open(f"{root}/episodes.jsonl", "a") as f:

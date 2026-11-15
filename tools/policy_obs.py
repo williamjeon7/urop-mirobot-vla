@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import cv2
@@ -49,6 +50,16 @@ def external_from_rgb(rgb: np.ndarray, profile) -> np.ndarray:
         raise ValueError(f"External frame is {w}x{h}, ROI expects {EXTERNAL_SOURCE_SIZE}")
     image = apply_rgb(rgb, profile)
     x0, y0, x1, y1 = EXTERNAL_ROI
+    align = os.environ.get("MIROBOT_EXTERNAL_ALIGN", "").split()
+    if align:
+        # 소프트웨어로 외부 카메라 어긋남을 되돌린다 (W11 최적화 11/15). 값은 256×256 에서 잰 지금 화면의 어긋남
+        # "dx dy 회전°" (docs/W11/remote_eval/check_external_align.py). ROI 중심 기준으로 반대로 돌리고 옮긴다.
+        dx, dy, deg = (float(v) for v in align)
+        s = (x1 - x0) / IMAGE_SIZE
+        m = cv2.getRotationMatrix2D(((x0 + x1) / 2, (y0 + y1) / 2), deg, 1.0)
+        m[0, 2] -= dx * s
+        m[1, 2] -= dy * s
+        image = cv2.warpAffine(image, m, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     return cv2.resize(image[y0:y1, x0:x1], (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA)
 
 

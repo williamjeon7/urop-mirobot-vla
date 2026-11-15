@@ -7,7 +7,8 @@ GPU_MAX=${GPU_MAX:-85}; GPU_NOW=${GPU_NOW:-80}; GPU_COOL=${GPU_COOL:-60}
 CPU_MAX=${CPU_MAX:-95}; CPU_NOW=${CPU_NOW:-90}; CPU_COOL=${CPU_COOL:-75}
 MAX_WAIT=${MAX_WAIT:-1200}
 R="$(cd "$(dirname "$0")/../../.." && pwd)"
-E="$R/Mirobot_data/W11/inference/episodes.jsonl"; LOG="$R/Mirobot_data/W11/inference/batch.log"
+E="${E:-$R/Mirobot_data/W11/inference/episodes.jsonl}"; LOG="${LOG:-$R/Mirobot_data/W11/inference/batch.log}"
+PAT="${PAT:-remote_eval/eval_batch.sh}"   # 멈출 반복 스크립트 (최적화 때는 tune_batch.sh)
 PS=/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe
 gpu() { nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | head -1; }
 cpu() { "$PS" -NoProfile -Command '[int](((Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation | Measure-Object Temperature -Maximum).Maximum) - 273)' 2>/dev/null | tr -dc '0-9'; }
@@ -19,7 +20,7 @@ while true; do
   if [ "$(rows)" != "$n" ]; then
     n=$(rows)
     if [ "$gpeak" -ge "$GPU_MAX" ] || [ "$g" -ge "$GPU_NOW" ] || [ "$cpeak" -ge "$CPU_MAX" ] || [ "$c" -ge "$CPU_NOW" ]; then
-      pids=$(pgrep -f "remote_eval/eval_batch.sh")
+      pids=$(pgrep -f "$PAT")
       kill -STOP $pids 2>/dev/null
       echo "$(date +%T) THERMAL 식히는 중: 이번 회 최고 GPU ${gpeak}°C · CPU ${cpeak}°C, 지금 GPU ${g} · CPU ${c} → GPU ${GPU_COOL} · CPU ${CPU_COOL} 까지 대기" >> "$LOG"
       waited=0

@@ -73,10 +73,14 @@ def grip(s):
 def measure():
     """(위치 {색: (세로, 가로)}, 돌아간 각 {색: −45..45°}) — yaw mod 90 을 가장 가까운 반듯한 방향 기준 부호 있는 각으로."""
     to_initial()
-    obs = client.observation()
-    doc = estimate_layout(obs["rgb"], list(obs["cart6"]))
-    found = {c: tuple(v) if v else None for c, v in (doc.get("paper_xy_cm") or {}).items()}
-    missing = [c for c in COLORS if found.get(c) is None]
+    for _ in range(5):  # 손목 사진 한 장에서 가끔 색 덩어리가 둘로 잡힌다 (11/15 green found 2): 몇 장 더 찍어 본다
+        obs = client.observation()
+        doc = estimate_layout(obs["rgb"], list(obs["cart6"]))
+        found = {c: tuple(v) if v else None for c, v in (doc.get("paper_xy_cm") or {}).items()}
+        missing = [c for c in COLORS if found.get(c) is None]
+        if not missing:
+            break
+        time.sleep(3)
     if missing:
         raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
     yaw = {c: (v if v <= 45 else v - 90) for c, v in ((c, (doc.get("yaw_mod_90_deg") or {}).get(c)) for c in COLORS)

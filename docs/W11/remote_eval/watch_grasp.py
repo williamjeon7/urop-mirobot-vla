@@ -32,7 +32,10 @@ while True:
     time.sleep(0.5)
     if (trial / "policy/summary.json").exists():
         break  # run finished on its own
-    lines = events.read_text(encoding="utf-8").splitlines()
+    try:
+        lines = events.read_text(encoding="utf-8").splitlines()
+    except OSError:  # WSL /mnt/c read can fail while the file is being written (Errno 61); try again
+        continue
     for line in lines[seen:]:
         try:
             e = json.loads(line)

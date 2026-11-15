@@ -42,11 +42,12 @@ def episodes_text():
     if not EPISODES or not EPISODES.exists():
         return "(아직 기록 없음)"
     rows = [json.loads(x) for x in EPISODES.read_text(encoding="utf-8").splitlines() if x.strip()]
-    lines = [f"{r['trial']:<14} {r['layout']:<4} {r['color']:<6} {r['outcome']:<13} {r.get('rollout_s')} s" for r in rows[-12:]]
+    lines = [f"{(r.get('config') or ''):<4} {r['trial']:<14} {r['layout']:<4} {r['color']:<6} {r['outcome']:<13} {r.get('rollout_s')} s" for r in rows[-12:]]
     by = {}
     for r in rows:
-        by.setdefault(r["model"], [0, 0])[0] += 1
-        by[r["model"]][1] += r["outcome"] == "success"
+        k = r["model"] + (f" {r['config']}" if r.get("config") else "")
+        by.setdefault(k, [0, 0])[0] += 1
+        by[k][1] += r["outcome"] == "success"
     head = "  ".join(f"{m}: {s}/{n} 성공" for m, (n, s) in by.items())
     return head + "\n" + "\n".join(lines)
 
