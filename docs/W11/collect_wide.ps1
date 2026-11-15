@@ -153,9 +153,11 @@ try {
         Say "$name : 남은 색 $($todo -join ', ') — 브리지를 켜고 블록을 배치로 옮긴다"
         Start-Bridge
         $env:WIDE = "1"
+        $env:C_SIGN = "0"        # 11/15: 30° 넘게 돌아간 블록은 손목 C 로 못 세운다 (C 한계 30°, 홈 파인 손가락). 자리만 맞춘다
+        $env:YAW_OK_DEG = "45"   # 돌아간 블록도 C 0 으로 집힌다 (손목 사진으로 확인) — 수집 데이터의 각도는 layout.json 에 남는다
         $out = & $Python docs/W11/remote_eval/rearrange.py $Converted $name 2>&1 | ForEach-Object { "$_" }
         $code = $LASTEXITCODE
-        Remove-Item Env:WIDE
+        Remove-Item Env:WIDE, Env:C_SIGN, Env:YAW_OK_DEG
         $out | ForEach-Object { Write-Host "    $_" }
         $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
         if ($code -ne 0 -or $last -notmatch "^REARRANGED $name ") {

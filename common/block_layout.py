@@ -153,8 +153,27 @@ def pose_matches(cart6):
     return position <= POSE_TOLERANCE[0] and angle <= POSE_TOLERANCE[1]
 
 
-def estimate_layout(rgb, cart6):
-    """Layout document for layout.json; never raises (failures are recorded per colour)."""
+# 11/15: 손목 카메라를 초기 자세에서 옆으로만 옮긴 자세(같은 높이 · 같은 방향)에서도 잰다.
+# 손목 카메라는 플랜지에 붙어 있으므로 자세각이 같으면 카메라는 플랜지와 같이 평행 이동한다:
+# camera = R (world - d) + t, d = 플랜지 이동량 (mm → 데이터셋 cm, auto_pick.FIT 기울기).
+# 먼 쪽(세로 27.5 너머)과 -Y 쪽(가로 -17.5 너머)은 초기 자세 화면 밖이라 이 자세로 재야 한다.
+MM_PER_CM = (9.87, 10.15, 10.0)
+SHIFTED_POSE_TOLERANCE = (2.0, 1.0)  # Z mm, A·B·C deg — X·Y 는 자유
+
+
+def shifted_pose_ok(cart6):
+    if cart6 is None or len(cart6) != 6:
+        return False
+    angle = max(abs((a - b + 180) % 360 - 180) for a, b in zip(cart6[3:], INITIAL_POSE[3:]))
+    return abs(cart6[2] - INITIAL_POSE[2]) <= SHIFTED_POSE_TOLERANCE[0] and angle <= SHIFTED_POSE_TOLERANCE[1]
+
+
+def estimate_layout(rgb, cart6, allow_shift=False):
+    """Layout document for layout.json; never raises (failures are recorded per colour).
+
+    allow_shift: the flange may be moved in X·Y from the initial pose (same Z, A·B·C 0); the camera pose is
+    translated with it. The W10 offset correction was fitted at the initial pose only.
+    """
     import cv2
     document = dict(unit="cm", source="auto_wrist_camera_initial_pose", estimated=True,
                     paper_frame="mat print: x=세로 (robot base centre 0, + away), y=가로 (centre 0, + left)",
@@ -163,7 +182,7 @@ def estimate_layout(rgb, cart6):
                     fit_rms_px={c: None for c in COLORS}, errors={},
                     estimation=dict(method="2 cm cube silhouette fit + W10 offset", robot_cart6=list(cart6 or []),
                                     **CALIBRATION))
-    if not pose_matches(cart6):
+    if not (pose_matches(cart6) or (allow_shift and shifted_pose_ok(cart6))):
         document.update(source="not_measured", estimated=False,
                         errors={"pose": f"robot not at calibrated initial pose {INITIAL_POSE}: {cart6}"})
         return document
@@ -172,6 +191,10 @@ def estimate_layout(rgb, cart6):
     except (OSError, KeyError, ValueError) as error:
         document.update(source="not_measured", estimated=False, errors={"calibration": str(error)})
         return document
+    if allow_shift and not pose_matches(cart6):
+        d = np.array([(cart6[i] - INITIAL_POSE[i]) / MM_PER_CM[i] for i in range(3)])
+        t = t - R @ d
+        document["source"] = "auto_wrist_camera_shifted_pose"
     bgr = cv2.cvtColor(np.asarray(rgb, dtype=np.uint8), cv2.COLOR_RGB2BGR)
     for color in COLORS:
         try:
@@ -191,4 +214,61 @@ def estimate_layout(rgb, cart6):
             document["errors"][color] = f"outside paper range {PAPER_RANGE_CM}: {paper}"
     if all(document["paper_xy_cm"][c] is None for c in COLORS):
         document.update(source="not_measured", estimated=False)
+    return document
+
+
+# 11/15: 외부 카메라(고정 D405)로 매트 전체를 잰다. 손목 카메라 화면 밖(베이스 옆, 먼 쪽, ±Y 끝)에 놓인 블록용.
+# 실제로 블록을 놓은 51 자리로 이미지 px → 매트 cm 사영 변환을 맞췄다 (docs/W11/fit_external_homography.py,
+# 하나씩 빼고 맞춘 오차 중간 0.28 cm, 최대 0.99 cm). 매트 cm 는 auto_pick.FIT 로 로봇 X·Y 에 바로 대응하는 값이다.
+EXTERNAL_HOMOGRAPHY = REPO / "docs/W11/data/external_homography.json"
+EXTERNAL_HSV = {"red": [((0, 120, 60), (8, 255, 255)), ((172, 120, 60), (180, 255, 255))],
+                "green": [((45, 80, 40), (80, 255, 255))], "blue": [((100, 120, 40), (130, 255, 255))]}
+EXTERNAL_MIN_FROM_BASE_CM = 12.0   # 팔은 베이스에서 13.5 cm 안쪽에 블록을 못 놓는다 (11/15 실측 r 140 mm)
+EXTERNAL_AREA_PX = (100, 900)   # 640x480 에서 2 cm 블록 한 개 (초록 테이프 같은 긴 띠는 모양으로 뺀다)
+
+
+def measure_external(rgb):
+    """{색: [세로, 가로] cm 또는 None} — 외부 카메라 RGB 한 장에서. 블록 아랫면 중심 = 색 덩어리 아래 1/3 의 중심."""
+    import cv2
+    H = np.array(json.loads(EXTERNAL_HOMOGRAPHY.read_text())["H_px_to_paper_cm"])
+    hsv = cv2.cvtColor(cv2.cvtColor(np.asarray(rgb, dtype=np.uint8), cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
+    out = {}
+    for color, ranges in EXTERNAL_HSV.items():
+        mask = sum(cv2.inRange(hsv, lo, hi) for lo, hi in ranges).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(mask)
+        best = None
+        for k in range(1, n):
+            w, h, area = st[k, cv2.CC_STAT_WIDTH], st[k, cv2.CC_STAT_HEIGHT], st[k, cv2.CC_STAT_AREA]
+            if not (EXTERNAL_AREA_PX[0] <= area <= EXTERNAL_AREA_PX[1]) or max(w, h) > 2.2 * min(w, h):
+                continue
+            ys, xs = np.nonzero(lab == k)
+            low = ys >= np.percentile(ys, 66)
+            g, s = cv2.perspectiveTransform(np.float32([[[xs[low].mean(), ys[low].mean()]]]), H)[0, 0]
+            (lo_x, hi_x), (lo_y, hi_y) = PAPER_RANGE_CM["x"], PAPER_RANGE_CM["y"]
+            near_base = np.hypot(s - 0.3, g - 0.4) < EXTERNAL_MIN_FROM_BASE_CM   # 베이스 밑 초록 테이프
+            if lo_x <= s <= hi_x + 2 and lo_y <= g <= hi_y and not near_base and (best is None or area > best[0]):
+                best = (area, [round(float(s), 2), round(float(g), 2)])
+        out[color] = best[1] if best else None
+    return out
+
+
+def fill_from_external(document, rgb):
+    """손목 카메라가 못 잰 색을 외부 카메라 값으로 채운다 (손목 값이 있으면 그대로 두고 비교값만 적는다)."""
+    if set(document.get("errors") or {}) & {"pose", "calibration"} or rgb is None:
+        return document
+    ext = measure_external(rgb)
+    document["external_paper_xy_cm"] = ext
+    filled = []
+    for color in COLORS:
+        if document["paper_xy_cm"].get(color) is None and ext.get(color):
+            paper = ext[color]
+            document["paper_xy_cm"][color] = paper
+            document["blocks"][color] = [round(paper[0] - PAPER_X_SHIFT_CM, 2), paper[1]]
+            document["blocks_mat_cm"][color] = [paper[1], paper[0]]
+            document["errors"].pop(color, None)
+            filled.append(color)
+    if filled:
+        document["external_filled"] = filled
+        if document.get("source") == "not_measured":
+            document.update(source="auto_wrist_camera_initial_pose", estimated=True)
     return document

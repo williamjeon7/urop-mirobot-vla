@@ -328,6 +328,10 @@ def main():
     if a.auto:
         from .auto_pick import LatestFrame
         latest = LatestFrame()  # newest raw wrist frame for the block measurement at the initial pose
+    latest_external = None
+    if a.auto and a.wide and a.external_serial:
+        from .auto_pick import LatestFrame
+        latest_external = LatestFrame()  # --wide: blocks outside the wrist view are measured on the external camera
     def camera_loop(stream):
         log = None
         main_view = stream is wrist  # the preview window and the block measurement use the wrist camera only
@@ -359,6 +363,8 @@ def main():
                 image = np.asanyarray(frame.get_data())
                 if main_view and latest is not None and not recording.is_set():
                     latest.update(receipt_ns, image)  # measured before F8 only; no extra work while saving
+                if stream is not wrist and latest_external is not None and not recording.is_set():
+                    latest_external.update(receipt_ns, image)
                 if recording.is_set():
                     name = f'rgb/{index:08d}.png'
                     write_image(stream.folder / name, cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
@@ -448,7 +454,7 @@ def main():
                 if a.yes:
                     from .auto_pick import ask_unattended
                     keyboard_options['ask'] = ask_unattended()
-                keyboard = AutoKeyboard(a.color, frame_measure(latest), close_z=a.close_z,
+                keyboard = AutoKeyboard(a.color, frame_measure(latest, latest_external), close_z=a.close_z,
                                         gripper_seconds=a.gripper_seconds, physical=physical,
                                         start_on_motion=a.start_on_motion,
                                         on_layout=lambda doc, rgb, plan: write_auto_layout(a.out, doc, rgb, plan),

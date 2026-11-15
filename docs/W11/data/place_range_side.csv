@@ -1,0 +1,6 @@
+point,reached_x_mm,reached_y_mm,radius_mm,paper_s_cm,paper_g_cm,seen,seen_s_cm,seen_g_cm,yaw_deg,refused,camera_error,shifted
+베이스 옆 -90° (Z110),,,,,,,,,,"0,-200: Bridge /command: Robot error: Error,A102,Soft limit:Z",,
+베이스 옆 -80° (Z110),,,,,,,,,,"35,-197: Bridge /command: Robot error: Error,A102,Soft limit:Z",,
+베이스 옆 -70° (Z110),,,,,,,,,,"68,-188: Bridge /command: Robot error: Error,A102,Soft limit:Z",,
+베이스 옆 -60° (Z110),,,,,,,,,,"100,-173: Bridge /command: Robot error: Error,A102,Soft limit:Z",,
+베이스 옆 -50° (Z110),90.0,-107.2,140.0,9.5,-10.2,False,,,,"84,-100: Bridge /command: Robot error: Error,A102,Soft limit:Z",poor cube fit (12.3 px),{}

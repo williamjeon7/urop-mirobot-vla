@@ -171,11 +171,11 @@ class WidePlanTests(unittest.TestCase):
 
     def test_targets_outside_the_wide_range_are_refused(self):
         plan_pick('red', cm_of(198.67, 140.0), wide=True)    # +Y edge: mat 가로 14
-        plan_pick('red', cm_of(198.67, -180.0), wide=True)   # -Y edge
+        plan_pick('red', cm_of(148.67, -220.0), wide=True)   # -Y edge (path corner 296.4 mm)
         plan_pick('red', cm_of(148.67, 0.0), wide=True)      # near edge: first key cell at X >= 145
         for xy, reason in (((248.67, -135.0), 'beyond the 280 mm'),   # 282.9 mm from the base axis
                            ((283.67, 0.0), 'outside the safe range'),  # X > 280
-                           ((198.67, -185.0), 'outside the safe range'),
+                           ((198.67, -225.0), 'outside the safe range'),
                            ((198.67, 145.0), 'outside the safe range'),
                            ((143.67, 0.0), 'outside the safe range')):
             with self.assertRaises(ValueError, msg=xy) as refused:

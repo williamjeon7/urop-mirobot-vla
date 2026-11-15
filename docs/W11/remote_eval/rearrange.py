@@ -26,7 +26,7 @@ from server.start_pose import DIRECT_SEGMENT_MM, INITIAL_POSE, move  # noqa: E40
 
 SHIFT = 30.0            # paper 세로 = blocks X + 30
 COLORS = ("red", "green", "blue")
-OK_CM, YAW_OK_DEG, CLEAR_CM = 1.5, 10.0, 6.0  # 10° = auto_pick.YAW_WARN_DEG
+OK_CM, YAW_OK_DEG, CLEAR_CM = 1.5, float(os.environ.get("YAW_OK_DEG", "10")), 6.0  # 10° = auto_pick.YAW_WARN_DEG; 수집은 45 (11/15: 30° 넘게 돌아간 블록은 손목 C 한계 30° 와 홈 파인 손가락 때문에 바로 세우지 못한다)
 C_SIGN = float(os.environ.get("C_SIGN", "1"))  # measured turn → wrist C; checked on the robot 11/13
 OPEN_S, CLOSED_S, GRIP_S = 40, 60, 1.0
 TOP = INITIAL_POSE[2]
@@ -35,7 +35,7 @@ TURN_Z = 150.72  # widest reach (docs/W11/REACH_LIMIT.md), above the 2 cm blocks
 # 옆으로는 Z 150.72 에서만 움직이고(반경 301 mm), 잡는 높이 한계는 실측 284 mm 에서 4 mm 안쪽을 쓴다.
 # 284 mm 를 넘으면 로봇이 A102 Soft limit 으로 거부하고 브리지가 fault 로 잠긴다.
 WIDE = os.environ.get("WIDE") == "1"
-WIDE_X_MIN, WIDE_Y, WIDE_REACH = 145.0, (-182.0, 140.0), 280.0  # auto_pick.WIDE_LIMITS_MM 와 같게 (+Y 140: 가로 14 = Y 138.5)
+WIDE_X_MIN, WIDE_Y, WIDE_REACH = 145.0, (-220.0, 140.0), 280.0  # auto_pick.WIDE_LIMITS_MM 와 같게 (+Y 140: 가로 14 = Y 138.5)
 TRAVEL = TURN_Z if WIDE else TOP
 
 layouts = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -73,10 +73,11 @@ def above(xy):  # Y first at the initial X, then X (plan_pick checks exactly the
     go([xy[0], xy[1], TOP, 0, 0, 0])
 
 
-def xy_of(paper):  # (세로, 가로) cm -> closing X, Y mm
+def xy_of(paper, pick=False):  # (세로, 가로) cm -> closing X, Y mm
     if WIDE:
         x, y = FIT_X[0] * (paper[0] - SHIFT) + FIT_X[1], FIT_Y[0] * paper[1] + FIT_Y[1]
-        if x < WIDE_X_MIN or not WIDE_Y[0] <= y <= WIDE_Y[1] or math.hypot(x, y) > WIDE_REACH:
+        # 집을 때는 X 136 까지 (브리지 133.7, 앞쪽 팔 한계 반경 140 mm): 밀려서 베이스 쪽에 온 블록을 꺼낸다 (11/15)
+        if x < (136.0 if pick else WIDE_X_MIN) or math.hypot(x, y) < (140.0 if pick else 0) or not WIDE_Y[0] <= y <= WIDE_Y[1] or math.hypot(x, y) > WIDE_REACH:
             raise ValueError(f"(세로 {paper[0]}, 가로 {paper[1]}) 는 넓은 범위 밖: X {x:.0f} Y {y:.0f} mm")
         return (x, y)
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
@@ -99,6 +100,22 @@ def measure():
         if not missing:
             break
         time.sleep(3)
+    if missing and WIDE:  # 손목 화면 밖(가로 -17.6 너머, 세로 27.5 너머)은 외부 카메라로 (common.block_layout)
+        import base64
+        import json as _json
+        from urllib.request import urlopen
+        import cv2
+        import numpy as np
+        from common.block_layout import measure_external
+        raw = _json.loads(urlopen("http://127.0.0.1:8891/observation", timeout=20).read())
+        img = cv2.imdecode(np.frombuffer(base64.b64decode(raw["external"]["image_rgb_png_base64"]), np.uint8),
+                           cv2.IMREAD_COLOR)
+        ext = measure_external(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+        for c in missing:
+            if ext.get(c):
+                found[c] = tuple(ext[c])
+                print(f"  {c}: 외부 카메라로 잼 {found[c]}", flush=True)
+        missing = [c for c in COLORS if found.get(c) is None]
     if missing:
         raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
     yaw = {c: (v if v <= 45 else v - 90) for c, v in ((c, (doc.get("yaw_mod_90_deg") or {}).get(c)) for c in COLORS)
@@ -116,7 +133,7 @@ def carry(color, src, dst, turn_deg=0.0):
     The wrist (C) turns to match it before closing and back to 0 after lifting, so the block is
     put down square. A turned 2 cm cube is up to 2.8 cm across and the open gripper only pushes it
     (11/13 O2). C is limited to ±30° by the bridge; C_SIGN maps the measured angle to C."""
-    a, b = xy_of(src), xy_of(dst)
+    a, b = xy_of(src, pick=True), xy_of(dst)
     c = max(-29.0, min(29.0, C_SIGN * turn_deg))
     print(f"  {color}: (세로 {src[0]:.1f}, 가로 {src[1]:.1f}) → (세로 {dst[0]:.1f}, 가로 {dst[1]:.1f})"
           + (f", 손목 C {c:+.0f}°" if c else ""), flush=True)

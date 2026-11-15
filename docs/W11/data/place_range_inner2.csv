@@ -1,0 +1,9 @@
+point,reached_x_mm,reached_y_mm,radius_mm,paper_s_cm,paper_g_cm,seen,seen_s_cm,seen_g_cm,yaw_deg,refused,camera_error,shifted
+안쪽 +10°,137.9,24.3,140.0,14.3,2.7,True,14.5,2.3,89.6,"128,23: Bridge /command: Target X 128.00 mm outside limits [133.7, 301.0]",,{}
+안쪽 -90°,,,,,,,,,,"0,-150: Bridge /command: Robot error: Error,A102,Soft limit:Y",,
+안쪽 -70°,,,,,,,,,,"51,-141: Bridge /command: Robot error: Error,A102,Soft limit:Y",,
+안쪽 -50°,,,,,,,,,,"96,-115: Bridge /command: Robot error: Error,A102,Soft limit:Y",,
+안쪽 -30°,121.2,-70.0,140.0,12.6,-6.5,True,13.5,-6.6,89.1,"113,-65: Bridge /command: Robot error: Error,A102,Soft limit:Y",,{}
+안쪽 -10°,137.9,-24.3,140.0,14.3,-2.0,True,15.2,-2.2,2.1,"128,-23: Bridge /command: Robot error: Error,A102,Soft limit:Y",,{}
+안쪽 +10°,137.9,24.3,140.0,14.3,2.7,True,15.3,2.3,87.1,"128,23: Bridge /command: Robot error: Error,A102,Soft limit:Y",,{}
+안쪽 +30°,121.2,70.0,140.0,12.6,7.3,True,13.9,6.5,83.9,"113,65: Bridge /command: Robot error: Error,A102,Soft limit:Y",,{}

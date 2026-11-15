@@ -684,6 +684,12 @@ def main():
                 from common.workspace import MIROBOT_REACH_EDGES_MM as edges
                 box = dict(x_min_mm=edges["x"][0], x_max_mm=edges["x"][1], y_min_mm=edges["y"][0],
                            y_max_mm=edges["y"][1], z_max_mm=edges["z_max"])
+                # 11/15 범위 측정 때만: 저장소 루트의 bridge_x_min.txt 에 숫자가 있으면 X 하한을 그 값으로 낮춘다.
+                # 133.7 은 Z 230.72 에서 잰 값이라 낮은 높이에서는 더 안쪽까지 갈 수 있다. 측정이 끝나면 파일을 지운다.
+                override = Path(__file__).resolve().parents[1] / "bridge_x_min.txt"
+                if override.exists():
+                    box["x_min_mm"] = float(override.read_text().strip())
+                    print(f"X lower limit overridden by {override.name}: {box['x_min_mm']} mm", flush=True)
             limits = CommandLimits(args.z_floor, args.max_step_mm, args.max_rotation_deg, args.open_s, args.closed_s,
                                    args.max_radius_mm, args.max_angle_deg, **box)
             robot = RobotIO(ser, execute=args.execute, limits=limits, timeout_s=args.command_timeout,

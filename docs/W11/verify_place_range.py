@@ -29,7 +29,7 @@ from server.policy_client import PolicyClient  # noqa: E402
 from server.start_pose import DIRECT_SEGMENT_MM, INITIAL_POSE, move  # noqa: E402
 
 FIT_X, FIT_Y = (9.87, 292.7), (10.15, -3.6)   # docs/W9/d405/auto_pick.py: paper cm -> closing mm
-CLOSE_Z, TRAVEL_Z = 70.72, 150.72
+CLOSE_Z, TRAVEL_Z = 70.72, float(__import__("os").environ.get("TRAVEL_Z", "150.72"))  # 11/15: 베이스 근처는 Z 150.72 에서 관절 한계(A102), 낮은 높이로 다시 잰다
 OPEN_S, CLOSED_S, GRIP_S = 40, 60, 1.0
 PARK = {"green": (21.0, 5.0), "blue": (21.0, -5.0)}   # (세로, 가로)
 HOME_RED = (21.0, 0.0)
@@ -62,6 +62,16 @@ def clear_fault():
         c.command("G90")
 
 
+def obs():
+    """observation with retries: right after a refusal or a slow frame the bridge can answer 503/stale."""
+    for _ in range(8):
+        try:
+            return c.observation()
+        except RuntimeError:
+            time.sleep(2)
+    return c.observation()
+
+
 def read_pose():
     for _ in range(6):  # right after a refusal the bridge can answer 503 once or twice
         try:
@@ -83,13 +93,32 @@ def grip(s):
     time.sleep(GRIP_S)
 
 
+def travel(x, y, z):
+    """옆으로 갈 때 곧은 선이 베이스 가까이(반경 200 mm 안)를 지나면 원호를 따라 15° 씩 돌아간다
+    (11/15: +Y 에서 -90° 로 곧장 가다 베이스 옆을 지나 A102 로 거부됐다)."""
+    x0, y0 = pose[0], pose[1]
+    dx, dy = x - x0, y - y0
+    L2 = dx * dx + dy * dy
+    t = 0.0 if L2 == 0 else max(0.0, min(1.0, -(x0 * dx + y0 * dy) / L2))
+    if math.hypot(x0 + t * dx, y0 + t * dy) >= 200 or L2 == 0:
+        go(x, y, z)
+        return
+    a0, a1 = math.atan2(y0, x0), math.atan2(y, x)
+    r = max(220.0, min(math.hypot(x0, y0), math.hypot(x, y)))
+    n = max(1, int(abs(math.degrees(a1 - a0)) // 15))
+    for k in range(1, n + 1):
+        a = a0 + (a1 - a0) * k / (n + 1)
+        go(r * math.cos(a), r * math.sin(a), z)
+    go(x, y, z)
+
+
 def try_reach(x, y):
     """Sideways at TRAVEL_Z to (x, y), then straight down to CLOSE_Z. Returns '' or the refusal text."""
     global pose
     try:
         if pose[2] < TRAVEL_Z - 1:
             go(pose[0], pose[1], TRAVEL_Z)
-        go(x, y, TRAVEL_Z)
+        travel(x, y, TRAVEL_Z)
         go(x, y, CLOSE_Z)
         return ""
     except Exception as exc:  # noqa: BLE001 — the robot's refusal comes back as an error
@@ -110,24 +139,137 @@ def measure():
     """Layout document from the wrist photo at the initial pose (a few photos: one can split a blob)."""
     if pose[2] < TRAVEL_Z - 1:
         go(pose[0], pose[1], TRAVEL_Z)
-    go(INITIAL_POSE[0], 0.0, TRAVEL_Z)
+    travel(INITIAL_POSE[0], 0.0, TRAVEL_Z)
     go(*INITIAL_POSE[:3])
     doc = {}
     for _ in range(5):
-        o = c.observation()
+        o = obs()
         doc = estimate_layout(o["rgb"], list(o["cart6"]))
         if not doc.get("errors"):
             break
         time.sleep(3)
-    go(INITIAL_POSE[0], 0.0, TRAVEL_Z)
+    if SHIFTS:  # 11/15: 초기 자세 화면 밖(먼 쪽, -Y 쪽)은 같은 높이에서 옆으로 옮긴 자세에서도 잰다
+        doc["shifted"] = {}
+        for dx, dy in SHIFTS:
+            go(INITIAL_POSE[0] + dx, dy, INITIAL_POSE[2])
+            for _ in range(3):
+                o = obs()
+                d2 = estimate_layout(o["rgb"], list(o["cart6"]), allow_shift=True)
+                if (d2.get("paper_xy_cm") or {}).get("red"):
+                    break
+                time.sleep(2)
+            doc["shifted"][f"{dx:+.0f},{dy:+.0f}"] = dict(red=(d2.get("paper_xy_cm") or {}).get("red"),
+                                                         error=(d2.get("errors") or {}).get("red", ""))
+            if SNAP_NAME:
+                import base64
+                import json as _json
+                from urllib.request import urlopen
+                raw = _json.loads(urlopen("http://127.0.0.1:8891/observation", timeout=20).read())
+                SNAP_DIR.mkdir(parents=True, exist_ok=True)
+                (SNAP_DIR / f"{SNAP_NAME}_wrist_{dx:+.0f}_{dy:+.0f}.png").write_bytes(base64.b64decode(raw["image_rgb_png_base64"]))
+        go(*INITIAL_POSE[:3])
+    if SNAP_NAME:  # 11/15: 점마다 두 카메라 사진을 남긴다 (몸체에 닿았는지 사람이 볼 수 있게)
+        import base64
+        import json as _json
+        from urllib.request import urlopen
+        raw = _json.loads(urlopen("http://127.0.0.1:8891/observation", timeout=20).read())
+        SNAP_DIR.mkdir(parents=True, exist_ok=True)
+        (SNAP_DIR / f"{SNAP_NAME}_wrist.png").write_bytes(base64.b64decode(raw["image_rgb_png_base64"]))
+        ext = (raw.get("external") or {}).get("image_rgb_png_base64")
+        if ext:
+            (SNAP_DIR / f"{SNAP_NAME}_external.png").write_bytes(base64.b64decode(ext))
+    travel(INITIAL_POSE[0], 0.0, TRAVEL_Z)
     return doc
 
 
-def pick(xy):
-    grip(OPEN_S)
-    must_reach(*xy)
-    grip(CLOSED_S)
-    go(xy[0], xy[1], TRAVEL_Z)
+EXT_H = HERE / "data/external_homography.json"   # docs/W11/fit_external_homography.py (이미지 px -> [가로, 세로] cm)
+
+
+def ext_red():
+    """외부 카메라로 잰 빨강 자리 (세로, 가로) cm, 못 찾으면 None. 손목 화면 밖도 잰다 (11/15 추가:
+    다시 집다가 놓쳐 빈 손으로 시험한 일이 있었다)."""
+    import base64
+    import json as _json
+    from urllib.request import urlopen
+    import cv2
+    import numpy as np
+    H = np.array(_json.loads(EXT_H.read_text())["H_px_to_paper_cm"])
+    for _ in range(3):
+        raw = _json.loads(urlopen("http://127.0.0.1:8891/observation", timeout=20).read())
+        b = (raw.get("external") or {}).get("image_rgb_png_base64")
+        if b:
+            img = cv2.imdecode(np.frombuffer(base64.b64decode(b), np.uint8), cv2.IMREAD_COLOR)
+            hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+            m = cv2.inRange(hsv, (0, 120, 60), (8, 255, 255)) | cv2.inRange(hsv, (172, 120, 60), (180, 255, 255))
+            n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+            if n >= 2:
+                i = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+                if st[i, cv2.CC_STAT_AREA] >= 40:
+                    ys, xs = np.nonzero(lab == i)
+                    lo = ys >= np.percentile(ys, 66)
+                    g, s_ = cv2.perspectiveTransform(np.float32([[[xs[lo].mean(), ys[lo].mean()]]]), H)[0, 0]
+                    return float(s_), float(g)
+        time.sleep(2)
+    return None
+
+
+def held(color="red"):
+    """들어 올린 뒤 손목 사진 아래 가운데(손가락 사이)에 빨강이 크게 보이면 쥔 것 (11/15: 블록을 끌기만 한 것을
+    집은 것으로 본 일이 있어 외부 카메라 대신 이것으로 판단한다)."""
+    import cv2
+    import numpy as np
+    for _ in range(3):
+        o = obs()
+        hsv = cv2.cvtColor(cv2.cvtColor(np.asarray(o["rgb"], np.uint8), cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
+        from common.block_layout import EXTERNAL_HSV
+        m = sum(cv2.inRange(hsv, lo, hi) for lo, hi in EXTERNAL_HSV[color]).astype(np.uint8)
+        area = int((m[240:, 160:520] > 0).sum())
+        if area > 5000:
+            return True
+        time.sleep(1)
+    print(f"NOT_HELD 손가락 사이 {color} {area} px", flush=True)
+    return False
+
+
+PICK_OFFSETS_MM = [(0, 0), (0, 8), (0, -8), (8, 0), (-8, 0), (6, 6), (-6, -6), (6, -6), (-6, 6)]
+
+
+def pick(xy, color="red"):
+    """집고 들어 올린 뒤 외부 카메라로 블록이 매트에서 사라졌는지 본다. 그대로면 조금씩 옮겨 다시 집는다
+    (11/15: 돌아간 블록을 놓쳐 빈 손으로 시험한 일이 있었다)."""
+    if color != "red":  # 치우기(초록 · 파랑)는 손목 확인 없이 한 번만
+        grip(OPEN_S)
+        must_reach(*xy)
+        grip(CLOSED_S)
+        go(xy[0], xy[1], TRAVEL_Z)
+        return
+    before = ext_red()
+    for dx, dy in PICK_OFFSETS_MM:
+        x, y = xy[0] + dx, xy[1] + dy
+        grip(OPEN_S)
+        must_reach(x, y)
+        grip(CLOSED_S)
+        go(x, y, TRAVEL_Z)
+        if held():
+            return
+        now = ext_red() or before or to_paper(xy)
+        print(f"PICK_MISS ({x:.0f}, {y:.0f}) — 블록이 그대로 ({now[0]:.1f}, {now[1]:.1f})", flush=True)
+        if (dx, dy) == (0, 0):  # 11/15: A102 거부가 쌓이면 로봇이 위치를 잃어 Z 가 떠 있었다 — 호밍하고 같은 자리 다시
+            global pose
+            print("REHOME 호밍 (remote_eval/resume.sh)", flush=True)
+            subprocess.run(["bash", str(HERE / "remote_eval/resume.sh")], check=True, timeout=600)
+            c.command("G90")
+            pose = read_pose()
+            grip(OPEN_S)
+            must_reach(x, y)
+            grip(CLOSED_S)
+            go(x, y, TRAVEL_Z)
+            if held():
+                return
+            now = ext_red() or before or to_paper(xy)
+        if before is not None and math.dist(now, before) > 0.5:  # 밀렸으면 새 자리 기준으로
+            xy, before = to_mm(now), now
+    raise SystemExit("빨강을 집지 못함 — 멈춘다")
 
 
 def place(xy):
@@ -144,6 +286,13 @@ TESTS += [("+Y 끝 바깥쪽", [(200, 128), (200, 138)]), ("+Y 끝 안쪽", [(14
           ("안쪽 끝 +Y", [(145, 70)]), ("안쪽 끝 가운데", [(145, 0)]), ("안쪽 끝 -Y", [(145, -100)]),
           ("손목 화면 -Y 쪽 가로 -17", [(190, -176)]), ("손목 화면 -Y 쪽 가로 -15", [(190, -156)])]
 
+import json as _j  # noqa: E402
+import os  # noqa: E402
+if os.environ.get("TESTS_JSON"):  # [[이름, [[x, y], ...]], ...] — 후보는 닿는 쪽에서 끝 쪽 순서
+    TESTS = [(n, [tuple(p) for p in cands]) for n, cands in _j.loads(open(os.environ["TESTS_JSON"], encoding="utf-8").read())]
+SNAP_DIR = HERE / "data/place_range_snaps"
+SNAP_NAME = ""
+SHIFTS = [tuple(float(v) for v in p.split(",")) for p in os.environ.get("SHIFTS", "").split()]  # 예: "50,0 0,-50"
 START = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 rows = []
 clear_fault()
@@ -156,12 +305,25 @@ if START:  # resumed with red in the gripper
 else:
     doc = measure()
     found = {k: tuple(v) for k, v in (doc.get("paper_xy_cm") or {}).items() if v}
+    if set(found) != {"red", "green", "blue"}:  # 손목으로 못 잰 색은 외부 카메라 값으로 (common/block_layout)
+        import base64
+        import json as _json
+        from urllib.request import urlopen
+        import cv2
+        import numpy as np
+        from common.block_layout import measure_external
+        raw = _json.loads(urlopen("http://127.0.0.1:8891/observation", timeout=20).read())
+        img = cv2.imdecode(np.frombuffer(base64.b64decode(raw["external"]["image_rgb_png_base64"]), np.uint8),
+                           cv2.IMREAD_COLOR)
+        for k, v in measure_external(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)).items():
+            if k not in found and v:
+                found[k] = tuple(v)
     print("start", {k: [round(float(a), 1) for a in v] for k, v in found.items()}, doc.get("errors"), flush=True)
     if set(found) != {"red", "green", "blue"}:
         sys.exit("세 블록을 다 찾지 못함 — 시작하지 않음")
-    for color, spot in PARK.items():
+    for color, spot in ({} if os.environ.get("NO_PARK") else PARK).items():
         if math.dist(found[color], spot) > 1.0:
-            pick(to_mm(found[color]))
+            pick(to_mm(found[color]), color)
             place(to_mm(spot))
             print("parked", color, spot, flush=True)
     held_from = to_mm(found["red"])
@@ -177,29 +339,41 @@ for name, candidates in TESTS[START:]:
     if reached is None:  # nowhere on this line: put the block back where it came from
         place(held_from)
         row = dict(point=name, reached_x_mm="", reached_y_mm="", radius_mm="", paper_s_cm="", paper_g_cm="",
-                   seen="", seen_s_cm="", seen_g_cm="", yaw_deg="", refused=refused, camera_error="")
+                   seen="", seen_s_cm="", seen_g_cm="", yaw_deg="", refused=refused, camera_error="", shifted="",
+                   ext_s_cm="", ext_g_cm="")
     else:
         must_reach(*reached)
         grip(OPEN_S)
         go(reached[0], reached[1], TRAVEL_Z)
+        SNAP_NAME = name.replace(" ", "_").replace("°", "deg")
         d = measure()
         seen = (d.get("paper_xy_cm") or {}).get("red")
         s, g = to_paper(reached)
+        ext = ext_red()
+        if ext is None or math.dist(ext, (s, g)) > 6.0:  # 블록이 놓은 자리 근처에 없다 = 빈 손이었거나 떨어뜨림
+            raise SystemExit(f"외부 카메라: 빨강이 놓은 자리 ({s:.1f}, {g:.1f}) 근처에 없음 ({ext}) — 멈춘다")
+        if math.dist(ext, (s, g)) > 1.5:
+            print(f"OFF 놓은 자리 ({s:.1f}, {g:.1f}) 와 외부 카메라 ({ext[0]:.1f}, {ext[1]:.1f}) 가 "
+                  f"{math.dist(ext, (s, g)):.1f} cm 다름 — 실제 자리에서 다시 집는다", flush=True)
         row = dict(point=name, reached_x_mm=round(reached[0], 1), reached_y_mm=round(reached[1], 1),
                    radius_mm=round(math.hypot(*reached), 1), paper_s_cm=round(s, 1), paper_g_cm=round(g, 1),
                    seen=bool(seen), seen_s_cm=round(float(seen[0]), 1) if seen else "",
                    seen_g_cm=round(float(seen[1]), 1) if seen else "",
                    yaw_deg=(d.get("yaw_mod_90_deg") or {}).get("red", ""), refused=refused,
-                   camera_error=str((d.get("errors") or {}).get("red", "")))
-        held_from = reached
+                   camera_error=str((d.get("errors") or {}).get("red", "")),
+                   shifted=_j.dumps(d.get("shifted", {}), ensure_ascii=False),
+                   ext_s_cm=round(ext[0], 1), ext_g_cm=round(ext[1], 1))
+        held_from = to_mm(ext) if math.dist(ext, (s, g)) > 1.5 else reached
     rows.append(row)
     print("POINT", row, flush=True)
+    if row.get("seen") is True and math.dist((row["seen_s_cm"], row["seen_g_cm"]), (row["paper_s_cm"], row["paper_g_cm"])) > 2.0:
+        print(f"OFF 손목 카메라로 잰 자리가 놓은 자리와 2 cm 넘게 다름 (외부 카메라 값으로 다시 집는다): {row['point']}", flush=True)
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
     pick(held_from)
 place(to_mm(HOME_RED))
-go(INITIAL_POSE[0], 0.0, TRAVEL_Z)
+travel(INITIAL_POSE[0], 0.0, TRAVEL_Z)
 go(*INITIAL_POSE[:3])
 print("VERIFY_DONE", time.strftime("%T"), OUT, flush=True)

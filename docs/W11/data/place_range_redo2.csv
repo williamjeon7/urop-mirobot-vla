@@ -1,0 +1,4 @@
+point,reached_x_mm,reached_y_mm,radius_mm,paper_s_cm,paper_g_cm,seen,seen_s_cm,seen_g_cm,yaw_deg,refused,camera_error,shifted,ext_s_cm,ext_g_cm
+옆 안쪽 -90°,0.0,-170.0,170.0,0.3,-16.4,False,,,,,"red: expected one block, found 0",{},-0.7,-17.0
+옆 안쪽 -80°,29.5,-167.4,170.0,3.3,-16.1,False,,,,,"red: expected one block, found 0",{},2.5,-16.7
+옆 안쪽 -70°,58.1,-159.7,169.9,6.2,-15.4,False,,,,,"red: expected one block, found 0",{},5.2,-15.8

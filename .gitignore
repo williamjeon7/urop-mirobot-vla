@@ -112,3 +112,4 @@ Mirobot_data/**/.trial_numbers.lock
 Mirobot_data/W1[1-9]/*
 # 주차 폴더 안 설명 문서(.md)만 git 에 남긴다 (예: W11/multicamera_dataset.md)
 !Mirobot_data/W1[1-9]/*.md
+docs/W11/data/place_range_snaps/

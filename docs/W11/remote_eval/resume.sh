@@ -27,7 +27,10 @@ if str(obs.get("state", "")).lower() != "idle":
     raise SystemExit(0)
 c.command("G90")
 pose = list(obs["cart6"])
-for goal in ([pose[0], pose[1], INITIAL_POSE[2], 0, 0, 0],          # 위로 먼저 (블록에서 멀리)
+far = math.hypot(pose[0], pose[1]) > 270  # 11/15 WIDE: 먼 자리에서 곧장 Z 230.72 로 올리면 거부된다
+for goal in ([pose[0], pose[1], max(pose[2], 150.72), 0, 0, 0],      # 블록 위 Z 150.72 까지 (반경 301)
+             [INITIAL_POSE[0] if far else pose[0], pose[1], max(pose[2], 150.72), 0, 0, 0],
+             [INITIAL_POSE[0] if far else pose[0], pose[1], INITIAL_POSE[2], 0, 0, 0],  # 위로 (블록에서 멀리)
              [INITIAL_POSE[0], pose[1], INITIAL_POSE[2], 0, 0, 0],
              list(INITIAL_POSE)):
     if math.dist(pose[:3], goal[:3]) > 1:

@@ -2,13 +2,12 @@
 
 usage: python docs/W11/plan_train_layouts_wide.py [시드 1] [out.json] [out.png]
 
-범위 (블록 중심, 매트 가로 · 세로 cm). 11/15 실제로 블록을 놓아 보며 확인했다
-(docs/W11/verify_place_range.py → docs/W11/data/place_range_verify.csv, Mirobot_data/W11/WORKSPACE_RANGE.md):
-- 잡는 높이(Z 70.72)에서 팔이 닿는 곳: 반경 284 mm 까지 (289 mm 는 A102 로 거부). 4 mm 안쪽 280 mm 까지 쓴다
-- 손목 카메라가 블록을 재는 곳: 세로 27.4 까지 재지고 28.7 은 못 잰다 → 세로 27.5 까지.
-  가로 -17.6 은 재지고 -19 는 못 잰다 → 가로 -17.5 까지
-- +Y 쪽은 매트 옆 상자 · 케이블 때문에 가로 14 까지
-- 베이스 쪽은 세로 15 까지 놓아 봤다 (그보다 안쪽은 사람이 보면서 재야 해서 안 쟀다) → 세로 15.5 부터
+범위 (블록 중심, 매트 가로 · 세로 cm). 11/15 블록을 팔 끝 한계까지 실제로 놓아 보며 쟀다
+(docs/W11/verify_place_range.py, Mirobot_data/W11/WORKSPACE_RANGE.md):
+- 잡는 높이(Z 70.72)에서 모든 방향 284–286 mm 까지 놓였다 → 반경 280 mm 까지 (5 mm 칸 반올림 뒤)
+- X 145 mm 이상 (세로 15.5): 앞쪽 안쪽 한계 140 mm, 베이스 옆은 축 방향 키 경로로 못 간다
+- Y -220 ~ 140 mm (가로 약 -21.3 ~ 14): -쪽은 경로가 꺾이는 (198.67, Y) 점의 도달 반경 299 mm, +쪽은 로봇 케이블
+- 손목 화면 밖은 외부 카메라로 잰다 (common/block_layout.fill_from_external)
 
 배치 고르는 규칙:
 - T1–T30 에서 이미 모은 배치는 쓰지 않는다. 색마다 T1–T30 의 그 색 자리와 이미 고른 자리에서 가장 먼 후보를 고른다
@@ -25,9 +24,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FIT_X, FIT_Y = (9.87, 292.7), (10.15, -3.6)   # docs/W9/d405/auto_pick.py
-S_MIN, S_MAX, G_MIN, G_MAX, R_MAX = 15.5, 27.5, -17.5, 14.0, 280.0
+S_MIN, S_MAX, G_MIN, G_MAX, R_MAX = 15.5, 29.0, -21.5, 14.0, 280.0
 GAP, CFG = 7.0, 4.0
-N_TRAIN = 36
+N_TRAIN = 42
 COLORS = ("red", "green", "blue")
 O = [{"red": (12, 20), "green": (3, 19), "blue": (-3, 24)}, {"red": (-6, 26), "green": (12, 24), "blue": (2, 25)},
      {"red": (-8, 20), "green": (9, 26), "blue": (1, 21)}, {"red": (6, 23), "green": (-5, 25), "blue": (12, 21)}]
@@ -41,7 +40,7 @@ def in_range(g, s):
     # capture --wide 는 5 mm 칸으로 반올림한 닫는 점을 280 mm 와 비교한다 (auto_pick.plan_pick)
     x, y = to_mm(g, s)
     x, y = 198.67 + 5 * math.floor((x - 198.67) / 5 + 0.5), 5 * math.floor(y / 5 + 0.5)
-    return S_MIN <= s <= S_MAX and G_MIN <= g <= G_MAX and math.hypot(x, y) <= R_MAX and x >= 145 and -180 <= y <= 140
+    return S_MIN <= s <= S_MAX and G_MIN <= g <= G_MAX and math.hypot(x, y) <= R_MAX and x >= 145 and -220 <= y <= 140
 
 
 SPOTS = [(g / 2, s / 2) for g in range(int(G_MIN * 2), int(G_MAX * 2) + 1)

@@ -84,14 +84,20 @@ if held:
     rows = [json.loads(line) for line in (trial / "policy/events.jsonl").open(encoding="utf-8")]
     close = next(e for e in rows if e.get("kind") == "target" and e.get("gripper_s") == 60)
     x, y, z = close["cart6"][:3]
-    above = [x, y, INITIAL_POSE[2], 0, 0, 0]
-    at([INITIAL_POSE[0], y, INITIAL_POSE[2], 0, 0, 0])  # Y first, then X, at the top height (auto_pick path)
+    # far spots (beyond the 277 mm the arm reaches at the top height): travel at Z 150.72 (reach 301), 11/15 WIDE
+    top = 150.72 if max(math.hypot(INITIAL_POSE[0], y), math.hypot(x, y)) > 270 else INITIAL_POSE[2]
+    above = [x, y, top, 0, 0, 0]
+    if top != INITIAL_POSE[2]:
+        at([INITIAL_POSE[0], 0.0, top, 0, 0, 0])
+    at([INITIAL_POSE[0], y, top, 0, 0, 0])  # Y first, then X (auto_pick path)
     at(above)
     at([x, y, z + PLACE_MARGIN_MM, 0, 0, 0])
     client.command(f"M4 S{OPEN_S}")
     time.sleep(1.0)
     at(above)
-    at([INITIAL_POSE[0], y, INITIAL_POSE[2], 0, 0, 0])
+    at([INITIAL_POSE[0], y, top, 0, 0, 0])
+    if top != INITIAL_POSE[2]:
+        at([INITIAL_POSE[0], 0.0, top, 0, 0, 0])
     at(list(INITIAL_POSE))
     log(f"place_back: {held} 내려놓음 X {x:.1f} Y {y:.1f} Z {z + PLACE_MARGIN_MM:.1f}")
 log("place_back: 초기 위치")

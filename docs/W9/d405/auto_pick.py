@@ -45,11 +45,14 @@ TOP_REACH_MM = 277.0
 WIDE_TRANSIT_STEPS = 16
 WIDE_TRANSIT_Z = round(INITIAL_POSE[2] - STEP_MM*WIDE_TRANSIT_STEPS, 2)   # 150.72
 WIDE_TRANSIT_REACH_MM = 299.0   # 2 mm inside the measured 301.0
-# Provisional until docs/W11/verify_place_range.py is finished (11/15): at the closing height the arm reached
-# radius 284 mm and refused 289 mm (Error,A102,Soft limit:Y). +Y ends at mat 가로 14 because of the box and
-# cables beside the mat: FIT_Y gives 138.5 mm there, which is the 5 mm key cell Y 140.
+# Measured 11/15 by carrying a block to the limits (docs/W11/verify_place_range.py, Mirobot_data/W11/WORKSPACE_RANGE.md):
+# at the closing height the arm placed blocks at radius 284-286 mm in every direction and refused 288-290 mm
+# (Error,A102,Soft limit:Y). -Y: the Y-then-X path turns at (198.67, Y) at Z 150.72, which must stay inside
+# WIDE_TRANSIT_REACH_MM: |Y| <= 223 -> -220. +Y ends at mat 가로 14: beyond it the robot's own cable dragged the
+# block 7 cm (11/15); FIT_Y gives 138.5 mm there, the 5 mm key cell Y 140. X >= 145: the front inner limit is
+# radius 140 mm (130 refused), and beside the base the axis-aligned key path cannot get round the base.
 WIDE_GRASP_REACH_MM = 280.0
-WIDE_LIMITS_MM = ((145.0, WIDE_GRASP_REACH_MM), (-180.0, 140.0), MIROBOT_CARTESIAN_LIMITS_MM[2])
+WIDE_LIMITS_MM = ((145.0, WIDE_GRASP_REACH_MM), (-220.0, 140.0), MIROBOT_CARTESIAN_LIMITS_MM[2])
 WIDE_GAPS_S = dict(down_to_side=0.84)   # before the first sideways press after the 16 down keys (= to_down)
 FAR_RETURN = dict(beyond_mm=TOP_REACH_MM, z_mm=WIDE_TRANSIT_Z)   # teleop.TeleopSession(far_return=...)
 AUTO_SOURCE = 'auto_wrist_camera_initial_pose'        # common/block_layout.estimate_layout
@@ -294,12 +297,18 @@ class LatestFrame:
             return self.rgb
 
 
-def frame_measure(latest):
-    """measure(cart6) for AutoKeyboard: a frame taken after the robot settled -> estimate_layout."""
+def frame_measure(latest, latest_external=None):
+    """measure(cart6) for AutoKeyboard: a frame taken after the robot settled -> estimate_layout.
+
+    latest_external (11/15, --wide): the fixed external camera fills colours the wrist view misses
+    (common/block_layout.fill_from_external)."""
     def measure(cart):
-        from common.block_layout import estimate_layout
+        from common.block_layout import estimate_layout, fill_from_external
         rgb = latest.newer_than(time.perf_counter_ns())
-        return estimate_layout(rgb, list(cart)), rgb
+        doc = estimate_layout(rgb, list(cart))
+        if latest_external is not None:
+            fill_from_external(doc, latest_external.newer_than(time.perf_counter_ns()))
+        return doc, rgb
     return measure
 
 
@@ -541,7 +550,9 @@ def write_auto_layout(out, doc, rgb, plan):
                   coordinate_frame=dict(id='paper_top_border_zero_Xup_Yleft_cm', robot_base_center_cm=[-30, 0]),
                   real_success=None, measured_at=datetime.now().astimezone().isoformat(timespec='seconds'),
                   auto_measurement=dict(paper_xy_cm=doc.get('paper_xy_cm'), fit_rms_px=doc.get('fit_rms_px'),
-                                        errors=doc.get('errors'), estimation=doc.get('estimation')),
+                                        errors=doc.get('errors'), estimation=doc.get('estimation'),
+                                        external_paper_xy_cm=doc.get('external_paper_xy_cm'),
+                                        external_filled=doc.get('external_filled')),
                   auto_plan=plan.as_dict())
     (out/'layout.json').write_text(json.dumps(layout, indent=2, ensure_ascii=False), encoding='utf-8')
 
