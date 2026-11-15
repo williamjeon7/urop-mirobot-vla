@@ -3,3 +3,16 @@ point,reached_x_mm,reached_y_mm,radius_mm,paper_s_cm,paper_g_cm,seen,seen_s_cm,s
 -Y 끝 바깥쪽,190,-196,273.0,19.6,-19.0,False,,,,,poor cube fit (8.7 px)
 원호 -40°,217.6,-182.6,284.0,22.4,-17.6,True,22.8,-17.7,84.0,"221,-186: Bridge /command: Robot error: Error,A102,Soft limit:Y",
 원호 -30°,246.0,-142.0,284.0,25.3,-13.6,True,25.6,-13.8,86.9,"250,-144: Bridge /command: Robot error: Error,A102,Soft limit:Y",
+원호 -20°,266.9,-97.1,284.0,27.4,-9.2,True,27.7,-9.3,89.0,"272,-99: Bridge /command: Robot error: Error,A102,Soft limit:Y",
+원호 -10°,279.7,-49.3,284.0,28.7,-4.5,False,,,,"285,-50: Bridge /command: Robot error: Error,A102,Soft limit:Y",poor cube fit (5.0 px)
+원호 +0°,284.0,0.0,284.0,29.1,0.4,False,,,,"289,0: Bridge /command: Robot error: Error,A102,Soft limit:Y",poor cube fit (6.8 px)
+원호 +10°,279.7,49.3,284.0,28.7,5.2,False,,,,"285,50: Bridge /command: Robot error: Error,A102,Soft limit:Y",poor cube fit (3.7 px)
+원호 +20°,266.9,97.1,284.0,27.4,9.9,True,27.3,10.2,89.5,"272,99: Bridge /command: Robot error: Error,A102,Soft limit:Y",
+원호 +27°,253.0,128.9,284.0,26.0,13.1,True,25.8,13.3,0.4,"258,131: Bridge /command: Robot error: Error,A102,Soft limit:Y",
++Y 끝 바깥쪽,200,138,243.0,20.6,14.0,True,20.5,13.7,89.4,,
++Y 끝 안쪽,145,138,200.2,15.0,14.0,True,15.2,13.4,88.2,,
+안쪽 끝 +Y,145,70,161.0,15.0,7.3,True,14.9,6.9,88.9,,
+안쪽 끝 가운데,145,0,145.0,15.0,0.4,True,14.9,-0.0,88.2,,
+안쪽 끝 -Y,145,-100,176.1,15.0,-9.5,True,15.0,-9.5,0.3,,
+손목 화면 -Y 쪽 가로 -17,190,-176,259.0,19.6,-17.0,True,19.8,-17.0,86.7,,
+손목 화면 -Y 쪽 가로 -15,190,-156,245.8,19.6,-15.0,True,19.6,-15.0,86.5,,

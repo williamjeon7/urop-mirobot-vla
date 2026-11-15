@@ -32,10 +32,39 @@ def poll():
                      + (f"  FAULT: {obs['fault']}" if obs.get("fault") else "")
             with lock:
                 latest.update(wrist=wrist or latest["wrist"], external=ext or latest["external"], status=status)
-        except Exception as exc:  # bridge busy/unreachable: keep the last pictures, show why
+        except Exception as exc:  # bridge busy/unreachable: try the collection recording, else keep the last pictures
+            got = collect_frames()
             with lock:
-                latest["status"] = f"{time.strftime('%H:%M:%S')}  브리지에서 못 받음: {exc}"
+                if got:
+                    latest.update(wrist=got[0] or latest["wrist"], external=got[1] or latest["external"],
+                                  status=f"{time.strftime('%H:%M:%S')}  수집 녹화 중 (브리지 꺼짐)  {got[2]}")
+                else:
+                    latest["status"] = f"{time.strftime('%H:%M:%S')}  브리지에서 못 받음: {exc}"
         time.sleep(PERIOD_S)
+
+
+# 넓은 범위 수집(collect_wide.ps1) 중에는 capture 가 카메라와 로봇을 직접 쓰고 브리지는 꺼진다.
+# 그때는 로봇 노트북에서 가장 최근 녹화 폴더의 마지막 손목 · 외부 사진과 수집 기록 마지막 줄을 ssh 로 받아 보여 준다.
+COLLECT_PS = r"""
+$r = 'C:\mirobot-vla\Mirobot_data\W11'
+$t = Get-ChildItem $r -Directory -Filter 'T*_*' | Sort-Object LastWriteTime | Select-Object -Last 1
+function last($d) { $f = Get-ChildItem (Join-Path $t.FullName "$d\rgb") -Filter *.png -ErrorAction SilentlyContinue |
+  Sort-Object Name | Select-Object -Last 1; if ($f) { [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName)) } else { '' } }
+$log = Get-Content (Join-Path $r 'collect_wide_log.jsonl') -Tail 1 -ErrorAction SilentlyContinue
+"$($t.Name)|$(last 'wrist_camera')|$(last 'external_camera')|$log"
+"""
+
+
+def collect_frames():
+    import subprocess
+    try:
+        enc = base64.b64encode(COLLECT_PS.encode("utf-16-le")).decode()  # 여러 줄 스크립트를 ssh 너머로 그대로
+        out = subprocess.run(["ssh", "-o", "ConnectTimeout=8", "robot", "powershell", "-NoProfile", "-EncodedCommand",
+                              enc], capture_output=True, timeout=45).stdout.decode("utf-8", "replace").strip()
+        name, wrist, ext, log = (out.split("|", 3) + ["", "", "", ""])[:4]
+        return base64.b64decode(wrist or ""), base64.b64decode(ext or ""), f"{name}  {log[-160:]}"
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def episodes_text():

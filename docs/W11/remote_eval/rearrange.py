@@ -12,25 +12,33 @@ usage (WSL, /root/UROP): urop/bin/python <this> <tune_layouts.json> <배치 이�
 import itertools
 import json
 import math
+import os
 import sys
 import time
+from pathlib import Path
 
-sys.path.insert(0, "/root/UROP")
+# WSL(GPU 노트북)에서는 배포본 /root/UROP, 로봇 노트북(Windows)에서는 이 저장소를 쓴다
+sys.path.insert(0, "/root/UROP" if os.path.isdir("/root/UROP") else str(Path(__file__).resolve().parents[3]))
 from common.block_layout import estimate_layout  # noqa: E402
-from docs.W9.d405.auto_pick import CLOSE_Z, plan_pick  # noqa: E402
+from docs.W9.d405.auto_pick import CLOSE_Z, FIT_X, FIT_Y, plan_pick  # noqa: E402
 from server.policy_client import PolicyClient  # noqa: E402
 from server.start_pose import DIRECT_SEGMENT_MM, INITIAL_POSE, move  # noqa: E402
 
 SHIFT = 30.0            # paper 세로 = blocks X + 30
 COLORS = ("red", "green", "blue")
 OK_CM, YAW_OK_DEG, CLEAR_CM = 1.5, 10.0, 6.0  # 10° = auto_pick.YAW_WARN_DEG
-import os  # noqa: E402
 C_SIGN = float(os.environ.get("C_SIGN", "1"))  # measured turn → wrist C; checked on the robot 11/13
 OPEN_S, CLOSED_S, GRIP_S = 40, 60, 1.0
 TOP = INITIAL_POSE[2]
 TURN_Z = 150.72  # widest reach (docs/W11/REACH_LIMIT.md), above the 2 cm blocks
+# WIDE=1 (11/15): 블록을 둘 수 있는 최대 범위까지 옮긴다 (Mirobot_data/W11/WORKSPACE_RANGE.md).
+# 옆으로는 Z 150.72 에서만 움직이고(반경 301 mm), 잡는 높이 한계는 실측 284 mm 에서 4 mm 안쪽을 쓴다.
+# 284 mm 를 넘으면 로봇이 A102 Soft limit 으로 거부하고 브리지가 fault 로 잠긴다.
+WIDE = os.environ.get("WIDE") == "1"
+WIDE_X_MIN, WIDE_Y, WIDE_REACH = 145.0, (-182.0, 140.0), 280.0  # auto_pick.WIDE_LIMITS_MM 와 같게 (+Y 140: 가로 14 = Y 138.5)
+TRAVEL = TURN_Z if WIDE else TOP
 
-layouts = json.load(open(sys.argv[1]))
+layouts = json.load(open(sys.argv[1], encoding="utf-8"))
 target = {c: tuple(v) for c, v in layouts[sys.argv[2]].items()}  # (세로, 가로)
 client = PolicyClient("http://127.0.0.1:8891", timeout_s=120)
 pose = list(INITIAL_POSE)
@@ -54,6 +62,11 @@ def to_initial():
 
 
 def above(xy):  # Y first at the initial X, then X (plan_pick checks exactly these corners)
+    if WIDE:  # straight to the spot at the widest-reach height
+        if abs(pose[2] - TURN_Z) > 1:
+            go([pose[0], pose[1], TURN_Z, 0, 0, 0])
+        go([xy[0], xy[1], TURN_Z, 0, 0, 0])
+        return
     go([pose[0], pose[1], TOP, 0, 0, 0])
     go([INITIAL_POSE[0], pose[1], TOP, 0, 0, 0])
     go([INITIAL_POSE[0], xy[1], TOP, 0, 0, 0])
@@ -61,6 +74,11 @@ def above(xy):  # Y first at the initial X, then X (plan_pick checks exactly the
 
 
 def xy_of(paper):  # (세로, 가로) cm -> closing X, Y mm
+    if WIDE:
+        x, y = FIT_X[0] * (paper[0] - SHIFT) + FIT_X[1], FIT_Y[0] * paper[1] + FIT_Y[1]
+        if x < WIDE_X_MIN or not WIDE_Y[0] <= y <= WIDE_Y[1] or math.hypot(x, y) > WIDE_REACH:
+            raise ValueError(f"(세로 {paper[0]}, 가로 {paper[1]}) 는 넓은 범위 밖: X {x:.0f} Y {y:.0f} mm")
+        return (x, y)
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
     return plan.target_mm[:2]
 
@@ -115,7 +133,7 @@ def carry(color, src, dst, turn_deg=0.0):
     above(b)
     go([b[0], b[1], CLOSE_Z, 0, 0, 0])
     grip(OPEN_S)
-    go([b[0], b[1], TOP, 0, 0, 0])
+    go([b[0], b[1], TRAVEL, 0, 0, 0])
 
 
 def free_spot(blocks, targets):

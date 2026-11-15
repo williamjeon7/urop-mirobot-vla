@@ -30,7 +30,7 @@ T1–T30(W10 범위 안에서 모은 첫 두 카메라 데이터)에 이어서, 
 - Z 150.72는 팔이 가장 멀리 닿는 높이다(반경 301 mm, [docs/W11/REACH_LIMIT.md](../../docs/W11/REACH_LIMIT.md)). 2 mm 여유를 두고 299 mm까지만 쓴다. 먼 곳에서 Z 230.72로 바로 올리면 로봇이 거부해서, 올리기도 Z 150.72에서 멈추고 돌아올 때도 그 높이에서 안쪽으로 먼저 들어온다.
 - 돌아오는 길은 녹화가 끝난 뒤라 학습 데이터에 들어가지 않는다. 녹화 도중 F10(RESET)으로 돌아갈 때도 같은 길로 간다.
 
-### 집을 수 있는 범위 (임시값, 11/15)
+### 집을 수 있는 범위 (11/15 실측)
 
 | 항목 | 값 | 근거 |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ T1–T30(W10 범위 안에서 모은 첫 두 카메라 데이터)에 이어서, 
 | X (로봇 앞뒤) | 145 ~ 280 mm | 145 mm보다 베이스 쪽은 팔·카메라가 몸체에 닿는지 사람이 보면서 재야 해서 아직 안 쟀다. 매트로 세로 약 15 cm |
 | Y (로봇 좌우) | −180 ~ +140 mm | +쪽은 매트 옆 상자와 케이블 때문에 매트 가로 14까지(식으로 138.5 mm, 5 mm 칸으로 140 mm). −쪽 가로 −19는 손목 카메라가 블록을 못 잰다 (`poor cube fit`) |
 
-값은 `docs/W9/d405/auto_pick.py`의 `WIDE_GRASP_REACH_MM`, `WIDE_LIMITS_MM`에 있다. `docs/W11/verify_place_range.py` 실측이 끝나면 최종값으로 바꾼다.
+값은 `docs/W9/d405/auto_pick.py`의 `WIDE_GRASP_REACH_MM`, `WIDE_LIMITS_MM`에 있다. 11/15 블록을 실제로 놓아 보며 확인한 범위와 맞다([WORKSPACE_RANGE.md](WORKSPACE_RANGE.md)). 배치 파일은 이 한계와 손목 카메라가 재는 범위(세로 27.5, 가로 −17.5까지)를 같이 지키게 뽑았다.
 범위 밖 블록은 측정 단계에서 막고 로봇은 초기 자세에서 움직이지 않는다.
 
 ## 준비
@@ -47,7 +47,7 @@ T1–T30(W10 범위 안에서 모은 첫 두 카메라 데이터)에 이어서, 
 2. 로봇 전원이 켜져 있고, 호밍한 뒤 Alarm이 아닌 상태여야 한다. 전원을 새로 켰으면 먼저 호밍한다 ([multicamera_dataset.md](multicamera_dataset.md) 2번).
 3. 매트 위에 빨·초·파 블록이 하나씩, 손목 카메라에 다 보이게 놓여 있어야 한다. 자리는 상관없다. 첫 배치에서 로봇이 옮긴다.
 4. 케이블이나 블록과 같은 색 물건을 손목 카메라 시야에 두지 않는다.
-5. 배치 파일 `docs/W11/data/train_layouts_wide.json`이 최종 범위로 다시 뽑힌 판인지 확인한다(`git pull`). 아래 경로 검사로 확인할 수 있다.
+5. `git pull`로 최신 배치 파일 `docs/W11/data/train_layouts_wide.json`(T31–T66, 36 배치)을 받는다.
 
 ## 명령
 
@@ -56,7 +56,7 @@ T1–T30(W10 범위 안에서 모은 첫 두 카메라 데이터)에 이어서, 
 먼저 경로만 계산해 본다. 로봇·브리지·카메라는 건드리지 않는다.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -DryRun W1 W2 W3
+powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -DryRun T31 T32 T33
 powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -DryRun -All
 ```
 
@@ -66,21 +66,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -D
 
 ```powershell
 # 배치 몇 개만
-powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 W1 W2 W3
+powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 T31 T32 T33
 # 배치 파일 전체 (끝난 것은 건너뛴다)
 powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -All
 ```
 
 | 옵션 | 뜻 |
 | --- | --- |
-| `W1 W2 …` | 찍을 배치 이름 (배치 파일의 `W<번호>`). 적은 순서대로 찍는다 |
+| `T31 T32 …` | 찍을 배치 이름 (배치 파일의 이름). 적은 순서대로 찍는다. 실제 녹화 폴더 번호는 빈 번호부터 붙고 기록에 남는다 |
 | `-All` | 배치 파일 전체 |
 | `-DryRun` | 경로만 계산 |
 | `-LeaveBridgeOff` | 끝나면 브리지를 켜지 않고 둔다 |
 | `-Port COM6` | 로봇 포트가 바뀌었을 때 |
-| `-LayoutsJson <파일>` | 다른 배치 파일 (형식 `{"layouts": {"W1": {"red": [가로, 세로], …}}}`) |
+| `-LayoutsJson <파일>` | 다른 배치 파일 (형식 `{"layouts": {"T31": {"red": [가로, 세로], …}}}`) |
 
-GPU 노트북에서 SSH로 돌려도 된다(`ssh robot "cd C:\mirobot-vla; powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 W1"`). 다만 SSH 창이 끊기면 스크립트도 멈추므로, 오래 돌릴 때는 로봇 노트북 화면에서 직접 실행하는 편이 안전하다.
+GPU 노트북에서 SSH로 돌려도 된다(`ssh robot "cd C:\mirobot-vla; powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 T31"`). 다만 SSH 창이 끊기면 스크립트도 멈추므로, 오래 돌릴 때는 로봇 노트북 화면에서 직접 실행하는 편이 안전하다.
 
 한 배치에 블록 옮기기 몇 분 + 녹화 세 번(한 번 30–60초)이 걸린다.
 
@@ -96,6 +96,14 @@ GPU 노트북에서 SSH로 돌려도 된다(`ssh robot "cd C:\mirobot-vla; power
 | `rearrange_failed`, `capture_failed`, `stopped` | 멈춘 이유 |
 
 다시 실행하면 `capture_ok`가 있는 배치·색은 건너뛴다. 세 색 중 일부만 끝난 배치는 블록을 다시 그 배치로 옮긴 뒤 남은 색만 찍는다. 같은 시행 번호(`T<n>`)의 빈 색으로 들어간다.
+
+## 진행 지켜보기
+
+GPU 노트북의 감시 창(http://127.0.0.1:8894, 휴대폰은 Tailscale로 `http://<GPU Tailscale IP>:8894`)에서 수집 내내 두 카메라를 볼 수 있다.
+
+- 블록을 옮기는 동안은 브리지가 켜져 있어서, 평소처럼 3초마다 손목 · 외부 사진과 로봇 위치가 나온다.
+- 녹화하는 동안은 브리지가 꺼진다. 그때는 감시 창이 SSH로 로봇 노트북의 가장 최근 녹화 폴더에서 마지막 손목 · 외부 사진과 `collect_wide_log.jsonl` 마지막 줄을 받아 보여 준다. 상태 줄에 `수집 녹화 중 (브리지 꺼짐)`과 폴더 이름(`T31_red` 등)이 뜬다. 사진은 몇 초 늦다.
+- 녹화 직전 블록을 재는 몇 초 동안은 새 사진이 없어서 직전 사진이 남아 있다.
 
 ## 멈추는 법
 

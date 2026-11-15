@@ -1,8 +1,8 @@
 ﻿# 넓은 범위 학습 데이터 자동 수집 (로봇 노트북, 사람 없이). 사용법: Mirobot_data/W11/COLLECT_WIDE.md
 #
-#   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 W1 W2 W3
+#   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 T31 T32 T33
 #   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -All
-#   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -DryRun W1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -DryRun T31
 #
 # 배치마다: ① 브리지(MirobotBridge) 켜기 → ② docs/W11/remote_eval/rearrange.py 로 블록을 그 배치로 옮기기
 # → ③ 브리지 끄기 (COM 포트·카메라를 capture 에 넘긴다) → ④ 빨·초·파 capture --auto --wide --yes (T31 부터 자동 번호).
@@ -44,7 +44,7 @@ foreach ($name in $names) {
     foreach ($c in $Colors) { $rearrange[$name][$c] = @([double]$l.$c[1], [double]$l.$c[0]) }
 }
 if ($All) { $Layouts = $names }
-if (-not $Layouts) { throw "배치 이름을 주거나 -All 을 붙인다 (예: collect_wide.ps1 W1 W2)." }
+if (-not $Layouts) { throw "배치 이름을 주거나 -All 을 붙인다 (예: collect_wide.ps1 T31 T32)." }
 $unknown = @($Layouts | Where-Object { $_ -notin $names })
 if ($unknown) { throw "$LayoutsJson 에 없는 배치: $($unknown -join ', ')" }
 

@@ -50,24 +50,26 @@ ax.add_patch(Circle(base, 301 * cm_per_mm, fc="#9ecae1", ec="#3182bd", lw=1.5, a
 ax.add_patch(Circle(base, TOP_REACH * cm_per_mm, fc="none", ec="#3182bd", lw=1.2, ls="--", zorder=2,
                     label="초기 높이 Z 230 에서 닿는 한계 (반경 277 mm)"))
 
-# 블록을 둘 수 있는 이론상 최대 범위: 잡는 높이(Z 70.72)에서 팔이 실제로 내려간 곳 (probe_grasp_reach.py).
-# 아직 재지 않았으면 REACH_LIMIT.md 의 가장 낮은 높이(Z 110.72, 반경 299 mm)와 가장 안쪽(133.7 mm)으로 추정해 그린다.
+# 블록을 둘 수 있는 최대 범위: 11/15 블록을 실제로 놓아 보며 확인한 범위 (verify_place_range.py, plan_train_layouts_wide.in_range)
 import csv as _csv  # noqa: E402
-probe = Path(__file__).resolve().parent / "data/grasp_reach_probe.csv"
-rows = [r for r in _csv.DictReader(open(probe, encoding="utf-8"))] if probe.exists() else []
-rows = [r for r in rows if r["outer_reach_mm"] and r["inner_reach_mm"]]
-if rows:
-    th = [math.radians(float(r["theta_deg"])) for r in rows]
-    ring = [(float(r["outer_reach_mm"]), t) for r, t in zip(rows, th)] + \
-           [(float(r["inner_reach_mm"]), t) for r, t in zip(reversed(rows), reversed(th))]
-    max_label = f"블록을 둘 수 있는 최대 범위 (실측, 잡는 높이 Z 70.72, {rows[0]['theta_deg']}°~{rows[-1]['theta_deg']}°)"
-else:
-    ts = [math.radians(a) for a in range(-90, 91, 2)]
-    ring = [(299.0, t) for t in ts] + [(133.7, t) for t in reversed(ts)]
-    max_label = "블록을 둘 수 있는 최대 범위 (추정: 반경 133.7~299 mm, 잡는 높이에서 재면 실측으로 바뀜)"
-poly = [mm_to_paper(r * math.cos(t), r * math.sin(t)) for r, t in ring]
-ax.fill([p[0] for p in poly], [p[1] for p in poly], fc="#bcbddc", ec="#54278f", lw=2.0, alpha=0.45, zorder=1.5,
-        hatch="//" if not rows else None, label=max_label)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plan_train_layouts_wide import in_range  # noqa: E402
+import numpy as np  # noqa: E402
+_g, _s = np.meshgrid(np.arange(G0, G1 + 0.01, 0.1), np.arange(S0, S1 + 0.01, 0.1))
+_m = np.vectorize(in_range)(_g, _s)
+ax.contourf(_g, _s, _m, levels=[0.5, 1.5], colors=["#bcbddc"], alpha=0.55, zorder=1.5)
+ax.contour(_g, _s, _m, levels=[0.5], colors=["#54278f"], linewidths=2.0, zorder=1.6)
+ax.add_patch(Rectangle((0, 0), 0, 0, fc="#bcbddc", ec="#54278f", lw=2,
+                       label="블록을 둘 수 있는 최대 범위 (11/15 실측: 반경 280 mm, 세로 15.5~27.5, 가로 -17.5~14)"))
+probe = Path(__file__).resolve().parent / "data/place_range_verify.csv"
+for r in (_csv.DictReader(open(probe, encoding="utf-8")) if probe.exists() else []):
+    if not r["paper_g_cm"]:
+        continue
+    seen = r["seen"] == "True"
+    ax.plot(float(r["paper_g_cm"]), float(r["paper_s_cm"]), marker="o" if seen else "X", ms=8, mew=1.2,
+            color="#1a9850" if seen else "#d73027", mec="k", zorder=7)
+ax.plot([], [], "o", color="#1a9850", mec="k", label="놓아 봄: 팔이 닿고 손목 카메라로 재짐")
+ax.plot([], [], "X", color="#d73027", mec="k", label="놓아 봄: 팔은 닿지만 손목 카메라가 못 잼")
 
 pts = [(g / 4, s / 4) for g in range(G0 * 4, G1 * 4 + 1) for s in range(S0 * 4, S1 * 4 + 1)]
 okp = [p for p in pts if rearrange_ok(*p)]
