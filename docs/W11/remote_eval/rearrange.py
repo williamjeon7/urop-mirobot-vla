@@ -80,8 +80,9 @@ def above(xy):  # Y first at the initial X, then X (plan_pick checks exactly the
 def xy_of(paper, pick=False):  # (세로, 가로) cm -> closing X, Y mm
     if WIDE:
         x, y = FIT_X[0] * (paper[0] - SHIFT) + FIT_X[1], FIT_Y[0] * paper[1] + FIT_Y[1]
-        # 집을 때는 X 136 까지 (브리지 133.7, 앞쪽 팔 한계 반경 140 mm): 밀려서 베이스 쪽에 온 블록을 꺼낸다 (11/15)
-        if x < (136.0 if pick else WIDE_X_MIN) or math.hypot(x, y) < (140.0 if pick else 0) or not WIDE_Y[0] <= y <= WIDE_Y[1] or math.hypot(x, y) > WIDE_REACH:
+        # 집을 때는 X 124 까지: 집고 놓을 때마다 블록이 베이스 쪽으로 1–2 cm 씩 밀린다 (11/15 T33 X 133).
+        # X 140 안쪽은 손목을 B 15° 기울여 집는다 (carry). 브리지 X 하한은 수집 동안 bridge_x_min.txt 로 120
+        if x < (124.0 if pick else WIDE_X_MIN) or not WIDE_Y[0] <= y <= WIDE_Y[1] or math.hypot(x, y) > WIDE_REACH:
             raise ValueError(f"(세로 {paper[0]}, 가로 {paper[1]}) 는 넓은 범위 밖: X {x:.0f} Y {y:.0f} mm")
         return (x, y)
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
@@ -141,6 +142,22 @@ def carry(color, src, dst, turn_deg=0.0):
     c = max(-29.0, min(29.0, C_SIGN * turn_deg))
     print(f"  {color}: (세로 {src[0]:.1f}, 가로 {src[1]:.1f}) → (세로 {dst[0]:.1f}, 가로 {dst[1]:.1f})"
           + (f", 손목 C {c:+.0f}°" if c else ""), flush=True)
+    if WIDE and a[0] < 140.0:  # 앞쪽 안쪽 한계(반경 140 mm) 근처: B 15° 기울이면 X 125 까지 닿는다 (11/15 확인)
+        print(f"    X {a[0]:.0f}: 손목 B 15° 로 기울여 집는다", flush=True)
+        grip(OPEN_S)
+        above(a)
+        tx = a[0] + 12.0  # B 15° 면 손가락 끝이 베이스 쪽으로 간다: +12 mm 에서 집혔다 (11/16 X 126 파랑, 0 · +20 · +30 은 놓침)
+        go([tx, a[1], TURN_Z, 0, 15, 0])
+        go([tx, a[1], CLOSE_Z + 2, 0, 15, 0])
+        grip(CLOSED_S)
+        go([tx, a[1], TURN_Z, 0, 15, 0])
+        go([max(tx, 150.0), a[1], TURN_Z, 0, 15, 0])
+        go([max(tx, 150.0), a[1], TURN_Z, 0, 0, 0])
+        above(b)
+        go([b[0], b[1], CLOSE_Z, 0, 0, 0])
+        grip(OPEN_S)
+        go([b[0], b[1], TRAVEL, 0, 0, 0])
+        return
     grip(OPEN_S)
     above(a)
     # Turn the wrist at Z 150 (reach 301 mm), not at the top height (277 mm): a turned wrist at the

@@ -154,19 +154,30 @@ try {
         $todo = Pending $name
         Say "$name : 남은 색 $($todo -join ', ') — 브리지를 켜고 블록을 배치로 옮긴다"
         Start-Bridge
-        $env:WIDE = "1"
-        $env:C_SIGN = "0"        # 11/15: 30° 넘게 돌아간 블록은 손목 C 로 못 세운다 (C 한계 30°, 홈 파인 손가락). 자리만 맞춘다
-        $env:YAW_OK_DEG = "45"   # 돌아간 블록도 C 0 으로 집힌다 (손목 사진으로 확인) — 수집 데이터의 각도는 layout.json 에 남는다
-        $ErrorActionPreference = "Continue"
-        $out = & $Python docs/W11/remote_eval/rearrange.py $Converted $name 2>&1 | ForEach-Object { "$_" }
-        $code = $LASTEXITCODE
-        $ErrorActionPreference = "Stop"
-        Remove-Item Env:WIDE, Env:C_SIGN, Env:YAW_OK_DEG
-        $out | ForEach-Object { Write-Host "    $_" }
-        $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
-        if ($code -ne 0 -or $last -notmatch "^REARRANGED $name ") {
-            Write-Log ([ordered]@{ event = "rearrange_failed"; layout = $name; exit_code = $code; last_line = $last })
-            throw "$name : 블록 배치 실패 (종료 코드 $code, 마지막 줄: $last)"
+        $ok = $false
+        foreach ($attempt in 1, 2) {   # 11/15: 집기를 놓치면 블록이 베이스 쪽으로 밀린다. 실패하면 호밍하고 한 번 더
+            $env:WIDE = "1"
+            $env:C_SIGN = "0"        # 30° 넘게 돌아간 블록은 손목 C 로 못 세운다 (C 한계 30°, 홈 파인 손가락). 자리만 맞춘다
+            $env:YAW_OK_DEG = "45"   # 돌아간 블록도 C 0 으로 집힌다 (손목 사진으로 확인) — 각도는 layout.json 에 남는다
+            $ErrorActionPreference = "Continue"
+            $out = & $Python docs/W11/remote_eval/rearrange.py $Converted $name 2>&1 | ForEach-Object { "$_" }
+            $code = $LASTEXITCODE
+            $ErrorActionPreference = "Stop"
+            Remove-Item Env:WIDE, Env:C_SIGN, Env:YAW_OK_DEG
+            $out | ForEach-Object { Write-Host "    $_" }
+            $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
+            if ($code -eq 0 -and $last -match "^REARRANGED $name ") { $ok = $true; break }
+            Write-Log ([ordered]@{ event = "rearrange_failed"; layout = $name; attempt = $attempt; exit_code = $code; last_line = $last })
+            Say "$name : 배치 실패 ($attempt 번째) — 브리지를 다시 켜고 호밍한다"
+            Start-Bridge
+            $ErrorActionPreference = "Continue"
+            & $Python -c "import sys; sys.path.insert(0, '.'); from server.policy_client import PolicyClient; print(PolicyClient('http://127.0.0.1:8891', timeout_s=300).prepare()['state'])" 2>&1 | ForEach-Object { Write-Host "    homing: $_" }
+            $ErrorActionPreference = "Stop"
+        }
+        if (-not $ok) {
+            Write-Log ([ordered]@{ event = "layout_skipped"; layout = $name; reason = "rearrange failed twice" })
+            Say "$name : 두 번 실패해 건너뛴다"
+            continue
         }
         Write-Log ([ordered]@{ event = "rearranged"; layout = $name; result = $last })
         Stop-Bridge
