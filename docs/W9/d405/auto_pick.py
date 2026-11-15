@@ -38,6 +38,20 @@ YAW_WARN_DEG = 10.0   # the automatic path never turns the wrist
 # Measured 11/10 (docs/W11/REACH_LIMIT.md): at Z 230.72 every direction reaches 277.0 mm from the base axis and
 # 277.5 mm is refused (E118); lower heights reach 293-301 mm. The X/Y box in common/workspace.py misses this corner.
 TOP_REACH_MM = 277.0
+# --wide (11/15, Mirobot_data/W11/COLLECT_WIDE.md): blocks the path above cannot reach. A target whose path
+# corners lie beyond TOP_REACH_MM is approached lower: 16 down keys to Z 150.72, where the arm reaches farthest
+# (301.0 mm measured, docs/W11/REACH_LIMIT.md), then Y, then X, then the remaining down keys. The lift after the
+# close stops at Z 150.72 again, and the return pulls X and Y in at that height before rising (teleop far_return).
+WIDE_TRANSIT_STEPS = 16
+WIDE_TRANSIT_Z = round(INITIAL_POSE[2] - STEP_MM*WIDE_TRANSIT_STEPS, 2)   # 150.72
+WIDE_TRANSIT_REACH_MM = 299.0   # 2 mm inside the measured 301.0
+# Provisional until docs/W11/verify_place_range.py is finished (11/15): at the closing height the arm reached
+# radius 284 mm and refused 289 mm (Error,A102,Soft limit:Y). +Y ends at mat 가로 14 because of the box and
+# cables beside the mat: FIT_Y gives 138.5 mm there, which is the 5 mm key cell Y 140.
+WIDE_GRASP_REACH_MM = 280.0
+WIDE_LIMITS_MM = ((145.0, WIDE_GRASP_REACH_MM), (-180.0, 140.0), MIROBOT_CARTESIAN_LIMITS_MM[2])
+WIDE_GAPS_S = dict(down_to_side=0.84)   # before the first sideways press after the 16 down keys (= to_down)
+FAR_RETURN = dict(beyond_mm=TOP_REACH_MM, z_mm=WIDE_TRANSIT_Z)   # teleop.TeleopSession(far_return=...)
 AUTO_SOURCE = 'auto_wrist_camera_initial_pose'        # common/block_layout.estimate_layout
 STEP_KEYS = dict(x=('w', 's'), y=('a', 'd'), z=('up', 'down'))  # (+, -), Mirobot_data/README.md table
 MOTION_KEYS = {'w', 's', 'a', 'd', 'up', 'down', 'left', 'right', 'q'}
@@ -73,24 +87,44 @@ class Plan:
     y_steps: int          # + = a (left)
     x_steps: int          # + = w (away from the robot)
     down_steps: int
+    pre_down_steps: int = 0   # --wide far target: down keys before the sideways moves (to Z 150.72)
+
+    @property
+    def lift_steps(self):
+        """Most up presses after the close: back to the height the sideways moves used."""
+        return self.down_steps - self.pre_down_steps
 
     def segments(self):
         """Recording keys in order: (key, presses, gap name before the first press)."""
         runs = []
+        if self.pre_down_steps:
+            runs.append(('down', self.pre_down_steps, 'start'))
+        side = 'down_to_side' if runs else 'start'
         if self.y_steps:
-            runs.append((STEP_KEYS['y'][self.y_steps < 0], abs(self.y_steps), 'start'))
+            runs.append((STEP_KEYS['y'][self.y_steps < 0], abs(self.y_steps), side))
+            side = 'y_to_x'
         if self.x_steps:
-            runs.append((STEP_KEYS['x'][self.x_steps < 0], abs(self.x_steps), 'y_to_x' if runs else 'start'))
-        runs.append(('down', self.down_steps, 'to_down' if runs else 'start'))
+            runs.append((STEP_KEYS['x'][self.x_steps < 0], abs(self.x_steps), side))
+        runs.append(('down', self.down_steps - self.pre_down_steps, 'to_down' if runs else 'start'))
         runs.append(('right', 1, 'down_to_close'))
         return runs
 
     def as_dict(self):
-        return dict(asdict(self), segments=[list(s) for s in self.segments()])
+        doc = dict(asdict(self), segments=[list(s) for s in self.segments()])
+        if not self.pre_down_steps:
+            del doc['pre_down_steps']   # a path without the wide detour is recorded with the same fields as before
+        return doc
 
 
-def plan_pick(color, block_cm, close_z=CLOSE_Z, limits=MIROBOT_CARTESIAN_LIMITS_MM, fit=(FIT_X, FIT_Y)):
-    """fit: ((a, b) for X, (c, d) for Y); other fits only for checks such as docs/W11/step3_holdout.py."""
+def plan_pick(color, block_cm, close_z=CLOSE_Z, limits=None, fit=(FIT_X, FIT_Y), wide=False):
+    """fit: ((a, b) for X, (c, d) for Y); other fits only for checks such as docs/W11/step3_holdout.py.
+
+    wide=False: the W10–W11 path and limits (common/workspace.py box, 277 mm at the top height).
+    wide=True: WIDE_LIMITS_MM and WIDE_GRASP_REACH_MM. A target inside the 277 mm gets the same path as
+    wide=False; one beyond it gets pre_down_steps (see WIDE_TRANSIT_STEPS).
+    """
+    if limits is None:
+        limits = WIDE_LIMITS_MM if wide else MIROBOT_CARTESIAN_LIMITS_MM
     x_cm, y_cm = (float(v) for v in block_cm)
     (ax, bx), (ay, by) = fit
     fitted = (ax*x_cm + bx, ay*y_cm + by)
@@ -100,14 +134,34 @@ def plan_pick(color, block_cm, close_z=CLOSE_Z, limits=MIROBOT_CARTESIAN_LIMITS_
     for value, (lo, hi), name in zip(target, limits, 'XYZ'):
         if not lo <= value <= hi:
             raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
-                             '(common/workspace.py)')
-    # Y first at the initial X, then X: both corners of the path at the top height must be reachable.
-    for x, y in ((INITIAL_POSE[0], target[1]), target[:2]):
-        if math.hypot(x, y) > TOP_REACH_MM:
-            raise ValueError(f'{color}: path point X {x:.2f} Y {y:.2f} at Z {INITIAL_POSE[2]} is '
-                             f'{math.hypot(x, y):.1f} mm from the base axis, beyond the {TOP_REACH_MM:g} mm the arm '
-                             'reaches at that height. Move the block closer to the robot or nearer the centre line.')
-    return Plan(color, (x_cm, y_cm), tuple(round(v, 2) for v in fitted), target, ys, xs, down)
+                             + ('(--wide, auto_pick.WIDE_LIMITS_MM)' if wide else '(common/workspace.py)'))
+    # Y first at the initial X, then X: both corners of the path must be reachable at the height it moves sideways.
+    corners = ((INITIAL_POSE[0], target[1]), target[:2])
+    pre_down = 0
+    if wide:
+        radius = math.hypot(*target[:2])
+        if radius > WIDE_GRASP_REACH_MM:
+            raise ValueError(f'{color}: target X {target[0]:.2f} Y {target[1]:.2f} is {radius:.1f} mm from the base '
+                             f'axis, beyond the {WIDE_GRASP_REACH_MM:g} mm the arm reaches at the closing height '
+                             '(--wide). Move the block closer to the robot.')
+        if any(math.hypot(x, y) > TOP_REACH_MM for x, y in corners):
+            pre_down = WIDE_TRANSIT_STEPS
+            if down <= pre_down:
+                raise ValueError(f'{color}: close Z {close_z} is not below Z {WIDE_TRANSIT_Z}, the height the '
+                                 '--wide path moves sideways at.')
+            for x, y in corners:
+                if math.hypot(x, y) > WIDE_TRANSIT_REACH_MM:
+                    raise ValueError(f'{color}: path point X {x:.2f} Y {y:.2f} at Z {WIDE_TRANSIT_Z} is '
+                                     f'{math.hypot(x, y):.1f} mm from the base axis, beyond the '
+                                     f'{WIDE_TRANSIT_REACH_MM:g} mm used at that height (--wide).')
+    else:
+        for x, y in corners:
+            if math.hypot(x, y) > TOP_REACH_MM:
+                raise ValueError(f'{color}: path point X {x:.2f} Y {y:.2f} at Z {INITIAL_POSE[2]} is '
+                                 f'{math.hypot(x, y):.1f} mm from the base axis, beyond the {TOP_REACH_MM:g} mm the '
+                                 'arm reaches at that height. Move the block closer to the robot or nearer the '
+                                 'centre line.')
+    return Plan(color, (x_cm, y_cm), tuple(round(v, 2) for v in fitted), target, ys, xs, down, pre_down)
 
 
 def layout_problems(doc, color):
@@ -150,6 +204,14 @@ def describe(plan, doc, gripper_seconds):
         start = pose[i]
         pose[i] += STEP_MM*count*(1 if key == STEP_KEYS[axis][0] else -1)
         steps.append(f'{KEY_WORDS[key]} {count}번 ({axis.upper()} {start:g} -> {pose[i]:g})')
+    if plan.pre_down_steps:
+        lines.insert(2, f'[auto] 넓은 범위: 목표가 베이스 축에서 {math.hypot(x, y):.1f} mm — 초기 높이에서는 '
+                        f'{TOP_REACH_MM:g} mm 까지만 닿아 Z {WIDE_TRANSIT_Z:g} 로 먼저 내려가 옆으로 간다')
+        lines.append('[auto] 녹화: ' + ' -> '.join(steps) + f' -> up (Z {WIDE_TRANSIT_Z:g} 까지, 첫 올리기 3초 뒤 녹화 끝)')
+        lines.append(f'[auto] 녹화 뒤 (D7): down 으로 Z {z:.2f} -> 열기 -> {gripper_seconds:g}초 -> '
+                     f'Z {WIDE_TRANSIT_Z:g} -> X {INITIAL_POSE[0]:g} -> Y {INITIAL_POSE[1]:g} -> '
+                     f'Z {INITIAL_POSE[2]:g} -> 초기 자세')
+        return '\n'.join(lines)
     lines.append('[auto] 녹화: ' + ' -> '.join(steps) + ' -> up (첫 올리기 3초 뒤 녹화 끝)')
     lines.append(f'[auto] 녹화 뒤 (D7): down 으로 Z {z:.2f} -> 열기 -> {gripper_seconds:g}초 -> '
                  f'Z {INITIAL_POSE[2]:g} -> 초기 자세')
@@ -186,6 +248,31 @@ def ask_terminal(text, can_run=True):
             return 'again'
         if answer == 'q':
             return 'quit'
+
+
+def ask_unattended(retries=5, retry_s=3.0, say=print, wait=time.sleep):
+    """capture.py --yes: the answer a person would type, for runs nobody watches.
+
+    A good measurement runs without Enter (warnings are printed, they never block). A failed one is measured
+    again up to `retries` times, `retry_s` apart (one wrist frame sometimes splits a block into two blobs), and
+    then the run is cancelled before the arm leaves the initial pose. A RESET continues with a new take.
+    """
+    failed = [0]
+
+    def ask(text, can_run=True):
+        say(text, flush=True)
+        if can_run:
+            failed[0] = 0
+            say('[auto] --yes: Enter 를 기다리지 않고 실행한다.', flush=True)
+            return 'run'
+        failed[0] += 1
+        if failed[0] > retries:
+            say(f'[auto] --yes: 측정이 {failed[0]}번 실패해 취소한다.', flush=True)
+            return 'quit'
+        say(f'[auto] --yes: {retry_s:g}초 뒤 다시 측정한다 ({failed[0]}/{retries}).', flush=True)
+        wait(retry_s)
+        return 'again'
+    return ask
 
 
 class LatestFrame:
@@ -244,15 +331,19 @@ class AutoKeyboard:
     Flow (docs/W11/AUTO_COLLECT.md 2-3): open S40 at the initial pose -> measure -> print plan, wait Enter ->
     F8 -> Y -> X -> down -> close -> up until the 3 s tail ends -> down to the close Z, open, wait -> q
     (teleop rises to the initial height and returns to the initial pose).
+    wide=True (capture.py --wide): plan_pick(wide=True). A far target goes down 16 keys before Y and X, lifts
+    only back to Z 150.72, and teleop (far_return) pulls X and Y in at that height before rising.
     """
 
     def __init__(self, color, measure, close_z=CLOSE_Z, ask=ask_terminal, gaps=None, gripper_seconds=1.0,
-                 physical=None, on_layout=None, clock=time.perf_counter, say=print, start_on_motion=False):
+                 physical=None, on_layout=None, clock=time.perf_counter, say=print, start_on_motion=False,
+                 wide=False):
         if color not in COLORS:
             raise ValueError(f'color must be one of {COLORS}')
         close_z_steps(close_z)
         self.color, self.measure, self.close_z, self.ask = color, measure, close_z, ask
-        self.gaps = dict(GAPS_S, **(gaps or {}))
+        self.wide = wide
+        self.gaps = {**GAPS_S, **(WIDE_GAPS_S if wide else {}), **(gaps or {})}
         self.gripper_seconds, self.physical, self.on_layout = gripper_seconds, physical, on_layout
         self.clock, self.say = clock, say
         # start_on_motion: no F8; teleop starts recording at the first move command (multicamera_dataset.md)
@@ -315,7 +406,7 @@ class AutoKeyboard:
         plan = None
         if not errors:
             try:
-                plan = plan_pick(self.color, doc['blocks'][self.color], self.close_z)
+                plan = plan_pick(self.color, doc['blocks'][self.color], self.close_z, wide=self.wide)
             except ValueError as error:
                 errors.append(str(error))
         if errors:
@@ -366,7 +457,7 @@ class AutoKeyboard:
         if self.session.ended:
             self.phase = 'after'
             self.wait_until = now + PLACE_START_S
-        elif now >= self.wait_until and self.lift_presses < self.plan.down_steps:
+        elif now >= self.wait_until and self.lift_presses < self.plan.lift_steps:
             self.press('up', now)
             self.lift_presses += 1
 
@@ -415,13 +506,23 @@ class AutoKeyboard:
             raise AutoStop('Cancelled after RESET.')
 
     def summary(self):
-        return dict(mode='virtual_keyboard', doc='docs/W11/AUTO_COLLECT.md', close_z=self.close_z,
-                    step_mm=STEP_MM, fit_mm_from_cm=dict(x=FIT_X, y=FIT_Y), gaps_s=self.gaps,
-                    gripper_seconds=self.gripper_seconds, randomization=None,
-                    recording_start='first motion command' if self.start_on_motion else 'F8 before the first gap',
-                    after_recording='lower to close Z, open, rise, initial pose (D7)',
-                    measurements=self.measurements, resets=self.resets,
-                    plan=None if self.plan is None else self.plan.as_dict())
+        doc = dict(mode='virtual_keyboard', doc='docs/W11/AUTO_COLLECT.md', close_z=self.close_z,
+                   step_mm=STEP_MM, fit_mm_from_cm=dict(x=FIT_X, y=FIT_Y), gaps_s=self.gaps,
+                   gripper_seconds=self.gripper_seconds, randomization=None,
+                   recording_start='first motion command' if self.start_on_motion else 'F8 before the first gap',
+                   after_recording='lower to close Z, open, rise, initial pose (D7)',
+                   measurements=self.measurements, resets=self.resets,
+                   plan=None if self.plan is None else self.plan.as_dict())
+        if self.wide:
+            far = bool(self.plan and self.plan.pre_down_steps)
+            doc['wide'] = dict(doc='Mirobot_data/W11/COLLECT_WIDE.md', far_path=far, transit_z=WIDE_TRANSIT_Z,
+                               transit_steps=WIDE_TRANSIT_STEPS, top_reach_mm=TOP_REACH_MM,
+                               transit_reach_mm=WIDE_TRANSIT_REACH_MM, grasp_reach_mm=WIDE_GRASP_REACH_MM,
+                               limits_mm=WIDE_LIMITS_MM)
+            if far:
+                doc['after_recording'] = ('lower to close Z, open, rise to the transit Z, X then Y back at that '
+                                          'height, rise, initial pose')
+        return doc
 
 
 def write_auto_layout(out, doc, rgb, plan):
@@ -445,7 +546,7 @@ def write_auto_layout(out, doc, rgb, plan):
     (out/'layout.json').write_text(json.dumps(layout, indent=2, ensure_ascii=False), encoding='utf-8')
 
 
-def plan_only_report(port, latest, color, close_z, gripper_seconds, folder):
+def plan_only_report(port, latest, color, close_z, gripper_seconds, folder, wide=False):
     """capture.py --teleop --auto without --execute: measure and print the plan; the robot only gets '?'."""
     from .capture_storage import write_image
     import cv2
@@ -455,7 +556,7 @@ def plan_only_report(port, latest, color, close_z, gripper_seconds, folder):
     plan = None
     if not errors:
         try:
-            plan = plan_pick(color, doc['blocks'][color], close_z)
+            plan = plan_pick(color, doc['blocks'][color], close_z, wide=wide)
         except ValueError as error:
             errors.append(str(error))
     folder = Path(folder)

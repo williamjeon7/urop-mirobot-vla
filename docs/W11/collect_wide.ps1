@@ -1,0 +1,180 @@
+﻿# 넓은 범위 학습 데이터 자동 수집 (로봇 노트북, 사람 없이). 사용법: Mirobot_data/W11/COLLECT_WIDE.md
+#
+#   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 W1 W2 W3
+#   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -All
+#   powershell -NoProfile -ExecutionPolicy Bypass -File docs\W11\collect_wide.ps1 -DryRun W1
+#
+# 배치마다: ① 브리지(MirobotBridge) 켜기 → ② docs/W11/remote_eval/rearrange.py 로 블록을 그 배치로 옮기기
+# → ③ 브리지 끄기 (COM 포트·카메라를 capture 에 넘긴다) → ④ 빨·초·파 capture --auto --wide --yes (T31 부터 자동 번호).
+# 끝난 배치·색은 기록(Mirobot_data/W11/collect_wide_log.jsonl)을 보고 건너뛴다. 실패하면 그 자리에서 멈춘다.
+# 끝나면(멈춰도) 브리지를 다시 켜 둔다 (-LeaveBridgeOff 로 끈 채 둘 수 있다).
+param(
+    [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Layouts = @(),
+    [switch]$All,
+    [switch]$DryRun,
+    [switch]$LeaveBridgeOff,
+    [string]$LayoutsJson = "docs/W11/data/train_layouts_wide.json",
+    [string]$Port = "COM6",
+    [string]$TrialRoot = "Mirobot_data/W11"
+)
+$ErrorActionPreference = "Stop"
+$env:PYTHONIOENCODING = "utf-8"
+$Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+Set-Location $Repo
+$Python = Join-Path $Repo "docs\W9\.venv\Scripts\python.exe"
+$Log = Join-Path $Repo "$TrialRoot\collect_wide_log.jsonl"
+$Converted = Join-Path $Repo "$TrialRoot\collect_wide_layouts_rearrange.json"
+$Trash = Join-Path $Repo "Mirobot_data\trash\W11"
+$Colors = @("red", "green", "blue")
+$FirstTrial = 31   # T1–T30 = W11 첫 학습 데이터. 넓은 범위는 T31 부터
+
+function Say($text) { Write-Host "$(Get-Date -Format HH:mm:ss) [collect] $text" }
+function Write-Log($row) {
+    $row["at"] = (Get-Date).ToString("yyyy-MM-ddTHH:mm:sszzz")
+    Add-Content -Path $Log -Value ($row | ConvertTo-Json -Compress -Depth 5) -Encoding UTF8
+}
+
+# --- 배치 좌표: train_layouts_wide.json [가로, 세로] -> rearrange.py 가 읽는 [세로, 가로] ---
+$doc = Get-Content $LayoutsJson -Raw -Encoding UTF8 | ConvertFrom-Json
+$names = @($doc.layouts.PSObject.Properties.Name)
+$rearrange = [ordered]@{}
+foreach ($name in $names) {
+    $l = $doc.layouts.$name
+    $rearrange[$name] = [ordered]@{}
+    foreach ($c in $Colors) { $rearrange[$name][$c] = @([double]$l.$c[1], [double]$l.$c[0]) }
+}
+if ($All) { $Layouts = $names }
+if (-not $Layouts) { throw "배치 이름을 주거나 -All 을 붙인다 (예: collect_wide.ps1 W1 W2)." }
+$unknown = @($Layouts | Where-Object { $_ -notin $names })
+if ($unknown) { throw "$LayoutsJson 에 없는 배치: $($unknown -join ', ')" }
+
+# --- 이미 끝난 배치 · 색 (기록에서) ---
+$done = @{}
+if (Test-Path $Log) {
+    foreach ($line in Get-Content $Log -Encoding UTF8) {
+        if (-not $line.Trim()) { continue }
+        $r = $line | ConvertFrom-Json
+        if ($r.event -eq "capture_ok") { $done["$($r.layout)/$($r.color)"] = $r.trial }
+    }
+}
+
+function Pending($name) { @($Colors | Where-Object { -not $done.ContainsKey("$name/$_") }) }
+
+# --- 사전 검사: 남은 배치마다 세 색 경로를 계산해 본다. 하나라도 안 되면 로봇을 움직이기 전에 멈춘다 ---
+$pendingLayouts = @($Layouts | Where-Object { (Pending $_).Count -gt 0 })
+foreach ($name in $Layouts) { if (-not (Pending $name)) { Say "$name : 세 색 모두 끝남 — 건너뜀" } }
+if ($pendingLayouts) {
+    & $Python docs/W11/collect_wide_check.py $LayoutsJson @pendingLayouts
+    $checkFailed = $LASTEXITCODE -ne 0
+} else { $checkFailed = $false }
+if ($DryRun) {
+    Say "-DryRun: 로봇 · 브리지 · 카메라는 건드리지 않았다."
+    return
+}
+if ($checkFailed) {
+    throw "경로를 만들 수 없는 배치가 있어 시작하지 않는다 (위 CHECK_FAIL). 배치 파일을 다시 뽑거나 그 배치를 빼고 실행한다."
+}
+if (-not $pendingLayouts) { Say "남은 배치가 없다."; return }
+$rearrange | ConvertTo-Json -Depth 5 | Set-Content -Path $Converted -Encoding UTF8
+
+# --- 브리지 켜기 / 끄기 (docs/W11/remote_eval/bridge_restart.sh 와 같은 방법) ---
+function Stop-Bridge {
+    Stop-ScheduledTask -TaskName MirobotBridge -ErrorAction SilentlyContinue
+    Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
+        Where-Object { $_.CommandLine -match "robot\.policy_bridge" } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    for ($i = 0; $i -lt 30; $i++) {
+        if (-not (Get-NetTCPConnection -LocalPort 8891 -State Listen -ErrorAction SilentlyContinue)) { break }
+        Start-Sleep 1
+    }
+    Start-Sleep 3   # COM 포트와 카메라가 풀릴 시간
+}
+function Start-Bridge {
+    Stop-Bridge
+    Start-ScheduledTask -TaskName MirobotBridge
+    for ($i = 0; $i -lt 60; $i++) {
+        Start-Sleep 2
+        try {
+            $h = Invoke-RestMethod -Uri http://127.0.0.1:8891/health -TimeoutSec 5
+            if ($h.ok -and -not $h.fault -and -not $h.camera_error -and -not $h.external_camera_error) { return }
+        } catch { }
+    }
+    throw "브리지가 120초 안에 정상으로 켜지지 않음 (브리지 폴더의 bridge.log 확인)"
+}
+
+function Trial-Folders {
+    @(Get-ChildItem -Path $TrialRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^T\d+_(red|green|blue)$' } | ForEach-Object { $_.Name })
+}
+
+function Capture($name, $color) {
+    $before = Trial-Folders
+    $cargs = @("-m", "docs.W9.d405.capture", "--teleop", "--auto", "--wide", "--yes", "--start-on-motion",
+        "--color", $color, "--seed", "2",
+        "--reference", "docs/W6/poses/pickup-$color-s2.jsonl",
+        "--mapping-gcode", "trajectories/2026_10_11-w6-pickup-$color-s2-e5.gcode",
+        "--color-profile", "docs/W9/data/calibration/classic_mini.json",
+        "--external-serial", "262422270733",
+        "--external-color-profile", "docs/W9/data/calibration/classic_mini_270733.json",
+        "--initial-s", "40", "--open-s", "40", "--closed-s", "60", "--gripper-seconds", "1.0",
+        "--port", $Port, "--serial", "262422272124", "--execute", "--trial-root", $TrialRoot)
+    Say "$name $color : capture 시작"
+    & $Python @cargs
+    $code = $LASTEXITCODE
+    $new = @(Trial-Folders | Where-Object { $_ -notin $before })
+    $folder = if ($new.Count -eq 1) { $new[0] } else { $null }
+    if ($code -eq 0 -and $folder -and $folder -match "^T(\d+)_") {
+        if ([int]$Matches[1] -lt $FirstTrial) {
+            Write-Log ([ordered]@{ event = "stopped"; layout = $name; color = $color; trial = $folder;
+                    reason = "trial number below T$FirstTrial — T1–T30 has a gap" })
+            throw "$folder 로 저장됐다 (T$FirstTrial 보다 작음): T1–T30 에 빈 번호가 있다. 확인 전까지 멈춘다."
+        }
+        Write-Log ([ordered]@{ event = "capture_ok"; layout = $name; color = $color; trial = $folder })
+        $done["$name/$color"] = $folder
+        Say "$name $color : $folder 저장"
+        return
+    }
+    # 실패: 녹화 폴더를 trash 로 옮겨 다음 번호가 밀리지 않게 하고 멈춘다
+    $moved = $null
+    if ($folder) {
+        New-Item -ItemType Directory -Force -Path $Trash | Out-Null
+        $moved = Join-Path $Trash ("{0}_wide_failed_{1}" -f $folder, (Get-Date -Format yyyyMMdd_HHmmss))
+        Move-Item -Path (Join-Path $TrialRoot $folder) -Destination $moved
+    }
+    Write-Log ([ordered]@{ event = "capture_failed"; layout = $name; color = $color; exit_code = $code;
+            trial = $folder; moved_to = $moved })
+    throw "$name $color : capture 실패 (종료 코드 $code). 녹화 폴더: $(if ($moved) { $moved } else { '없음' })"
+}
+
+$bridgeWanted = -not $LeaveBridgeOff
+try {
+    foreach ($name in $pendingLayouts) {
+        $todo = Pending $name
+        Say "$name : 남은 색 $($todo -join ', ') — 브리지를 켜고 블록을 배치로 옮긴다"
+        Start-Bridge
+        $env:WIDE = "1"
+        $out = & $Python docs/W11/remote_eval/rearrange.py $Converted $name 2>&1 | ForEach-Object { "$_" }
+        $code = $LASTEXITCODE
+        Remove-Item Env:WIDE
+        $out | ForEach-Object { Write-Host "    $_" }
+        $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
+        if ($code -ne 0 -or $last -notmatch "^REARRANGED $name ") {
+            Write-Log ([ordered]@{ event = "rearrange_failed"; layout = $name; exit_code = $code; last_line = $last })
+            throw "$name : 블록 배치 실패 (종료 코드 $code, 마지막 줄: $last)"
+        }
+        Write-Log ([ordered]@{ event = "rearranged"; layout = $name; result = $last })
+        Stop-Bridge
+        foreach ($color in $todo) { Capture $name $color }
+        Write-Log ([ordered]@{ event = "layout_done"; layout = $name;
+                trials = @($Colors | ForEach-Object { $done["$name/$_"] }) })
+        Say "$name : 끝 ($(@($Colors | ForEach-Object { $done["$name/$_"] }) -join ', '))"
+    }
+    Say "모두 끝났다."
+} finally {
+    if ($bridgeWanted) {
+        try { Start-Bridge; Say "브리지를 다시 켜 두었다." } catch { Say "브리지를 다시 켜지 못함: $_" }
+    } else {
+        Stop-Bridge
+        Say "-LeaveBridgeOff: 브리지를 끈 채 둔다."
+    }
+}

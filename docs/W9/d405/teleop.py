@@ -26,7 +26,12 @@ SCRIPT_POSE = ('current_x', 'current_y', 'current_z', 'current_a', 'current_b', 
 class TeleopSession:
     def __init__(self, out, clock_ns, stop, initial_s, port=None, keyboard=None,
                  controls=None, on_start=None, on_end=None, on_reset=None, skip_homing=False, auto_stop_seconds=3.0,
-                 pickup_timeout=15.0, episode_timeout=120.0, lift_mm=10.0, closed_s=60, start_on_motion=False):
+                 pickup_timeout=15.0, episode_timeout=120.0, lift_mm=10.0, closed_s=60, start_on_motion=False,
+                 far_return=None):
+        # far_return: dict(beyond_mm, z_mm) for capture.py --wide (auto_pick.FAR_RETURN). When the arm is
+        # farther than beyond_mm from the base axis, return_to_initial() first goes to z_mm and pulls X then Y
+        # in there: rising straight to the initial height is refused out there (docs/W11/REACH_LIMIT.md).
+        self.far_return = far_return
         self.out, self.clock_ns, self.stop = out, clock_ns, stop
         self.initial_s = initial_s
         self.port, self.keyboard = port, keyboard
@@ -195,9 +200,20 @@ class TeleopSession:
         return True
 
     def return_to_initial(self):
-        """Rise straight up to the initial height, go to the initial pose and wait for Idle there."""
+        """Rise straight up to the initial height, go to the initial pose and wait for Idle there.
+
+        With far_return and the arm beyond its radius: first to far_return's Z at the same X·Y, then X, then Y
+        back to the initial X·Y at that height; the rise and the initial pose follow as usual.
+        """
         goal = pose_of(self.initial_command)
         current = self.last_motion or goal
+        if self.far_return and math.hypot(current[0], current[1]) > self.far_return['beyond_mm']:
+            x, y, _, a, b, c = current
+            z = self.far_return['z_mm']
+            for leg in ((x, y, z), (goal[0], y, z), (goal[0], goal[1], z)):
+                if any(abs(p - q) > 1e-6 for p, q in zip(leg, current[:3])):
+                    self.send_gcode(f'G0 X{leg[0]:.3f} Y{leg[1]:.3f} Z{leg[2]:.3f} A{a:.3f} B{b:.3f} C{c:.3f}')
+                    current = self.last_motion
         if current[2] < goal[2]:
             x, y, _, a, b, c = current
             self.send_gcode(f'G0 X{x:.3f} Y{y:.3f} Z{goal[2]:.3f} A{a:.3f} B{b:.3f} C{c:.3f}')

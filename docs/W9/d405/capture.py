@@ -106,6 +106,13 @@ def main():
                    help='With --teleop: measure the blocks at the initial pose and press the W10 human key '
                         'sequence automatically (docs/W11/AUTO_COLLECT.md). Without --execute: plan only, '
                         'the robot is only queried with ?')
+    p.add_argument('--wide', action='store_true',
+                   help='--auto: also pick blocks beyond the 277 mm reach of the initial height. Such a target is '
+                        'approached at Z 150.72 (16 keys down, then Y, X, down) and the arm returns at that height '
+                        '(Mirobot_data/W11/COLLECT_WIDE.md). Targets inside the 277 mm keep the usual path')
+    p.add_argument('--yes', action='store_true',
+                   help='--auto: do not wait for Enter. A good measurement runs at once; a failed one is measured '
+                        'again a few times and then cancelled. Esc and F10 still work')
     p.add_argument('--start-on-motion', action='store_true',
                    help='With --teleop: start recording at the first robot motion command instead of F8 '
                         '(end unchanged: 3 s after the first upward Z command after the grip)')
@@ -151,6 +158,8 @@ def main():
     if a.homing and a.no_homing:
         p.error('Choose either --homing or the default (no homing), not both.')
     plan_only = a.auto and not a.execute
+    if (a.wide or a.yes) and not a.auto:
+        p.error('--wide and --yes only apply to --auto.')
     if a.auto:
         if not a.teleop:
             p.error('--auto runs the teleop controller; add --teleop.')
@@ -397,7 +406,8 @@ def main():
                 raise RuntimeError(f'{stream.name} D405 {stream.serial} did not become ready.')
         if plan_only:
             from .auto_pick import plan_only_report
-            print(plan_only_report(a.port, latest, a.color, a.close_z, a.gripper_seconds, a.out), flush=True)
+            print(plan_only_report(a.port, latest, a.color, a.close_z, a.gripper_seconds, a.out, wide=a.wide),
+                  flush=True)
             return
         if a.teleop:
             from .teleop import run
@@ -420,13 +430,29 @@ def main():
             meta['teleop_recording_mode'] = 'buttons_or_f8_f9_after_initial_idle'
             meta['recording_start'] = 'first_motion_command' if a.start_on_motion else 'f8'
             keyboard = physical = None
+            session_options = {}
             if a.auto:
                 from .auto_pick import AutoKeyboard, PhysicalKeys, frame_measure, write_auto_layout
-                physical = PhysicalKeys() if os.name == 'nt' else None  # Esc stop, F10 RESET
+                try:
+                    physical = PhysicalKeys() if os.name == 'nt' else None  # Esc stop, F10 RESET
+                except Exception as error:  # e.g. no desktop to hook keys in (SSH session)
+                    if not a.yes:
+                        raise
+                    print(f'AUTO --yes: Esc/F10 keys are not available here ({type(error).__name__}: {error}).',
+                          flush=True)
+                keyboard_options = {}
+                if a.wide:  # keyword only when asked, so a run without --wide builds the same objects as before
+                    from .auto_pick import FAR_RETURN
+                    keyboard_options['wide'] = True
+                    session_options['far_return'] = FAR_RETURN
+                if a.yes:
+                    from .auto_pick import ask_unattended
+                    keyboard_options['ask'] = ask_unattended()
                 keyboard = AutoKeyboard(a.color, frame_measure(latest), close_z=a.close_z,
                                         gripper_seconds=a.gripper_seconds, physical=physical,
                                         start_on_motion=a.start_on_motion,
-                                        on_layout=lambda doc, rgb, plan: write_auto_layout(a.out, doc, rgb, plan))
+                                        on_layout=lambda doc, rgb, plan: write_auto_layout(a.out, doc, rgb, plan),
+                                        **keyboard_options)
                 meta['teleop_recording_mode'] = 'auto_virtual_keyboard'
                 print('AUTO: keys come from the plan, not the keyboard. Esc stops, F10/RESET discards the take.')
             else:
@@ -441,7 +467,7 @@ def main():
                     on_reset=discard_take, skip_homing=not a.homing,
                     auto_stop_seconds=a.auto_stop_seconds, pickup_timeout=a.pickup_timeout,
                     episode_timeout=a.episode_timeout, closed_s=a.closed_s, keyboard=keyboard,
-                    start_on_motion=a.start_on_motion)
+                    start_on_motion=a.start_on_motion, **session_options)
             finally:
                 if keyboard is not None:
                     meta['auto_collect'] = keyboard.summary()
