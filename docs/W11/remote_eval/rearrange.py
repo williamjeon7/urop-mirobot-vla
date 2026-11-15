@@ -38,7 +38,7 @@ WIDE = os.environ.get("WIDE") == "1"
 WIDE_X_MIN, WIDE_Y, WIDE_REACH = 145.0, (-220.0, 140.0), 280.0  # auto_pick.WIDE_LIMITS_MM 와 같게 (+Y 140: 가로 14 = Y 138.5)
 TRAVEL = TURN_Z if WIDE else TOP
 
-layouts = json.load(open(sys.argv[1], encoding="utf-8"))
+layouts = json.load(open(sys.argv[1], encoding="utf-8-sig"))  # collect_wide.ps1 (PowerShell 5.1) 은 BOM 을 붙인다
 target = {c: tuple(v) for c, v in layouts[sys.argv[2]].items()}  # (세로, 가로)
 client = PolicyClient("http://127.0.0.1:8891", timeout_s=120)
 pose = list(INITIAL_POSE)
@@ -55,6 +55,10 @@ def go(goal):
 def to_initial():
     # Pull X in at the current height first: the arm can be left far out (radius 282 at Z 207 after a
     # b16 run on 11/13), where going straight up to Z 230.72 (reach 277) is refused with E118.
+    if WIDE:  # 11/15: (198.67, Y -201) 에서 Z 230.72 로 올리면 반경 283 > 277 로 E118 — Z 150.72 에서 X·Y 모두 들인다
+        if pose[2] < TURN_Z - 1:
+            go([pose[0], pose[1], TURN_Z, 0, 0, 0])
+        go([INITIAL_POSE[0], 0.0, pose[2], 0, 0, 0])
     go([INITIAL_POSE[0], pose[1], pose[2], 0, 0, 0])
     go([pose[0], pose[1], TOP, 0, 0, 0])
     go([INITIAL_POSE[0], pose[1], TOP, 0, 0, 0])

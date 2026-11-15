@@ -24,7 +24,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FIT_X, FIT_Y = (9.87, 292.7), (10.15, -3.6)   # docs/W9/d405/auto_pick.py
-S_MIN, S_MAX, G_MIN, G_MAX, R_MAX = 15.5, 29.0, -21.5, 14.0, 280.0
+S_MIN, S_MAX, G_MIN, G_MAX, R_MAX = 16.5, 29.0, -20.5, 13.0, 270.0  # 한계에서 1 cm · 10 mm 안쪽: 재배치 오차(1.5 cm 허용)로 수집 한계를 넘지 않게 (11/15 T31 red X 143.67)
 GAP, CFG = 7.0, 4.0
 N_TRAIN = 42
 COLORS = ("red", "green", "blue")

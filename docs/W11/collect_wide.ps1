@@ -119,8 +119,10 @@ function Capture($name, $color) {
         "--initial-s", "40", "--open-s", "40", "--closed-s", "60", "--gripper-seconds", "1.0",
         "--port", $Port, "--serial", "262422272124", "--execute", "--trial-root", $TrialRoot)
     Say "$name $color : capture 시작"
+    $ErrorActionPreference = "Continue"   # PowerShell 5.1: 파이썬 stderr 한 줄이 Stop 에서 스크립트를 끊는다 (11/15)
     & $Python @cargs
     $code = $LASTEXITCODE
+    $ErrorActionPreference = "Stop"
     $new = @(Trial-Folders | Where-Object { $_ -notin $before })
     $folder = if ($new.Count -eq 1) { $new[0] } else { $null }
     if ($code -eq 0 -and $folder -and $folder -match "^T(\d+)_") {
@@ -155,8 +157,10 @@ try {
         $env:WIDE = "1"
         $env:C_SIGN = "0"        # 11/15: 30° 넘게 돌아간 블록은 손목 C 로 못 세운다 (C 한계 30°, 홈 파인 손가락). 자리만 맞춘다
         $env:YAW_OK_DEG = "45"   # 돌아간 블록도 C 0 으로 집힌다 (손목 사진으로 확인) — 수집 데이터의 각도는 layout.json 에 남는다
+        $ErrorActionPreference = "Continue"
         $out = & $Python docs/W11/remote_eval/rearrange.py $Converted $name 2>&1 | ForEach-Object { "$_" }
         $code = $LASTEXITCODE
+        $ErrorActionPreference = "Stop"
         Remove-Item Env:WIDE, Env:C_SIGN, Env:YAW_OK_DEG
         $out | ForEach-Object { Write-Host "    $_" }
         $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
