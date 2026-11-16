@@ -55,6 +55,7 @@ if (Test-Path $Log) {
         if (-not $line.Trim()) { continue }
         $r = $line | ConvertFrom-Json
         if ($r.event -eq "capture_ok") { $done["$($r.layout)/$($r.color)"] = $r.trial }
+        if ($r.event -in @("grasp_missed", "discarded")) { $done.Remove("$($r.layout)/$($r.color)") }   # 버린 녹화는 다시 찍는다
     }
 }
 
@@ -120,7 +121,7 @@ function Capture($name, $color) {
         "--port", $Port, "--serial", "262422272124", "--execute", "--trial-root", $TrialRoot)
     Say "$name $color : capture 시작"
     $ErrorActionPreference = "Continue"   # PowerShell 5.1: 파이썬 stderr 한 줄이 Stop 에서 스크립트를 끊는다 (11/15)
-    & $Python @cargs
+    & $Python @cargs | Out-Host   # 함수 반환값($true/$false)에 섞이지 않게
     $code = $LASTEXITCODE
     $ErrorActionPreference = "Stop"
     $new = @(Trial-Folders | Where-Object { $_ -notin $before })
@@ -131,10 +132,23 @@ function Capture($name, $color) {
                     reason = "trial number below T$FirstTrial — T1–T30 has a gap" })
             throw "$folder 로 저장됐다 (T$FirstTrial 보다 작음): T1–T30 에 빈 번호가 있다. 확인 전까지 멈춘다."
         }
-        Write-Log ([ordered]@{ event = "capture_ok"; layout = $name; color = $color; trial = $folder })
-        $done["$name/$color"] = $folder
-        Say "$name $color : $folder 저장"
-        return
+        # 11/16: 녹화가 블록을 실제로 집었는지 손목 마지막 사진으로 본다. 놓쳤으면 버리고 다시 찍는다 (사용자: 잘못된 건 버려)
+        $ErrorActionPreference = "Continue"
+        $check = & $Python docs/W11/check_grasp.py (Join-Path $TrialRoot $folder) $color 2>&1 | ForEach-Object { "$_" }
+        $held = $LASTEXITCODE -eq 0
+        $ErrorActionPreference = "Stop"
+        if ($held) {
+            Write-Log ([ordered]@{ event = "capture_ok"; layout = $name; color = $color; trial = $folder; grasp = "$check" })
+            $done["$name/$color"] = $folder
+            Say "$name $color : $folder 저장 ($check)"
+            return $true
+        }
+        New-Item -ItemType Directory -Force -Path $Trash | Out-Null
+        $moved = Join-Path $Trash ("{0}_wide_missed_{1}" -f $folder, (Get-Date -Format yyyyMMdd_HHmmss))
+        Move-Item -Path (Join-Path $TrialRoot $folder) -Destination $moved
+        Write-Log ([ordered]@{ event = "grasp_missed"; layout = $name; color = $color; trial = $folder; grasp = "$check"; moved_to = $moved })
+        Say "$name $color : 집기 놓침 ($check) — 녹화를 버리고 다시 찍는다"
+        return $false
     }
     # 실패: 녹화 폴더를 trash 로 옮겨 다음 번호가 밀리지 않게 하고 멈춘다
     $moved = $null
@@ -145,7 +159,37 @@ function Capture($name, $color) {
     }
     Write-Log ([ordered]@{ event = "capture_failed"; layout = $name; color = $color; exit_code = $code;
             trial = $folder; moved_to = $moved })
-    throw "$name $color : capture 실패 (종료 코드 $code). 녹화 폴더: $(if ($moved) { $moved } else { '없음' })"
+    Say "$name $color : capture 실패 (종료 코드 $code) — 블록을 다시 맞추고 다시 찍는다"
+    return $false
+}
+
+function Arrange-Layout($name) {
+    # 브리지를 켜고 rearrange 로 블록을 배치에 맞춘 뒤 브리지를 끈다. 될 때까지 (실패하면 호밍하고 다시, 사용자 11/16)
+    Start-Bridge
+    $ok = $false
+    $attempt = 0
+    while (-not $ok) {   # 11/16 사용자: 블록 배치가 될 때까지 계속 한다. 실패하면 호밍하고 다시
+        $attempt++
+        $env:WIDE = "1"
+        $env:C_SIGN = "0"        # 30° 넘게 돌아간 블록은 손목 C 로 못 세운다 (C 한계 30°, 홈 파인 손가락). 자리만 맞춘다
+        $env:YAW_OK_DEG = "45"   # 돌아간 블록도 C 0 으로 집힌다 (손목 사진으로 확인) — 각도는 layout.json 에 남는다
+        $ErrorActionPreference = "Continue"
+        $out = & $Python docs/W11/remote_eval/rearrange.py $Converted $name 2>&1 | ForEach-Object { "$_" }
+        $code = $LASTEXITCODE
+        $ErrorActionPreference = "Stop"
+        Remove-Item Env:WIDE, Env:C_SIGN, Env:YAW_OK_DEG
+        $out | ForEach-Object { Write-Host "    $_" }
+        $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
+        if ($code -eq 0 -and $last -match "^REARRANGED $name ") { $ok = $true; break }
+        Write-Log ([ordered]@{ event = "rearrange_failed"; layout = $name; attempt = $attempt; exit_code = $code; last_line = $last })
+        Say "$name : 배치 실패 ($attempt 번째) — 브리지를 다시 켜고 호밍한다"
+        Start-Bridge
+        $ErrorActionPreference = "Continue"
+        & $Python -c "import sys; sys.path.insert(0, '.'); from server.policy_client import PolicyClient; print(PolicyClient('http://127.0.0.1:8891', timeout_s=300).prepare()['state'])" 2>&1 | ForEach-Object { Write-Host "    homing: $_" }
+        $ErrorActionPreference = "Stop"
+    }
+    Write-Log ([ordered]@{ event = "rearranged"; layout = $name; result = $last })
+    Stop-Bridge
 }
 
 $bridgeWanted = -not $LeaveBridgeOff
@@ -153,35 +197,19 @@ try {
     foreach ($name in $pendingLayouts) {
         $todo = Pending $name
         Say "$name : 남은 색 $($todo -join ', ') — 브리지를 켜고 블록을 배치로 옮긴다"
-        Start-Bridge
-        $ok = $false
-        foreach ($attempt in 1, 2) {   # 11/15: 집기를 놓치면 블록이 베이스 쪽으로 밀린다. 실패하면 호밍하고 한 번 더
-            $env:WIDE = "1"
-            $env:C_SIGN = "0"        # 30° 넘게 돌아간 블록은 손목 C 로 못 세운다 (C 한계 30°, 홈 파인 손가락). 자리만 맞춘다
-            $env:YAW_OK_DEG = "45"   # 돌아간 블록도 C 0 으로 집힌다 (손목 사진으로 확인) — 각도는 layout.json 에 남는다
-            $ErrorActionPreference = "Continue"
-            $out = & $Python docs/W11/remote_eval/rearrange.py $Converted $name 2>&1 | ForEach-Object { "$_" }
-            $code = $LASTEXITCODE
-            $ErrorActionPreference = "Stop"
-            Remove-Item Env:WIDE, Env:C_SIGN, Env:YAW_OK_DEG
-            $out | ForEach-Object { Write-Host "    $_" }
-            $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
-            if ($code -eq 0 -and $last -match "^REARRANGED $name ") { $ok = $true; break }
-            Write-Log ([ordered]@{ event = "rearrange_failed"; layout = $name; attempt = $attempt; exit_code = $code; last_line = $last })
-            Say "$name : 배치 실패 ($attempt 번째) — 브리지를 다시 켜고 호밍한다"
-            Start-Bridge
-            $ErrorActionPreference = "Continue"
-            & $Python -c "import sys; sys.path.insert(0, '.'); from server.policy_client import PolicyClient; print(PolicyClient('http://127.0.0.1:8891', timeout_s=300).prepare()['state'])" 2>&1 | ForEach-Object { Write-Host "    homing: $_" }
-            $ErrorActionPreference = "Stop"
+        Arrange-Layout $name
+        foreach ($color in $todo) {
+            $tries = 0
+            while (-not (Capture $name $color)) {   # 놓치거나 실패하면 블록을 다시 맞추고 다시 찍는다
+                $tries++
+                if ($tries -ge 10) {
+                    Write-Log ([ordered]@{ event = "color_given_up"; layout = $name; color = $color; tries = $tries })
+                    Say "$name $color : 10 번 실패해 이 색은 넘어간다"
+                    break
+                }
+                Arrange-Layout $name
+            }
         }
-        if (-not $ok) {
-            Write-Log ([ordered]@{ event = "layout_skipped"; layout = $name; reason = "rearrange failed twice" })
-            Say "$name : 두 번 실패해 건너뛴다"
-            continue
-        }
-        Write-Log ([ordered]@{ event = "rearranged"; layout = $name; result = $last })
-        Stop-Bridge
-        foreach ($color in $todo) { Capture $name $color }
         Write-Log ([ordered]@{ event = "layout_done"; layout = $name;
                 trials = @($Colors | ForEach-Object { $done["$name/$_"] }) })
         Say "$name : 끝 ($(@($Colors | ForEach-Object { $done["$name/$_"] }) -join ', '))"

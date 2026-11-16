@@ -25,6 +25,7 @@ obs = c.observation()
 if str(obs.get("state", "")).lower() != "idle":
     print(f"로봇이 Idle 이 아님 ({obs.get('state')}) — 옮기지 않고 호밍만 한다")
     raise SystemExit(0)
+c.command("M20")
 c.command("G90")
 pose = list(obs["cart6"])
 far = math.hypot(pose[0], pose[1]) > 270  # 11/15 WIDE: 먼 자리에서 곧장 Z 230.72 로 올리면 거부된다

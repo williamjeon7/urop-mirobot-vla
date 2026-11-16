@@ -133,6 +133,59 @@ def misplaced(found, yaw):
     return [c for c in COLORS if math.dist(found[c], target[c]) > OK_CM or abs(yaw[c]) > YAW_OK_DEG]
 
 
+ALIGN_REF_PX = (330.0, 195.0)   # Z 150.72 에서 손가락 바로 아래 블록이 손목 사진에 보이는 곳 (11/15 파랑으로 확인)
+_J = None                        # px / mm, 처음 맞출 때 ±5 mm 움직여 잰다
+
+
+def _blob(color):
+    import cv2
+    import numpy as np
+    from common.block_layout import EXTERNAL_HSV
+    rgb = np.asarray(client.observation()["rgb"], np.uint8)
+    hsv = cv2.cvtColor(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
+    m = sum(cv2.inRange(hsv, lo, hi) for lo, hi in EXTERNAL_HSV[color]).astype(np.uint8)
+    m[340:] = 0                                    # 손가락
+    n, lab, st, cen = cv2.connectedComponentsWithStats(m)
+    if n < 2:
+        return None
+    i = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+    return np.array(cen[i]) if st[i, cv2.CC_STAT_AREA] > 800 else None
+
+
+def align(color, xy):
+    """11/16 사용자: 그리퍼로 블록을 치지 않게. Z 150.72 에서 손목 사진의 블록이 손가락 바로 아래(ALIGN_REF_PX)에
+    오도록 X · Y 를 고친 뒤에만 내려간다. 블록이 안 보이거나 20 mm 넘게 고쳐야 하면 원래 자리를 쓴다."""
+    global _J
+    import numpy as np
+    x, y = xy
+    p = _blob(color)
+    if p is None:
+        return xy
+    if _J is None:
+        go([x + 5, y, TURN_Z, 0, 0, 0]); px = _blob(color)
+        go([x, y + 5, TURN_Z, 0, 0, 0]); py = _blob(color)
+        go([x, y, TURN_Z, 0, 0, 0])
+        if px is None or py is None:
+            return xy
+        _J = np.column_stack([(px - p) / 5.0, (py - p) / 5.0])
+        print(f"    정렬 J (px/mm) {np.round(_J, 2).tolist()}", flush=True)
+    for _ in range(3):
+        d = np.linalg.solve(_J, np.array(ALIGN_REF_PX) - p)
+        if np.hypot(*d) < 1.5:
+            break
+        x, y = x + float(d[0]), y + float(d[1])
+        if math.dist((x, y), xy) > 20:
+            print(f"    정렬 {color}: 20 mm 넘게 벗어나 원래 자리로 집는다", flush=True)
+            return xy
+        go([x, y, TURN_Z, 0, 0, 0])
+        p = _blob(color)
+        if p is None:
+            return xy
+    if math.dist((x, y), xy) > 1:
+        print(f"    정렬 {color}: ({xy[0]:.0f}, {xy[1]:.0f}) → ({x:.1f}, {y:.1f})", flush=True)
+    return (x, y)
+
+
 def carry(color, src, dst, turn_deg=0.0):
     """Pick at src, place at dst. turn_deg: the block's signed rotation from square (−45..45).
     The wrist (C) turns to match it before closing and back to 0 after lifting, so the block is
@@ -160,6 +213,10 @@ def carry(color, src, dst, turn_deg=0.0):
         return
     grip(OPEN_S)
     above(a)
+    if WIDE:
+        if abs(pose[2] - TURN_Z) > 1:
+            go([a[0], a[1], TURN_Z, 0, 0, 0])
+        a = align(color, a)
     # Turn the wrist at Z 150 (reach 301 mm), not at the top height (277 mm): a turned wrist at the
     # top was refused with E118 on 11/13.
     go([a[0], a[1], TURN_Z, 0, 0, 0])
@@ -217,6 +274,7 @@ def arrange(found, yaw, pending):
 health = client.health()
 if health.get("fault"):
     sys.exit(f"브리지 오류 상태: {health['fault']}")
+client.command("M20")  # 전원을 새로 켜면 관절 모드(Motion_MODE 0)로 시작한다 (11/16)
 client.command("G90")
 start = client.observation()
 if str(start.get("state", "")).lower() != "idle":

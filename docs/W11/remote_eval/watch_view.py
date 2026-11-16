@@ -20,6 +20,18 @@ latest = {"wrist": b"", "external": b"", "status": "starting"}
 lock = threading.Lock()
 
 
+_last = {}   # 카메라별 (frame_number, 시각) — 3초 사이 프레임 수로 실제 FPS 를 잰다
+
+
+def fps(key, frame_number):
+    now = time.time()
+    prev = _last.get(key)
+    _last[key] = (frame_number, now)
+    if prev is None or frame_number is None or prev[0] is None or now <= prev[1]:
+        return "?"
+    return f"{(frame_number - prev[0]) / (now - prev[1]):.1f}"
+
+
 def poll():
     while True:
         try:
@@ -29,7 +41,7 @@ def poll():
             ext = base64.b64decode((obs.get("external") or {}).get("image_rgb_png_base64", ""))
             status = f"{time.strftime('%H:%M:%S')}  {obs.get('state')}  " \
                      f"{[round(v, 1) for v in obs.get('cart6', [])[:3]]}  gripper {obs.get('closure')}" \
-                     + (f"  FAULT: {obs['fault']}" if obs.get("fault") else "")
+                     + f"  FPS 손목 {fps('w', obs.get('frame_number'))} 외부 {fps('e', (obs.get('external') or {}).get('frame_number'))}"                      + (f"  FAULT: {obs['fault']}" if obs.get("fault") else "")
             with lock:
                 latest.update(wrist=wrist or latest["wrist"], external=ext or latest["external"], status=status)
         except Exception as exc:  # bridge busy/unreachable: try the collection recording, else keep the last pictures

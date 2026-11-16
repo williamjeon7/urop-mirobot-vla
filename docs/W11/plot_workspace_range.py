@@ -102,6 +102,19 @@ if len(placed) >= 3:
     ax.plot([q[0] for q in poly + poly[:1]], [q[1] for q in poly + poly[:1]], color="#1a9850", lw=2, ls="--", zorder=2,
             label="그중 손목 카메라로 재진 범위")
 ax.add_patch(plt.Rectangle((-10, 18), 24, 9, fc="none", ec="#e6550d", lw=2, zorder=2, label="T1–T30 학습 데이터 범위"))
+# 브리지 제한(정책 실행 때 브리지가 받아 주는 곳): 반경 301 mm, X 133.7 mm 이상 (robot/policy_bridge.py --full-reach)
+arc = [paper(301 * math.cos(math.radians(a)), 301 * math.sin(math.radians(a))) for a in range(-90, 91)]
+arc = [q for q, a in zip(arc, range(-90, 91)) if 301 * math.cos(math.radians(a)) >= 133.7]
+yb = math.sqrt(301 ** 2 - 133.7 ** 2)
+edge = [paper(133.7, yb), paper(133.7, -yb)]
+poly = [edge[1]] + arc + [edge[0]]
+ax.plot([q[0] for q in poly + poly[:1]], [q[1] for q in poly + poly[:1]], color="#3182bd", lw=1.6, ls=":", zorder=2,
+        label="브리지 제한 (반경 301 mm, X 133.7 mm 이상)")
+# 수집 범위: docs/W11/plan_train_layouts_wide.py 가 학습 배치를 뽑는 자리 (블록 중심)
+sys.path.insert(0, str(HERE))
+import plan_train_layouts_wide as w  # noqa: E402
+ax.scatter([q[0] for q in w.SPOTS], [q[1] for q in w.SPOTS], s=3, marker="s", c="#f4a582", lw=0, zorder=1,
+           label=f"T31부터 수집 범위 (세로 {w.S_MIN:g}~, 가로 {w.G_MIN:g}~{w.G_MAX:g}, 반경 {w.R_MAX:g} mm)")
 for lst, kw, lab in ((placed, dict(marker="o", color="#1a9850"), "놓음 · 손목 카메라로 재짐"),
                      (unseen, dict(marker="s", color="#fd8d3c"), "놓음 · 손목 화면 밖 (외부 카메라로 확인)"),
                      (refused, dict(marker="X", color="#d73027"), "로봇이 거부한 자리 (팔 끝 한계 밖)")):
