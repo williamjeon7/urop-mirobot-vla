@@ -124,6 +124,15 @@ for lst, kw, lab in ((placed, dict(marker="o", color="#1a9850"), "놓음 · 손�
         ax.scatter(*zip(*[paper(x, y) for x, y in lst]), s=60, edgecolors="k", lw=0.6, zorder=5, label=lab, **kw)
 ax.scatter(*zip(*[paper(x, y) for x, y in CABLE + CABLE_SEEN]), s=110, marker="*", color="#7f3b08", edgecolors="k",
            lw=0.6, zorder=6, label="케이블이 닿는 자리 (뺐다)")
+# 케이블 경계선: 매트 위에서 케이블이 처음 보인 자리(갈색 별 중 매트 안쪽 가장자리)들에 맞춘 직선 (가로 = a·세로 + b)
+import numpy as np  # noqa: E402
+edge = [paper(x, y) for x, y in CABLE_SEEN if math.hypot(x, y) < 270]
+if len(edge) >= 2:
+    gs, ss = np.array([q[0] for q in edge]), np.array([q[1] for q in edge])
+    a, b = np.polyfit(ss, gs, 1)
+    s_line = np.array([S0, S1])
+    ax.plot(a * s_line + b, s_line, color="#7f3b08", lw=2.2, ls="-.", zorder=4,
+            label=f"케이블 경계선 (가로 = {a:.2f}·세로 + {b:.1f}, 이 선 오른쪽은 뺀다)")
 base = paper(0, 0)
 ax.plot(*base, "o", ms=16, color="#444", zorder=6)
 ax.annotate("로봇 베이스", base, xytext=(base[0] + 1.5, base[1] - 1.0), fontsize=10)
