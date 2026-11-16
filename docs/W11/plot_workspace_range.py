@@ -33,7 +33,7 @@ def paper(x, y):  # 로봇 X · Y mm → (가로, 세로) cm
     return (y - FIT_Y[1]) / FIT_Y[0], (x - FIT_X[1]) / FIT_X[0] + 30
 
 
-placed, unseen, refused = [], [], []
+placed, unseen, refused, CABLE_SEEN = [], [], [], []
 for f in sorted((HERE / "data").glob("place_range_*.csv")):
     for r in csv.DictReader(open(f, encoding="utf-8")):
         if r.get("point") == "이어서":
@@ -42,6 +42,8 @@ for f in sorted((HERE / "data").glob("place_range_*.csv")):
             xy = (float(r["reached_x_mm"]), float(r["reached_y_mm"]))
             (placed if r["seen"] == "True" else unseen).append(xy)
         why = r.get("refused") or ""
+        if why and "cable" in why:   # 11/16: 내려가기 전 손목 사진에 케이블이 보여 뺀 자리
+            CABLE_SEEN.append(tuple(float(v) for v in why.split(":")[0].split(",")))
         if why and ("Robot error" in why or "E118" in why):
             refused.append(tuple(float(v) for v in why.split(":")[0].split(",")))
 
@@ -120,8 +122,8 @@ for lst, kw, lab in ((placed, dict(marker="o", color="#1a9850"), "놓음 · 손�
                      (refused, dict(marker="X", color="#d73027"), "로봇이 거부한 자리 (팔 끝 한계 밖)")):
     if lst:
         ax.scatter(*zip(*[paper(x, y) for x, y in lst]), s=60, edgecolors="k", lw=0.6, zorder=5, label=lab, **kw)
-ax.scatter(*zip(*[paper(x, y) for x, y in CABLE]), s=110, marker="*", color="#7f3b08", edgecolors="k", lw=0.6,
-           zorder=6, label="케이블에 블록이 끌린 자리 (+Y 쪽)")
+ax.scatter(*zip(*[paper(x, y) for x, y in CABLE + CABLE_SEEN]), s=110, marker="*", color="#7f3b08", edgecolors="k",
+           lw=0.6, zorder=6, label="케이블이 닿는 자리 (뺐다)")
 base = paper(0, 0)
 ax.plot(*base, "o", ms=16, color="#444", zorder=6)
 ax.annotate("로봇 베이스", base, xytext=(base[0] + 1.5, base[1] - 1.0), fontsize=10)

@@ -36,7 +36,7 @@ PARK = {"green": (21.0, 5.0), "blue": (21.0, -5.0)}   # (세로, 가로)
 HOME_RED = (21.0, 0.0)
 HERE = Path(__file__).resolve().parent
 OUT = sys.argv[1] if len(sys.argv) > 1 else str(HERE / "data/place_range_verify.csv")
-c = PolicyClient("http://127.0.0.1:8891", timeout_s=120)
+c = PolicyClient("http://127.0.0.1:8891", timeout_s=120, max_frame_age_s=6.0)  # 11/16: 터널이 느릴 때 사진 받는 데 1.6–3.4 s — 측정은 사진 시점이 중요하지 않다
 pose = [0.0] * 6
 
 
@@ -65,7 +65,7 @@ def clear_fault():
 
 def obs():
     """observation with retries: right after a refusal or a slow frame the bridge can answer 503/stale."""
-    for _ in range(8):
+    for _ in range(30):
         try:
             return c.observation()
         except RuntimeError:
@@ -74,7 +74,7 @@ def obs():
 
 
 def read_pose():
-    for _ in range(6):  # right after a refusal the bridge can answer 503 once or twice
+    for _ in range(30):  # right after a refusal or a bridge restart the cameras take ~20 s to sync (11/16)
         try:
             return list(c.observation()["cart6"])
         except RuntimeError:
@@ -124,17 +124,17 @@ def cable_near():
     dark = cv2.inRange(box, (0, 0, 0), (180, 255, 60))
     blue = cv2.inRange(box, (95, 120, 60), (125, 255, 255)) if TEST != "blue" else dark * 0
     n = int((dark > 0).sum() + (blue > 0).sum())
-    return n > 600, n
+    return n > 1500, n  # 11/16: 노출을 낮춘 뒤 그림자만으로 659–717 px, 실제 케이블은 2541 px
 
 
-def try_reach(x, y):
+def try_reach(x, y, cable=False):
     """Sideways at TRAVEL_Z to (x, y), then straight down to CLOSE_Z. Returns '' or the refusal text."""
     global pose
     try:
         if pose[2] < TRAVEL_Z - 1:
             go(pose[0], pose[1], TRAVEL_Z)
         travel(x, y, TRAVEL_Z)
-        if os.environ.get("CABLE_CHECK"):
+        if cable and os.environ.get("CABLE_CHECK"):  # 새 자리에 놓을지 정할 때만 (다시 집을 때는 보지 않는다)
             near, n = cable_near()
             if near:
                 print(f"CABLE ({x:.0f}, {y:.0f}) 손목 사진 케이블 {n} px — 이 자리는 뺀다", flush=True)
@@ -352,7 +352,7 @@ else:
 for name, candidates in TESTS[START:]:
     refused, reached = "", None
     for x, y in candidates:  # inside -> outside: stop at the first refusal
-        why = try_reach(x, y)
+        why = try_reach(x, y, cable=True)
         if why:
             refused = f"{x:.0f},{y:.0f}: {why}"
             break

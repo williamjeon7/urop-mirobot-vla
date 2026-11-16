@@ -1,0 +1,6 @@
+point,reached_x_mm,reached_y_mm,radius_mm,paper_s_cm,paper_g_cm,seen,seen_s_cm,seen_g_cm,yaw_deg,refused,camera_error,shifted,ext_s_cm,ext_g_cm
++Y 쪽 X145,145,128,193.4,15.0,13.0,False,,,,"145,138: cable (1911 px)","green: expected one block, found 2",{},15.2,13.8
++Y 쪽 X160,160,128,204.9,16.6,13.0,False,,,,"160,138: cable (1811 px)","green: expected one block, found 2",{},16.8,13.4
++Y 쪽 X175,175,138,222.9,18.1,14.0,False,,,,"175,148: cable (1774 px)",poor cube fit (33.1 px),{},18.4,14.6
++Y 쪽 X190,190,158,247.1,19.6,15.9,False,,,,"190,168: cable (2317 px)",poor cube fit (39.6 px),{},19.6,15.9
++Y 쪽 X205,205,188,278.2,21.1,18.9,False,,,,"205,198: cable (2001 px)","green: expected one block, found 2",{},23.5,18.6

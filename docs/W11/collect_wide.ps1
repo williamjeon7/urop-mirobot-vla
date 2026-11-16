@@ -141,7 +141,21 @@ function Capture($name, $color) {
         $held = $LASTEXITCODE -eq 0
         $ErrorActionPreference = "Stop"
         if ($held) {
-            Write-Log ([ordered]@{ event = "capture_ok"; layout = $name; color = $color; trial = $folder; grasp = "$check" })
+            # 11/16: 밝기 · 색이 T1–T30 과 다르면 버리고 노출 · 화이트밸런스를 다시 맞춘 뒤 다시 찍는다
+            $ErrorActionPreference = "Continue"
+            $light = & $Python docs/W11/check_lighting.py (Join-Path $TrialRoot $folder) 2>&1 | ForEach-Object { "$_" }
+            $lightOk = $LASTEXITCODE -eq 0
+            $ErrorActionPreference = "Stop"
+            if (-not $lightOk) {
+                New-Item -ItemType Directory -Force -Path $Trash | Out-Null
+                $moved = Join-Path $Trash ("{0}_wide_lighting_{1}" -f $folder, (Get-Date -Format yyyyMMdd_HHmmss))
+                Move-Item -Path (Join-Path $TrialRoot $folder) -Destination $moved
+                Write-Log ([ordered]@{ event = "lighting_out"; layout = $name; color = $color; trial = $folder; lighting = "$light"; moved_to = $moved })
+                Say "$name $color : 밝기 · 색이 기준 밖 ($light) — 녹화를 버리고 카메라를 다시 맞춘다"
+                Calibrate-Cameras | Out-Null
+                return $false
+            }
+            Write-Log ([ordered]@{ event = "capture_ok"; layout = $name; color = $color; trial = $folder; grasp = "$check"; lighting = "$light" })
             $done["$name/$color"] = $folder
             Say "$name $color : $folder 저장 ($check)"
             return $true
@@ -164,6 +178,18 @@ function Capture($name, $color) {
             trial = $folder; moved_to = $moved })
     Say "$name $color : capture 실패 (종료 코드 $code) — 블록을 다시 맞추고 다시 찍는다"
     return $false
+}
+
+function Calibrate-Cameras {
+    # 브리지를 끈 상태에서 두 카메라의 노출 · 화이트밸런스를 T1–T30 밝기 · 색에 맞춘다 (docs/W11/remote_eval/calib_exposure.py).
+    # 결과는 이 저장소와 브리지 사본 루트의 camera_exposure.json 에 써서 녹화 · 브리지가 같은 값을 쓴다.
+    Stop-Bridge
+    $ErrorActionPreference = "Continue"
+    $out = & $Python docs/W11/remote_eval/calib_exposure.py $Repo "C:\Users\user\mirobot-vla" 2>&1 | ForEach-Object { "$_" }
+    $ErrorActionPreference = "Stop"
+    $last = ($out | Where-Object { $_ -match "CALIB_DONE" } | Select-Object -Last 1)
+    Write-Log ([ordered]@{ event = "camera_calibrated"; result = "$last" })
+    Say "카메라 노출 · 화이트밸런스 맞춤: $last"
 }
 
 function Arrange-Layout($name) {
@@ -197,6 +223,7 @@ function Arrange-Layout($name) {
 
 $bridgeWanted = -not $LeaveBridgeOff
 try {
+    Calibrate-Cameras | Out-Null   # 시작할 때 한 번 맞춘다 (사용자 11/16: 밝기 같은 조건을 일정하게)
     foreach ($name in $pendingLayouts) {
         $todo = Pending $name
         Say "$name : 남은 색 $($todo -join ', ') — 브리지를 켜고 블록을 배치로 옮긴다"

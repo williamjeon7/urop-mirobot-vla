@@ -65,6 +65,22 @@ def load_profile(path):
         offset = np.asarray(profile.get('offset'), float)
         if offset.shape != (3,) or not np.all(np.isfinite(offset)):
             raise ValueError('Invalid W9 affine colour offset.')
+    # 11/16: 방 밝기가 바뀌면 고정 노출(33 ms)로는 사진이 하얗게 날아간다. 저장소 루트의 camera_exposure.json
+    # ({"<serial>": 노출 µs}, docs/W11/remote_eval/calib_exposure.py 가 T1–T30 밝기에 맞춰 쓴다)이 있으면
+    # 그 카메라의 노출만 바꾼다. 화이트밸런스 · 게인 등 나머지는 프로파일 그대로다.
+    override = Path(__file__).resolve().parents[3] / 'camera_exposure.json'
+    serial = str(profile.get('camera_serial', ''))
+    if override.exists() and serial:
+        value = json.loads(override.read_text(encoding='utf-8')).get(serial)
+        if isinstance(value, (int, float)):
+            value = {'exposure': value}
+        if value:
+            options = profile.setdefault('camera_options', {})
+            if value.get('exposure'):
+                options['Exposure'] = float(value['exposure'])
+            if value.get('white_balance'):
+                options['White Balance'] = float(value['white_balance'])
+            profile['exposure_override'] = {'file': override.name, **value}
     return profile
 
 
