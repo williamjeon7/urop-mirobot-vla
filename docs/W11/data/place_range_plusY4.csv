@@ -1,0 +1,9 @@
+point,reached_x_mm,reached_y_mm,radius_mm,paper_s_cm,paper_g_cm,seen,seen_s_cm,seen_g_cm,yaw_deg,refused,camera_error,shifted,ext_s_cm,ext_g_cm
++Y 옆 +50°,128.6,153.2,200.0,13.4,15.4,True,13.7,14.9,0.4,"135,161: cable (2121 px)",,{},15.3,22.0
++Y 옆 +60°,90.0,155.9,180.0,9.5,15.7,False,,,,"95,164: cable (2811 px)",poor cube fit (12.3 px),{},11.1,19.5
++Y 옆 +70°,,,,,,,,,,"62,169: cable (2850 px)",,,,
++Y 옆 +80°,,,,,,,,,,"31,177: cable (2446 px)",,,,
++Y 옆 +90°,,,,,,,,,,"0,180: cable (12134 px)",,,,
+옆 안쪽 +70°,,,,,,,,,,"92,254: cable (2411 px)",,,,
+옆 안쪽 +80°,,,,,,,,,,"47,266: cable (3154 px)",,,,
+옆 안쪽 +90°,,,,,,,,,,"0,270: cable (2304 px)",,,,

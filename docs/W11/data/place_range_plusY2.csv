@@ -1,0 +1,3 @@
+point,reached_x_mm,reached_y_mm,radius_mm,paper_s_cm,paper_g_cm,seen,seen_s_cm,seen_g_cm,yaw_deg,refused,camera_error,shifted,ext_s_cm,ext_g_cm
++Y 쪽 X220,,,,,,,,,,"220,128: cable (1517 px)",,,,
++Y 쪽 X235,235,158,283.2,24.2,15.9,False,,,,"235,168: Bridge /command: Robot error: Error,A102,Soft limit:Y","green: expected one block, found 3",{},21.3,10.4

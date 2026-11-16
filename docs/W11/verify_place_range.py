@@ -121,7 +121,9 @@ def cable_near():
     o = obs()
     hsv = cv2.cvtColor(cv2.cvtColor(np.asarray(o["rgb"], np.uint8), cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
     box = hsv[95:330, 230:430]            # Z 150 에서 바로 아래 블록이 보이는 곳 (가운데 (330, 195) ± 2 블록)
-    dark = cv2.inRange(box, (0, 0, 0), (180, 255, 60))
+    # 11/16: 방이 어두우면 매트 격자 · 그림자도 V<60 이 된다 → 사진 밝기에 비례한 기준(중앙값의 30%, 회색 그리퍼는 넘지 않는다)으로 케이블만 본다
+    v_ref = float(np.median(hsv[:, :, 2]))
+    dark = cv2.inRange(box, (0, 0, 0), (180, 255, int(min(60, 0.3 * v_ref))))
     blue = cv2.inRange(box, (95, 120, 60), (125, 255, 255)) if TEST != "blue" else dark * 0
     n = int((dark > 0).sum() + (blue > 0).sum())
     return n > 1500, n  # 11/16: 노출을 낮춘 뒤 그림자만으로 659–717 px, 실제 케이블은 2541 px
@@ -264,7 +266,8 @@ def pick(xy, color=None):
     for dx, dy in PICK_OFFSETS_MM:
         x, y = xy[0] + dx, xy[1] + dy
         grip(OPEN_S)
-        must_reach(x, y)
+        if math.hypot(x, y) > 284 or try_reach(x, y):  # 11/16: 끝자리에서 옮겨 집다 반경 288 로 A102 — 그 자리는 건너뛴다
+            continue
         grip(CLOSED_S)
         go(x, y, TRAVEL_Z)
         if held(TEST):

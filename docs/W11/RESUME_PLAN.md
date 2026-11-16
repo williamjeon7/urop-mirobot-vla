@@ -13,6 +13,8 @@
 
 ## 순서
 
+**모든 단계 전에** [../../Mirobot_data/W11/CAMERA_LIGHTING.md](../../Mirobot_data/W11/CAMERA_LIGHTING.md)의 카메라 밝기 규칙을 지킨다(T1–T30 수집 · b32 추론 기준, 차이가 크면 보정, 보정해도 남으면 멈춤, 학습 뒤에도 같음).
+
 | 순서 | 할 일 | 명령 · 파일 |
 | --- | --- | --- |
 | 0 | 로봇 전원 재시작(사람) 뒤 호밍 · `$20=1` 확인 · 브리지 켜기 | 로봇 노트북: `docs/W11/remote_eval/restore_limits.py` (브리지를 끈 뒤). `LIMITS ['$20=1', '$21=1']` 이 나와야 한다. 그다음 `Start-ScheduledTask MirobotBridge` |
