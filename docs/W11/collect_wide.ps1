@@ -15,18 +15,21 @@ param(
     [switch]$LeaveBridgeOff,
     [string]$LayoutsJson = "docs/W11/data/train_layouts_wide.json",
     [string]$Port = "COM6",
-    [string]$TrialRoot = "Mirobot_data/W11"
+    [string]$TrialRoot = "Mirobot_data/W11",
+    # T1–T30 = W11 첫 학습 데이터. 넓은 범위는 T31 부터. 빈 폴더에 따로 모을 때는 1 (11/16 W12 시험 수집 TEST1)
+    [int]$FirstTrial = 31
 )
 $ErrorActionPreference = "Stop"
 $env:PYTHONIOENCODING = "utf-8"
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 Set-Location $Repo
 $Python = Join-Path $Repo "docs\W9\.venv\Scripts\python.exe"
+New-Item -ItemType Directory -Force -Path (Join-Path $Repo $TrialRoot) | Out-Null   # 기록 파일보다 먼저 (새 폴더일 때)
 $Log = Join-Path $Repo "$TrialRoot\collect_wide_log.jsonl"
 $Converted = Join-Path $Repo "$TrialRoot\collect_wide_layouts_rearrange.json"
-$Trash = Join-Path $Repo "Mirobot_data\trash\W11"
+# 버린 녹화: Mirobot_data/<저장 폴더> -> Mirobot_data/trash/<저장 폴더> (기본 W11 은 예전과 같은 trash\W11)
+$Trash = Join-Path $Repo ("Mirobot_data\trash\" + (($TrialRoot -replace '^Mirobot_data[\\/]', '') -replace '/', '\'))
 $Colors = @("red", "green", "blue")
-$FirstTrial = 31   # T1–T30 = W11 첫 학습 데이터. 넓은 범위는 T31 부터
 
 function Say($text) { Write-Host "$(Get-Date -Format HH:mm:ss) [collect] $text" }
 function Write-Log($row) {
