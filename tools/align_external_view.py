@@ -9,7 +9,7 @@
 노트북 연결 프로그램(robot.policy_bridge)이 켜져 있으면 카메라를 열 수 없다 — 먼저 끈다.
 키: q / Esc 끝, b 기준 사진 반투명 겹치기 켜고 끄기, e 윤곽선 켜고 끄기, a 윤곽선 전부 / 특징만 바꾸기.
 11/17: 기본은 특징 윤곽만 — 책상 가장자리 · 로봇 베이스 · 카메라 팔 같은 긴 윤곽(하늘색)과 초록 테이프(보라). 매트 격자는 뺀다.
-어긋남은 특징점(ORB)으로 이동 · 회전 · 크기를 함께 재고, 화면 네 모서리가 움직인 평균이 3 px 안이면 맞음으로 본다.
+어긋남은 특징점(ORB)으로 이동 · 회전 · 크기를 함께 재고, 화면 네 모서리가 움직인 평균이 10 px(--tol) 안이면 맞음으로 본다.
 기준: data/hdf5_w11 90개 녹화의 첫 장면 원본(640×480)을 평균한 것. 블록은 흐려지고 고정 배경이 남는다. 로봇은 초기 자세에 둔다.
 """
 from __future__ import annotations
@@ -23,7 +23,8 @@ import numpy as np
 SERIAL = "262422270733"            # W11 외부 D405 (data/hdf5_w11/external_color_profile.json)
 ROI = (140, 40, 540, 440)          # 모델이 잘라 쓰는 부분 (docs/W9/d405/export_real_hdf5.py EXTERNAL_ROI)
 TOLERANCE_PX = 1.5                 # 원본 px. 256 기준 약 1 px
-CORNER_OK_PX = 3.0                 # 11/17: 네 모서리 평균 이동이 이 안이면 맞음 (학습 녹화끼리 0.5 px)
+CORNER_OK_PX = 10.0                # 11/17: 네 모서리 평균 이동이 이 안이면 맞음 (--tol 로 바꾼다). 학습 녹화끼리 0.5 px.
+                                   # 학습 증강(무작위 90% 자르기 · ±5° 회전)이 원본 화면 약 ±10 px 흔들림을 이미 보여 준다
 
 
 def find_reference(given):
@@ -83,7 +84,7 @@ def pose_shift(reference_gray8, live_gray8):
 def pose_advice(corner, dx, dy, angle, scale):
     """(창 영어, 터미널 한국어). 회전 · 크기는 화면 내용이 어떻게 바뀌었는지로 적는다."""
     if corner <= CORNER_OK_PX:
-        return "ALIGNED - fix it here", f"맞음 — 이 자리에서 고정 (모서리 평균 {corner:.1f} px)"
+        return "ALIGNED - fix it here", f"맞음 — 이 자리에서 고정 (모서리 평균 {corner:.1f} px, 기준 {CORNER_OK_PX:g} px)"
     en, ko = [], []
     if abs(dx) > TOLERANCE_PX:
         en.append(f"turn {'RIGHT' if dx > 0 else 'LEFT'}")
@@ -136,7 +137,9 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--reference", help="기준 사진 (기본: 이 파일 옆 external_reference.png)")
     p.add_argument("--serial", default=SERIAL)
+    p.add_argument("--tol", type=float, default=CORNER_OK_PX, help="맞음으로 볼 모서리 평균 이동 (원본 px, 기본 10)")
     a = p.parse_args()
+    globals()["CORNER_OK_PX"] = a.tol
     import pyrealsense2 as rs
 
     reference = cv2.imread(str(find_reference(a.reference)))
