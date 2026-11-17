@@ -38,8 +38,8 @@
   ]
  ],
  "refit_20261117": {
-  "why": "외부 카메라가 움직여(11/17 오전 T1–T30 기준 모서리 평균 42 px) 11/15 변환이 손목 측정과 3.5–4.6 cm 어긋남. 카메라를 T1–T30 쪽으로 되돌린 뒤(9.0 px) 남은 차이 0.7–1.3 cm",
-  "how": "11/16 TEST1 외부 사진(11/15 변환이 손목과 0.4 cm 안으로 맞던 때) → 11/17 되돌린 뒤 외부 사진, 매트 위 ORB 특징점 사영 변환 T (241개 중 66개). H = H_20261115 · T^-1",
+  "why": "\uc678\ubd80 \uce74\uba54\ub77c\uac00 \uc6c0\uc9c1\uc5ec(11/17 \uc624\uc804 T1\u2013T30 \uae30\uc900 \ubaa8\uc11c\ub9ac \ud3c9\uade0 42 px) 11/15 \ubcc0\ud658\uc774 \uc190\ubaa9 \uce21\uc815\uacfc 3.5\u20134.6 cm \uc5b4\uae0b\ub0a8. \uce74\uba54\ub77c\ub97c T1\u2013T30 \ucabd\uc73c\ub85c \ub418\ub3cc\ub9b0 \ub4a4(9.0 px) \ub0a8\uc740 \ucc28\uc774 0.7\u20131.3 cm",
+  "how": "11/16 TEST1 \uc678\ubd80 \uc0ac\uc9c4(11/15 \ubcc0\ud658\uc774 \uc190\ubaa9\uacfc 0.4 cm \uc548\uc73c\ub85c \ub9de\ub358 \ub54c) \u2192 11/17 \ub418\ub3cc\ub9b0 \ub4a4 \uc678\ubd80 \uc0ac\uc9c4, \ub9e4\ud2b8 \uc704 ORB \ud2b9\uc9d5\uc810 \uc0ac\uc601 \ubcc0\ud658 T (241\uac1c \uc911 66\uac1c). H = H_20261115 \u00b7 T^-1",
   "T_test1_to_20261117": [
    [
     0.9688943695598388,

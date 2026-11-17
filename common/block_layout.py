@@ -230,7 +230,7 @@ EXTERNAL_AREA_PX = (100, 900)   # 640x480 에서 2 cm 블록 한 개 (초록 테
 def measure_external(rgb):
     """{색: [세로, 가로] cm 또는 None} — 외부 카메라 RGB 한 장에서. 블록 아랫면 중심 = 색 덩어리 아래 1/3 의 중심."""
     import cv2
-    H = np.array(json.loads(EXTERNAL_HOMOGRAPHY.read_text())["H_px_to_paper_cm"])
+    H = np.array(json.loads(EXTERNAL_HOMOGRAPHY.read_text(encoding="utf-8"))["H_px_to_paper_cm"])
     hsv = cv2.cvtColor(cv2.cvtColor(np.asarray(rgb, dtype=np.uint8), cv2.COLOR_RGB2BGR), cv2.COLOR_BGR2HSV)
     out = {}
     for color, ranges in EXTERNAL_HSV.items():
