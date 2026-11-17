@@ -6,7 +6,8 @@
 #
 # 배치마다: ① 브리지(MirobotBridge) 켜기 → ② docs/W11/remote_eval/rearrange.py 로 블록을 그 배치로 옮기기
 # → ③ 브리지 끄기 (COM 포트·카메라를 capture 에 넘긴다) → ④ 빨·초·파 capture --auto --wide --yes (T31 부터 자동 번호).
-# 끝난 배치·색은 기록(Mirobot_data/W11/collect_wide_log.jsonl)을 보고 건너뛴다. 실패하면 그 자리에서 멈춘다.
+# 끝난 배치·색은 기록(Mirobot_data/W11/collect_wide_log.jsonl)을 보고 건너뛴다.
+# 재배치가 -MaxArrangeTries(3)번 실패한 배치는 layout_given_up 으로 적고 건너뛰며, 연달아 -MaxLayoutFailsInRow(2)개면 멈춘다 (11/17).
 # 끝나면(멈춰도) 브리지를 다시 켜 둔다 (-LeaveBridgeOff 로 끈 채 둘 수 있다).
 param(
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]]$Layouts = @(),
@@ -19,7 +20,11 @@ param(
     # 녹화 번호를 T<FirstTrial> 부터 매긴다 (capture --first-trial). 그보다 작은 번호의 폴더는 건드리지 않는다.
     # T1–T30 = W11 첫 학습 데이터라 기본 31. 빈 폴더(예: -TrialRoot Mirobot_data/W12)에 넣어도 T31 부터 (11/17).
     # 1 이면 예전처럼 T1 부터 (11/16 W12 시험 수집 TEST1)
-    [int]$FirstTrial = 31
+    [int]$FirstTrial = 31,
+    # 11/17 사용자: 재배치를 이만큼 해도 안 되면 그 배치는 실패로 적고 다음 배치로 (예전: 될 때까지)
+    [int]$MaxArrangeTries = 3,
+    # 배치를 연달아 이만큼 건너뛰면 전체를 멈춘다 (블록이 매트 밖으로 떨어지는 등 구조적인 문제)
+    [int]$MaxLayoutFailsInRow = 2
 )
 $ErrorActionPreference = "Stop"
 $env:PYTHONIOENCODING = "utf-8"
@@ -195,12 +200,12 @@ function Calibrate-Cameras {
 }
 
 function Arrange-Layout($name) {
-    # 브리지를 켜고 rearrange 로 블록을 배치에 맞춘 뒤 브리지를 끈다. 될 때까지 (실패하면 호밍하고 다시, 사용자 11/16)
+    # 브리지를 켜고 rearrange 로 블록을 배치에 맞춘 뒤 브리지를 끈다. 실패하면 호밍하고 다시, $MaxArrangeTries 번까지
+    # (11/16 사용자: 될 때까지 → 11/17 사용자: 3번 해도 안 되면 실패로 적고 다음 배치로). 결과는 $script:arrangeOk
     Start-Bridge
-    $ok = $false
-    $attempt = 0
-    while (-not $ok) {   # 11/16 사용자: 블록 배치가 될 때까지 계속 한다. 실패하면 호밍하고 다시
-        $attempt++
+    $script:arrangeOk = $false
+    $last = ""
+    for ($attempt = 1; $attempt -le $MaxArrangeTries; $attempt++) {
         $env:WIDE = "1"
         $env:C_SIGN = "0"        # 30° 넘게 돌아간 블록은 손목 C 로 못 세운다 (C 한계 30°, 홈 파인 손가락). 자리만 맞춘다
         $env:YAW_OK_DEG = "45"   # 돌아간 블록도 C 0 으로 집힌다 (손목 사진으로 확인) — 각도는 layout.json 에 남는다
@@ -211,42 +216,66 @@ function Arrange-Layout($name) {
         Remove-Item Env:WIDE, Env:C_SIGN, Env:YAW_OK_DEG
         $out | ForEach-Object { Write-Host "    $_" }
         $last = ($out | Where-Object { $_.Trim() } | Select-Object -Last 1)
-        if ($code -eq 0 -and $last -match "^REARRANGED $name ") { $ok = $true; break }
+        if ($code -eq 0 -and $last -match "^REARRANGED $name ") { $script:arrangeOk = $true; break }
         Write-Log ([ordered]@{ event = "rearrange_failed"; layout = $name; attempt = $attempt; exit_code = $code; last_line = $last })
-        Say "$name : 배치 실패 ($attempt 번째) — 브리지를 다시 켜고 호밍한다"
+        Say "$name : 배치 실패 ($attempt / $MaxArrangeTries 번째) — 브리지를 다시 켜고 호밍한다"
         Start-Bridge
         $ErrorActionPreference = "Continue"
         & $Python -c "import sys; sys.path.insert(0, '.'); from server.policy_client import PolicyClient; print(PolicyClient('http://127.0.0.1:8891', timeout_s=300).prepare()['state'])" 2>&1 | ForEach-Object { Write-Host "    homing: $_" }
         $ErrorActionPreference = "Stop"
     }
-    Write-Log ([ordered]@{ event = "rearranged"; layout = $name; result = $last })
+    if ($script:arrangeOk) {
+        Write-Log ([ordered]@{ event = "rearranged"; layout = $name; result = $last })
+    } else {
+        Write-Log ([ordered]@{ event = "layout_given_up"; layout = $name; tries = $MaxArrangeTries; last_line = $last })
+        Say "$name : 배치를 $MaxArrangeTries 번 해도 맞추지 못해 이 배치는 건너뛴다 (다시 실행하면 다시 시도)"
+    }
     Stop-Bridge
 }
 
 $bridgeWanted = -not $LeaveBridgeOff
 try {
     Calibrate-Cameras | Out-Null   # 시작할 때 한 번 맞춘다 (사용자 11/16: 밝기 같은 조건을 일정하게)
+    $failsInRow = 0
+    $skippedLayouts = @()
     foreach ($name in $pendingLayouts) {
         $todo = Pending $name
         Say "$name : 남은 색 $($todo -join ', ') — 브리지를 켜고 블록을 배치로 옮긴다"
         Arrange-Layout $name
-        foreach ($color in $todo) {
-            $tries = 0
-            while (-not (Capture $name $color)) {   # 놓치거나 실패하면 블록을 다시 맞추고 다시 찍는다
-                $tries++
-                if ($tries -ge 10) {
-                    Write-Log ([ordered]@{ event = "color_given_up"; layout = $name; color = $color; tries = $tries })
-                    Say "$name $color : 10 번 실패해 이 색은 넘어간다"
-                    break
+        $skipped = -not $script:arrangeOk
+        if (-not $skipped) {
+            foreach ($color in $todo) {
+                $tries = 0
+                while (-not (Capture $name $color)) {   # 놓치거나 실패하면 블록을 다시 맞추고 다시 찍는다
+                    $tries++
+                    if ($tries -ge 10) {
+                        Write-Log ([ordered]@{ event = "color_given_up"; layout = $name; color = $color; tries = $tries })
+                        Say "$name $color : 10 번 실패해 이 색은 넘어간다"
+                        break
+                    }
+                    Arrange-Layout $name
+                    if (-not $script:arrangeOk) { $skipped = $true; break }
                 }
-                Arrange-Layout $name
+                if ($skipped) { break }
             }
         }
+        if ($skipped) {   # 11/17: 이 배치는 건너뛴다. 연달아 $MaxLayoutFailsInRow 개면 전체를 멈춘다
+            $skippedLayouts += $name
+            $failsInRow++
+            if ($failsInRow -ge $MaxLayoutFailsInRow) {
+                Write-Log ([ordered]@{ event = "stopped"; layout = $name; reason = "$failsInRow layouts in a row could not be arranged" })
+                Say "배치를 연달아 $failsInRow 개 맞추지 못해 전체를 멈춘다 — 매트 위 블록을 확인할 것"
+                break
+            }
+            continue
+        }
+        $failsInRow = 0
         Write-Log ([ordered]@{ event = "layout_done"; layout = $name;
                 trials = @($Colors | ForEach-Object { $done["$name/$_"] }) })
         Say "$name : 끝 ($(@($Colors | ForEach-Object { $done["$name/$_"] }) -join ', '))"
     }
-    Say "모두 끝났다."
+    if ($skippedLayouts) { Say "건너뛴 배치: $($skippedLayouts -join ', ') (같은 명령으로 다시 실행하면 다시 시도)" }
+    Say "끝났다."
 } finally {
     if ($bridgeWanted) {
         try { Start-Bridge; Say "브리지를 다시 켜 두었다." } catch { Say "브리지를 다시 켜지 못함: $_" }
