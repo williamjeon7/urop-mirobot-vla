@@ -6,6 +6,8 @@ usage (WSL, /root/UROP): urop/bin/python <this> <tune_layouts.json> <배치 이�
    서로 막히면 막는 블록을 빈 자리(주차)로 먼저 뺀다.
    집기 · 놓기 위치는 W11 자동 수집과 같은 변환식(docs/W9/d405/auto_pick.plan_pick: 블록 cm → 닫는 X·Y, 닫는 Z 70.72).
    경로도 같다: 초기 높이 Z 230.72 에서 Y 먼저, 그다음 X, 내려가서 닫기/열기, 다시 Z 230.72.
+   11/17 (사용자): 블록을 집으면 든 채로 초기 자세로 돌아온 뒤 놓으러 가고, 놓은 뒤에도 초기 자세로 돌아온다.
+   옮기는 길이 늘 초기 자세에서 블록 쪽으로 뻗었다 돌아오는 모양이 되어, 블록에서 블록으로 곧장 가로지르지 않는다.
 3. 다시 재서 목표와의 차이를 찍는다. 1.5 cm 넘게 벗어났거나 10° 넘게 돌아간 블록이 있으면 다시 옮긴다 (최대 3번).
    그래도 맞지 않으면 시행하지 않고 멈춘다 (사람 확인). 여유는 두지 않는다 — 똑바로 정렬된 배치에서만 시행 (사용자 11/13).
 """
@@ -206,10 +208,12 @@ def carry(color, src, dst, turn_deg=0.0):
         go([tx, a[1], TURN_Z, 0, 15, 0])
         go([max(tx, 150.0), a[1], TURN_Z, 0, 15, 0])
         go([max(tx, 150.0), a[1], TURN_Z, 0, 0, 0])
+        to_initial()   # 11/17 사용자: 든 채로 초기 자세로 돌아온 뒤 놓으러 간다
         above(b)
         go([b[0], b[1], CLOSE_Z, 0, 0, 0])
         grip(OPEN_S)
         go([b[0], b[1], TRAVEL, 0, 0, 0])
+        to_initial()   # 놓은 뒤에도 초기 자세로 (다음 블록도 초기 자세에서 출발)
         return
     grip(OPEN_S)
     above(a)
@@ -225,10 +229,12 @@ def carry(color, src, dst, turn_deg=0.0):
     grip(CLOSED_S)
     go([a[0], a[1], TURN_Z, 0, 0, c])
     go([a[0], a[1], TURN_Z, 0, 0, 0])
+    to_initial()   # 11/17 사용자: 든 채로 초기 자세로 돌아온 뒤 놓으러 간다
     above(b)
     go([b[0], b[1], CLOSE_Z, 0, 0, 0])
     grip(OPEN_S)
     go([b[0], b[1], TRAVEL, 0, 0, 0])
+    to_initial()   # 놓은 뒤에도 초기 자세로 (다음 블록도 초기 자세에서 출발)
 
 
 def free_spot(blocks, targets):
