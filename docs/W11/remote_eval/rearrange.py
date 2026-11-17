@@ -7,7 +7,8 @@ usage (WSL, /root/UROP): urop/bin/python <this> <tune_layouts.json> <배치 이�
    집기 · 놓기 위치는 W11 자동 수집과 같은 변환식(docs/W9/d405/auto_pick.plan_pick: 블록 cm → 닫는 X·Y, 닫는 Z 70.72).
    경로도 같다: 초기 높이 Z 230.72 에서 Y 먼저, 그다음 X, 내려가서 닫기/열기, 다시 Z 230.72.
    11/17 (사용자): 블록을 집으면 든 채로 초기 자세로 돌아온 뒤 놓으러 가고, 놓은 뒤에도 초기 자세로 돌아온다.
-   옮기는 길이 늘 초기 자세에서 블록 쪽으로 뻗었다 돌아오는 모양이 되어, 블록에서 블록으로 곧장 가로지르지 않는다.
+   초기 자세에 올 때마다 손목 사진으로 다시 재서 갈 곳을 정한다 — 든 채로 와서는 나머지 블록을 재 놓을 자리가
+   비었는지 보고(막혔으면 빈 자리로), 놓고 와서는 세 블록을 다 재서 다음에 옮길 블록을 고른다 (닫힌 고리).
 3. 다시 재서 목표와의 차이를 찍는다. 1.5 cm 넘게 벗어났거나 10° 넘게 돌아간 블록이 있으면 다시 옮긴다 (최대 3번).
    그래도 맞지 않으면 시행하지 않고 멈춘다 (사람 확인). 여유는 두지 않는다 — 똑바로 정렬된 배치에서만 시행 (사용자 11/13).
 """
@@ -96,14 +97,17 @@ def grip(s):
     time.sleep(GRIP_S)
 
 
-def measure():
-    """(위치 {색: (세로, 가로)}, 돌아간 각 {색: −45..45°}) — yaw mod 90 을 가장 가까운 반듯한 방향 기준 부호 있는 각으로."""
+def measure(skip=()):
+    """(위치 {색: (세로, 가로)}, 돌아간 각 {색: −45..45°}) — yaw mod 90 을 가장 가까운 반듯한 방향 기준 부호 있는 각으로.
+    skip: 재지 않을 색 (11/17: 그리퍼에 든 블록). 그 색은 None 으로 돌려준다."""
     to_initial()
     for _ in range(5):  # 손목 사진 한 장에서 가끔 색 덩어리가 둘로 잡힌다 (11/15 green found 2): 몇 장 더 찍어 본다
         obs = client.observation()
         doc = estimate_layout(obs["rgb"], list(obs["cart6"]))
         found = {c: tuple(v) if v else None for c, v in (doc.get("paper_xy_cm") or {}).items()}
-        missing = [c for c in COLORS if found.get(c) is None]
+        for c in skip:
+            found[c] = None
+        missing = [c for c in COLORS if found.get(c) is None and c not in skip]
         if not missing:
             break
         time.sleep(3)
@@ -122,7 +126,7 @@ def measure():
             if ext.get(c):
                 found[c] = tuple(ext[c])
                 print(f"  {c}: 외부 카메라로 잼 {found[c]}", flush=True)
-        missing = [c for c in COLORS if found.get(c) is None]
+        missing = [c for c in COLORS if found.get(c) is None and c not in skip]
     if missing:
         raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
     yaw = {c: (v if v <= 45 else v - 90) for c, v in ((c, (doc.get("yaw_mod_90_deg") or {}).get(c)) for c in COLORS)
@@ -188,7 +192,25 @@ def align(color, xy):
     return (x, y)
 
 
-def carry(color, src, dst, turn_deg=0.0):
+def place_target(color, dst, park):
+    """11/17: 블록을 든 채 초기 자세에서 나머지 두 블록을 다시 재서 놓을 곳을 정한다.
+    목표에 놓으러 가는 길이면 목표 6 cm 안이 비었는지, 빈 자리에 빼 두는 길이면 그 자리가 아직 비었는지 본다.
+    막혔으면 지금 잰 위치로 빈 자리를 새로 고른다. 재지 못하면 처음 정한 곳 그대로."""
+    try:
+        now, _ = measure(skip=(color,))
+    except Exception as error:  # noqa: BLE001
+        print(f"    {color}: 든 채로 다시 재지 못함 ({error}) — 처음 정한 곳에 놓는다", flush=True)
+        return dst
+    others = [now[o] for o in COLORS if o != color and now.get(o)]
+    need = 4.0 if park else CLEAR_CM
+    if all(math.dist(dst, o) >= need for o in others):
+        return dst
+    spot = free_spot(others, [target[x] for x in COLORS])
+    print(f"    {color}: 놓을 자리 (세로 {dst[0]:.1f}, 가로 {dst[1]:.1f}) 가 막혀 빈 자리 (세로 {spot[0]:.1f}, 가로 {spot[1]:.1f}) 로", flush=True)
+    return spot
+
+
+def carry(color, src, dst, turn_deg=0.0, park=False):
     """Pick at src, place at dst. turn_deg: the block's signed rotation from square (−45..45).
     The wrist (C) turns to match it before closing and back to 0 after lifting, so the block is
     put down square. A turned 2 cm cube is up to 2.8 cm across and the open gripper only pushes it
@@ -208,13 +230,15 @@ def carry(color, src, dst, turn_deg=0.0):
         go([tx, a[1], TURN_Z, 0, 15, 0])
         go([max(tx, 150.0), a[1], TURN_Z, 0, 15, 0])
         go([max(tx, 150.0), a[1], TURN_Z, 0, 0, 0])
-        to_initial()   # 11/17 사용자: 든 채로 초기 자세로 돌아온 뒤 놓으러 간다
+        to_initial()   # 11/17 사용자: 든 채로 초기 자세로 돌아온 뒤, 다시 재서 놓을 곳을 정한다
+        dst = place_target(color, dst, park)
+        b = xy_of(dst)
         above(b)
         go([b[0], b[1], CLOSE_Z, 0, 0, 0])
         grip(OPEN_S)
         go([b[0], b[1], TRAVEL, 0, 0, 0])
-        to_initial()   # 놓은 뒤에도 초기 자세로 (다음 블록도 초기 자세에서 출발)
-        return
+        to_initial()   # 놓은 뒤에도 초기 자세로 — 다음 수는 여기서 세 블록을 다시 재서 정한다
+        return dst
     grip(OPEN_S)
     above(a)
     if WIDE:
@@ -229,12 +253,15 @@ def carry(color, src, dst, turn_deg=0.0):
     grip(CLOSED_S)
     go([a[0], a[1], TURN_Z, 0, 0, c])
     go([a[0], a[1], TURN_Z, 0, 0, 0])
-    to_initial()   # 11/17 사용자: 든 채로 초기 자세로 돌아온 뒤 놓으러 간다
+    to_initial()   # 11/17 사용자: 든 채로 초기 자세로 돌아온 뒤, 다시 재서 놓을 곳을 정한다
+    dst = place_target(color, dst, park)
+    b = xy_of(dst)
     above(b)
     go([b[0], b[1], CLOSE_Z, 0, 0, 0])
     grip(OPEN_S)
     go([b[0], b[1], TRAVEL, 0, 0, 0])
-    to_initial()   # 놓은 뒤에도 초기 자세로 (다음 블록도 초기 자세에서 출발)
+    to_initial()   # 놓은 뒤에도 초기 자세로 — 다음 수는 여기서 세 블록을 다시 재서 정한다
+    return dst
 
 
 def free_spot(blocks, targets):
@@ -255,26 +282,15 @@ def free_spot(blocks, targets):
     raise RuntimeError("주차할 빈 자리가 없음")
 
 
-def arrange(found, yaw, pending):
-    # A block only turned (right place, > 10°) is picked with the wrist turned to match and put back
-    # square on its target.
-    pending, yaw = list(pending), dict(yaw)
-    while pending:
-        for c in pending:
-            others = [found[o] for o in COLORS if o != c]
-            if all(math.dist(target[c], o) >= CLEAR_CM for o in others):
-                carry(c, found[c], target[c], yaw[c])
-                found[c], yaw[c] = target[c], 0.0
-                pending.remove(c)
-                break
-        else:  # every pending target is blocked: park one blocker
-            c = pending[0]
-            blocker = next(o for o in COLORS if o != c and math.dist(target[c], found[o]) < CLEAR_CM)
-            spot = free_spot([found[o] for o in COLORS if o != blocker], [target[x] for x in COLORS])
-            carry(blocker, found[blocker], spot, yaw[blocker])
-            found[blocker], yaw[blocker] = spot, 0.0
-            if blocker not in pending:
-                pending.append(blocker)
+def next_move(found, yaw, pending):
+    """(옮길 색, 놓을 곳, 빈 자리로 빼는가). 목표 6 cm 안이 빈 색부터, 모두 막혔으면 막는 블록 하나를 빈 자리로.
+    11/17: 한 번에 한 수만 정하고, 옮긴 뒤 초기 자세에서 다시 재서 다음 수를 정한다."""
+    for c in pending:
+        if all(math.dist(target[c], found[o]) >= CLEAR_CM for o in COLORS if o != c):
+            return c, target[c], False
+    c = pending[0]
+    blocker = next(o for o in COLORS if o != c and math.dist(target[c], found[o]) < CLEAR_CM)
+    return blocker, free_spot([found[o] for o in COLORS if o != blocker], [target[x] for x in COLORS]), True
 
 
 health = client.health()
@@ -291,18 +307,17 @@ def report(label, found, yaw):
     print(f"{label}: " + " ".join(f"{c} {math.dist(found[c], target[c]):.1f}cm/{yaw[c]:.0f}°" for c in COLORS), flush=True)
 
 
-for attempt in (1, 2, 3):  # 맞지 않으면 다시 옮긴다 (사용자 11/13)
-    found, yaw = measure()
-    report(f"측정 {attempt}", found, yaw)
+MAX_MOVES = 9   # 11/17: 한 수씩 옮기고 다시 잰다. 블록 셋 × 3번 안에 맞지 않으면 실패 (collect_wide 가 3번까지 다시 시도)
+for move_no in range(MAX_MOVES + 1):
+    found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
+    report(f"측정 {move_no + 1}", found, yaw)
     bad = misplaced(found, yaw)
     if not bad:
         break
-    arrange(found, yaw, bad)
-else:
-    found, yaw = measure()
-    report("최종", found, yaw)
-    if misplaced(found, yaw):  # no slack: the trial runs only on a correctly arranged layout
-        sys.exit(f"배치를 맞추지 못함 (1.5 cm · 10° 기준): {misplaced(found, yaw)} — 사람 확인 필요")
+    if move_no == MAX_MOVES:  # no slack: the trial runs only on a correctly arranged layout
+        sys.exit(f"배치를 맞추지 못함 (1.5 cm · 10° 기준, {MAX_MOVES} 수): {bad} — 사람 확인 필요")
+    color, dst, park = next_move(found, yaw, bad)
+    carry(color, found[color], dst, yaw[color], park=park)
 grip(OPEN_S)
 to_initial()
 print(f"REARRANGED {sys.argv[2]} " + json.dumps({c: [round(v, 1) for v in found[c]] for c in COLORS}), flush=True)
