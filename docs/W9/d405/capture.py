@@ -81,6 +81,9 @@ def main():
     output.add_argument('--trial-root', type=Path,
                         help='Two-camera trials: record into the next free <root>/T<n>_<colour> '
                              '(deleted whole trials are renumbered first). Mirobot_data/W11/multicamera_dataset.md')
+    p.add_argument('--first-trial', type=int, default=1,
+                   help='With --trial-root: number trials from T<n> (default 1). Lower-numbered trials in the '
+                        'folder are left alone, so T31- can go into a new folder (11/17)')
     p.add_argument('--serial', help='D405 serial; required if more than one D405 is connected')
     p.add_argument('--external-serial',
                    help='Second D405 (fixed external view) recorded into <out>/external/ on the same clock '
@@ -256,12 +259,12 @@ def main():
         name = a.out.name if a.out else 'plan'
         if a.trial_root:
             if a.trial_root.is_dir():
-                compact_trials(a.trial_root)
-            name = next_trial_name(a.trial_root, a.color)
+                compact_trials(a.trial_root, start=a.first_trial)
+            name = next_trial_name(a.trial_root, a.color, a.first_trial)
             print(f'trial: --execute would record {a.trial_root / name}', flush=True)
         a.out, a.trial_root = Path(tempfile.mkdtemp(prefix='auto_plan_')) / name, None
     if a.trial_root:
-        a.out = reserve_trial(a.trial_root, a.color)
+        a.out = reserve_trial(a.trial_root, a.color, start=a.first_trial)
     elif a.out is None:
         a.out = reserve_episode(a.out_root or Path(__file__).resolve().parents[1] / 'data' / 'raw')
     else:

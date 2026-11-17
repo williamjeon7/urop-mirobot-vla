@@ -55,6 +55,21 @@ class TrialNumberTests(unittest.TestCase):
         self.assertEqual(compact_trials(self.root), [])
         self.assertEqual(self.reserve('blue'), 'T1_blue')
 
+    def test_first_trial_in_empty_folder(self):
+        # 11/17: T31– into a new folder (collect_wide.ps1 -TrialRoot Mirobot_data/W12, --first-trial 31)
+        r = lambda colour: reserve_trial(self.root, colour, say=self.said.append, start=31).name  # noqa: E731
+        self.assertEqual([r('red'), r('green'), r('blue'), r('red')], ['T31_red', 'T31_green', 'T31_blue', 'T32_red'])
+        self.assertEqual(compact_trials(self.root, start=31), [])
+
+    def test_first_trial_leaves_lower_trials_alone(self):
+        self.make('T1_red', 'T3_red', 'T31_red', 'T31_green', 'T33_red', 'T33_green', 'T33_blue')
+        moves = compact_trials(self.root, say=self.said.append, start=31)
+        self.assertEqual([(m['old'], m['new']) for m in moves],
+                         [('T33_blue', 'T32_blue'), ('T33_green', 'T32_green'), ('T33_red', 'T32_red')])
+        self.assertTrue((self.root/'T3_red').is_dir())  # below 31: gap T2 not closed
+        self.assertEqual(next_trial_name(self.root, 'blue', 31), 'T31_blue')
+        self.assertEqual(next_trial_name(self.root, 'green', 31), 'T33_green')
+
     def test_reserve_compacts_first(self):
         self.make('T2_red', 'T2_green', 'T2_blue')
         self.assertEqual(self.reserve('red'), 'T2_red')  # T2 -> T1 first, then a new trial

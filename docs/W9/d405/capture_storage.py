@@ -54,19 +54,20 @@ def trial_numbers(root):
     return found
 
 
-def compact_trials(root, say=print):
+def compact_trials(root, say=print, start=1):
     """Close gaps left by deleted trials: when no T<n>_* folder is left, later trials move down by one.
 
     Only whole trials move, in increasing order, so a target name is always free. layout.json's layout_id
     follows the folder, and each rename is appended to <root>/renumber_history.jsonl. A trial with only
     some colours deleted keeps its number; next_trial_name() fills that colour again.
+    start: numbering begins at T<start>; trials below it are left alone (11/17: T31– in a new week folder).
     """
     import json
     from datetime import datetime
     root = Path(root)
     moves = []
-    found = trial_numbers(root)
-    for new, old in enumerate(sorted(found), start=1):
+    found = {n: c for n, c in trial_numbers(root).items() if n >= start}
+    for new, old in enumerate(sorted(found), start=start):
         if new == old:
             continue
         for colour in sorted(found[old]):
@@ -90,22 +91,22 @@ def compact_trials(root, say=print):
     return moves
 
 
-def next_trial_name(root, colour):
-    """Smallest T<n>_<colour> that does not exist: refills a deleted colour, else the next new trial."""
+def next_trial_name(root, colour, start=1):
+    """Smallest T<n>_<colour> (n >= start) that does not exist: refills a deleted colour, else the next new trial."""
     numbers = trial_numbers(root)
-    n = 1
+    n = start
     while colour in numbers.get(n, ()):
         n += 1
     return f'T{n}_{colour}'
 
 
-def reserve_trial(root, colour, say=print):
-    """Compact deleted trials, then create (atomically) the next T<n>_<colour> folder under root."""
+def reserve_trial(root, colour, say=print, start=1):
+    """Compact deleted trials, then create (atomically) the next T<n>_<colour> folder (n >= start) under root."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    compact_trials(root, say)
+    compact_trials(root, say, start)
     while True:
-        name = next_trial_name(root, colour)
+        name = next_trial_name(root, colour, start)
         n = int(TRIAL_NAME.fullmatch(name).group(1))
         others = sorted(trial_numbers(root).get(n, ()))
         try:

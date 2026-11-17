@@ -16,7 +16,9 @@ param(
     [string]$LayoutsJson = "docs/W11/data/train_layouts_wide.json",
     [string]$Port = "COM6",
     [string]$TrialRoot = "Mirobot_data/W11",
-    # T1–T30 = W11 첫 학습 데이터. 넓은 범위는 T31 부터. 빈 폴더에 따로 모을 때는 1 (11/16 W12 시험 수집 TEST1)
+    # 녹화 번호를 T<FirstTrial> 부터 매긴다 (capture --first-trial). 그보다 작은 번호의 폴더는 건드리지 않는다.
+    # T1–T30 = W11 첫 학습 데이터라 기본 31. 빈 폴더(예: -TrialRoot Mirobot_data/W12)에 넣어도 T31 부터 (11/17).
+    # 1 이면 예전처럼 T1 부터 (11/16 W12 시험 수집 TEST1)
     [int]$FirstTrial = 31
 )
 $ErrorActionPreference = "Stop"
@@ -121,7 +123,7 @@ function Capture($name, $color) {
         "--external-serial", "262422270733",
         "--external-color-profile", "docs/W9/data/calibration/classic_mini_270733.json",
         "--initial-s", "40", "--open-s", "40", "--closed-s", "60", "--gripper-seconds", "1.0",
-        "--port", $Port, "--serial", "262422272124", "--execute", "--trial-root", $TrialRoot)
+        "--port", $Port, "--serial", "262422272124", "--execute", "--trial-root", $TrialRoot, "--first-trial", $FirstTrial)
     Say "$name $color : capture 시작"
     $ErrorActionPreference = "Continue"   # PowerShell 5.1: 파이썬 stderr 한 줄이 Stop 에서 스크립트를 끊는다 (11/15)
     & $Python @cargs | Out-Host   # 함수 반환값($true/$false)에 섞이지 않게
