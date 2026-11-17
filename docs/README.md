@@ -61,13 +61,16 @@ UROP 최소 수행조건 Vision-sensor로 얻어진 이미지를 로봇의 행�
 | W10 | [W10/TRAINING.md](W10/TRAINING.md) | **학습 진행** — 정할 것(라벨 방식·평가용 배치·step 수), 데이터 최신화, 학습 명령, 스텝별·색별 비교 (오프라인은 가능, 실물 성공률은 실행 루프 필요) |
 | W10 | [W10/PUBLIC_RELEASE.md](W10/PUBLIC_RELEASE.md) | **GitHub 공개 전환 계획** — 공개되면 보이는 범위, 찾을 것 일곱 갈래, 공개 방식(히스토리를 다시 써서 새 공개 저장소로, 11/07 결정), 이후 내보내기 방식, 진행 묶음과 정할 것 |
 | W10 | [W10/WORKLOG.md](W10/WORKLOG.md) | **작업 기록** — 시간 순서 목차. 항목마다 왜·한 것·대표 결과·주제 문서 링크 |
-| W11 | [W11/MOTION_SCALE.md](W11/MOTION_SCALE.md) | **위치 배율 계획** — 실물 실행의 `--motion-scale` 을 2배 대신 데이터로 정한다 (측정 전) |
+| W11 | [W11/MOTION_SCALE.md](W11/MOTION_SCALE.md) | **위치 배율** — 실물 실행의 `--motion-scale` 을 2배 대신 데이터로 정하려 한 기록. 측정 k ≈ 1 (b32 1.02, b16 0.91), 실물 1차 최적화는 2 를 고름. 이어서 → W12/MOTION_SCALE_GAP.md |
 | W11 | [W11/AUTO_COLLECT.md](W11/AUTO_COLLECT.md) | **데이터 수집 자동화** — 규칙 기반(학습한 정책 없음)으로 사람 시연과 같은 키 입력을 눌러 집기 녹화(`capture.py --auto`). 방식과 한계, 결정, 설계, W10 시연 90개 측정, 재현 검사, 실물 시험 |
 | W11 | [W11/training_batch16_32.md](W11/training_batch16_32.md) | **batch 16 · 32 학습 결과** (11/12) — 3,000 update 둘 다 정상 종료, 걸린 시간, step · 샘플 수 기준 loss 그림 · 표, GPU 메모리 · 전력. 성능 평가는 아직 |
 | W11 | [W11/BATCH_SIZE.md](W11/BATCH_SIZE.md) | **batch 크기와 학습 시간** (11/12) — GPU당 batch 1 인 근거, accum 은 차례로 계산해 batch 가 2배면 update 시간도 2배, GPU 병렬은 샘플 하나 안에서, 큰 batch 의 이득, 보류한 GPU당 batch 2 시험 |
 | W11 | [W11/EVAL_LAYOUTS.md](W11/EVAL_LAYOUTS.md) | **독립 평가 배치 E1–E5** (11/12) — W10 I1–I5 를 다시 쓰지 않는 이유, 고르는 규칙(학습 배치와 4 cm 이상, 색마다 고르게), 시도한 방법 셋, 빈 곳 최소화로 고른 E1–E5 |
 | W11 | [W11/RUN_TWO_VIEW.md](W11/RUN_TWO_VIEW.md) | **두 카메라 모델 실물 실행** (11/13) — 노트북 연결 프로그램 · 서버에 외부 D405 추가, 학습과 같은 전처리(픽셀 차 0 확인), 노트북 갱신 → 연결 확인 → 배율 → 오프라인 확인 → 15회 순서 |
 | W11 | [W11/WORKLOG.md](W11/WORKLOG.md) | **작업 기록** — 시간 순서 목차 |
+| W12 | [W12/MOTION_SCALE_GAP.md](W12/MOTION_SCALE_GAP.md) | **배율 차이** (11/16, 진행 중) — 측정은 1 인데 실물은 2 로 도는 이유를 기록으로 나누기(A, W10 은 모델·변환 모두 크기를 줄이지 않음)와 실물 짝 비교 계획(B) |
+| W12 | [W12/ROBOT_REMOTE.md](W12/ROBOT_REMOTE.md) | **로봇 노트북 원격 접속** (11/16) — OASYS 역터널 `ssh robot`, 예약 작업 `OasysTunnel` · `EnsureSshd`, sshd 가 사라진 일과 다시 등록 |
+| W12 | [W12/WORKLOG.md](W12/WORKLOG.md) | **작업 기록** — 시간 순서 목차 |
 
 ### 계획 — 왜 이렇게 하는지, 무엇을 기준으로 판단하는지
 
@@ -96,6 +99,7 @@ UROP 최소 수행조건 Vision-sensor로 얻어진 이미지를 로봇의 행�
 | 주차와 무관하게 계속 찾게 되는 절차 | `docs/` |
 | 왜 이렇게 하는지, 판단 기준 | `docs/plan/` |
 | 미팅에서 나온 것 | `docs/meetings/` |
+| 설명을 요청받아 이해 위주로 정리한 것 | `explain/` (docs 밖, 규칙은 [../explain/README.md](../explain/README.md)) |
 
 주차 번호는 `plan/UROP_프로젝트_계획.md` 의 W1~W14 표기를 따른다.
 

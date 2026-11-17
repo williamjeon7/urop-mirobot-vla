@@ -183,6 +183,7 @@ python -m server.replay_network --demo 0 --max-steps 5  # 서버 (드라이런)
 | [docs/MODELS.md](docs/MODELS.md) | 모델 가중치가 필요할 때 |
 | [docs/meetings/](docs/meetings/) | 이번 주에 뭘 하기로 했는지 |
 | `docs/W<주차>/` | 그 주 조사·실험 결과 |
+| [explain/](explain/) | 어떻게 돌아가는지 · 왜 그런지 이해하고 싶을 때 (코드보다 이해 위주 설명) |
 
 새 문서를 만들 때는 `docs/README.md` 의 규칙을 따른다 — 위치, 이름, 머리말, 색인 등록.
 
