@@ -24,7 +24,10 @@ param(
     # 11/17 사용자: 재배치를 이만큼 해도 안 되면 그 배치는 실패로 적고 다음 배치로 (예전: 될 때까지)
     [int]$MaxArrangeTries = 3,
     # 배치를 연달아 이만큼 건너뛰면 전체를 멈춘다 (블록이 매트 밖으로 떨어지는 등 구조적인 문제)
-    [int]$MaxLayoutFailsInRow = 2
+    [int]$MaxLayoutFailsInRow = 2,
+    # 11/18 사용자: 사람이 연구실에서 블록을 배치 좌표대로 놓는다. 재배치(rearrange) 대신 브리지를 켜 두고
+    # <TrialRoot>/place_ok.txt 에 배치 이름이 적히기를 기다렸다가 녹화한다 (원격 채팅이 손목 카메라로 확인한 뒤 적는다)
+    [switch]$ManualPlace
 )
 $ErrorActionPreference = "Stop"
 $env:PYTHONIOENCODING = "utf-8"
@@ -202,6 +205,19 @@ function Calibrate-Cameras {
 function Arrange-Layout($name) {
     # 브리지를 켜고 rearrange 로 블록을 배치에 맞춘 뒤 브리지를 끈다. 실패하면 호밍하고 다시, $MaxArrangeTries 번까지
     # (11/16 사용자: 될 때까지 → 11/17 사용자: 3번 해도 안 되면 실패로 적고 다음 배치로). 결과는 $script:arrangeOk
+    if ($ManualPlace) {
+        Start-Bridge   # 원격에서 손목 · 외부 카메라로 놓인 자리를 재 볼 수 있게. 로봇은 움직이지 않는다
+        $go = Join-Path $TrialRoot "place_ok.txt"
+        Remove-Item $go -ErrorAction SilentlyContinue
+        Write-Log ([ordered]@{ event = "await_placement"; layout = $name; colors = @(Pending $name) })
+        Say "$name : 사람이 블록을 놓기를 기다린다 ($go 에 '$name' 이 적히면 녹화)"
+        while (-not ((Test-Path $go) -and ((Get-Content $go -Raw).Trim() -eq $name))) { Start-Sleep 2 }
+        Remove-Item $go
+        Write-Log ([ordered]@{ event = "placed_by_hand"; layout = $name })
+        $script:arrangeOk = $true
+        Stop-Bridge
+        return
+    }
     Start-Bridge
     $script:arrangeOk = $false
     $last = ""
