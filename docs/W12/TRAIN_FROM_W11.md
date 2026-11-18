@@ -186,6 +186,35 @@ CUDA_VISIBLE_DEVICES=2,3 cosmos-policy/.venv/bin/python -m docs.W9.d405.train --
 - 세션에서 나올 때는 `Ctrl-b d`. 학습은 서버에서 계속 돌아서 노트북을 꺼도 된다
 - 다시 볼 때는 `tmux attach -t w12_A` (또는 `w12_B`). 진행은 로그의 `Iteration` 줄로 본다
 
+#### 진행 보기
+
+tmux 에 들어가지 않고 서버 아무 터미널에서 본다. 모두 읽기만 한다.
+
+```bash
+cd ~/UROP
+O=outputs/cosmos_policy/w9_mirobot
+A=w12_from_w11b32_t31_t51_b32_3000
+B=w12_from_w11b32_t01_t51_b32_3000
+
+# 지금 몇 번째 update 인지, 한 번에 몇 초인지, loss (5 update 마다 한 줄)
+for j in $A $B; do echo "== $j"; tr '\r' '\n' < $O/$j.log | grep iter_speed | tail -1; done
+
+# 로그를 계속 따라 보기 (Ctrl-c 로 나온다. 학습은 안 멈춘다)
+tail -f $O/$A.log | grep --line-buffered -E "iter_speed|Traceback|Error"
+
+# 아직 도는지
+for j in $A $B; do pgrep -f "job-name $j" >/dev/null && echo "$j 실행 중" || echo "$j 멈춤"; done
+
+# GPU (A 는 0,1, B 는 2,3)
+nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader
+
+# 저장된 체크포인트 (1,000 마다 하나)
+ls $O/$A/checkpoints $O/$B/checkpoints
+```
+
+- `iter_speed` 줄의 맨 앞 숫자가 update 번호다. 3,000 이 되면 끝난다
+- 끝난 뒤 `checkpoints` 에 `iter_000003000` 이 있으면 끝까지 간 것이다. 없는데 멈춤이면 로그 끝의 `Traceback` 을 본다
+
 ### 5-4. 결과
 
 | 무엇 | 위치 |
