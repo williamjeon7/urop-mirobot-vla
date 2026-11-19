@@ -141,6 +141,10 @@ def misplaced(found, yaw):
 
 ALIGN_REF_PX = (330.0, 195.0)   # Z 150.72 에서 손가락 바로 아래 블록이 손목 사진에 보이는 곳 (11/15 파랑으로 확인)
 _J = None                        # px / mm, 처음 맞출 때 ±5 mm 움직여 잰다
+# 11/17 밤: 정렬이 13–18 mm 를 고친 곳에서 집다가 블록을 치거나(T38) 빈손으로 9수를 되풀이했다(T47).
+# 손목 측정은 약 2 mm 로 맞으니 10 mm 넘게 고치라면 정렬 쪽을 믿지 않는다.
+ALIGN_MAX_MM = 10.0
+ALIGN_X_MIN = 140.0              # 이 안쪽은 carry 의 B 15° 집기 몫. T38 은 X 133.4 로 고치려다 브리지 하한 133.7 에 막혔다
 
 
 def _blob(color):
@@ -160,7 +164,8 @@ def _blob(color):
 
 def align(color, xy):
     """11/16 사용자: 그리퍼로 블록을 치지 않게. Z 150.72 에서 손목 사진의 블록이 손가락 바로 아래(ALIGN_REF_PX)에
-    오도록 X · Y 를 고친 뒤에만 내려간다. 블록이 안 보이거나 20 mm 넘게 고쳐야 하면 원래 자리를 쓴다."""
+    오도록 X · Y 를 고친 뒤에만 내려간다. 블록이 안 보이거나, ALIGN_MAX_MM 넘게 고쳐야 하거나,
+    X 가 ALIGN_X_MIN 안쪽으로 가면 원래 자리를 쓴다."""
     global _J
     import numpy as np
     x, y = xy
@@ -180,8 +185,9 @@ def align(color, xy):
         if np.hypot(*d) < 1.5:
             break
         x, y = x + float(d[0]), y + float(d[1])
-        if math.dist((x, y), xy) > 20:
-            print(f"    정렬 {color}: 20 mm 넘게 벗어나 원래 자리로 집는다", flush=True)
+        if math.dist((x, y), xy) > ALIGN_MAX_MM or x < ALIGN_X_MIN:
+            print(f"    정렬 {color}: ({x:.1f}, {y:.1f}) 로 {math.dist((x, y), xy):.0f} mm 고치라 함 — 믿지 않고 원래 자리로 집는다",
+                  flush=True)
             return xy
         go([x, y, TURN_Z, 0, 0, 0])
         p = _blob(color)
