@@ -1,0 +1,673 @@
+{
+ "root": "Mirobot_data/W12",
+ "out": "data/hdf5_w12",
+ "views": "two_view",
+ "recordings": 63,
+ "ready": 63,
+ "hdf5_status": {
+  "created": 63
+ },
+ "extra_hdf5": [],
+ "structure": {
+  "files": 63,
+  "episodes": 63,
+  "steps": 19111,
+  "steps_by_suite": {
+   "mirobot_real": 19111
+  },
+  "instructions": [
+   "pick up the blue block on the table",
+   "pick up the green block on the table",
+   "pick up the red block on the table"
+  ]
+ },
+ "by_color": {
+  "red": {
+   "episodes": 21,
+   "steps": 6490
+  },
+  "green": {
+   "episodes": 21,
+   "steps": 6400
+  },
+  "blue": {
+   "episodes": 21,
+   "steps": 6221
+  }
+ },
+ "follow_mm_mean": 3.481876946015564,
+ "follow_mm_max": 6.158894524359191,
+ "excluded": {},
+ "episodes": [
+  {
+   "episode": "T31_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 391,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T31_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.494168902928033,
+   "follow_mm_max": 5.9563848839422615,
+   "follow_deg_max": 0.3244691532771176
+  },
+  {
+   "episode": "T31_green",
+   "color": "green",
+   "status": "created",
+   "steps": 323,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T31_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4791901409840724,
+   "follow_mm_max": 5.736603568651914,
+   "follow_deg_max": 0.33286762853511265
+  },
+  {
+   "episode": "T31_red",
+   "color": "red",
+   "status": "created",
+   "steps": 247,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T31_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.287697507145738,
+   "follow_mm_max": 5.052047750259651,
+   "follow_deg_max": 0.324839487407201
+  },
+  {
+   "episode": "T32_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 327,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T32_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5360850927478316,
+   "follow_mm_max": 5.948509201565046,
+   "follow_deg_max": 0.2663363622936683
+  },
+  {
+   "episode": "T32_green",
+   "color": "green",
+   "status": "created",
+   "steps": 254,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T32_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3666959766050533,
+   "follow_mm_max": 5.3689532990363515,
+   "follow_deg_max": 0.2997225289974818
+  },
+  {
+   "episode": "T32_red",
+   "color": "red",
+   "status": "created",
+   "steps": 319,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T32_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5946170140813734,
+   "follow_mm_max": 5.816737114641015,
+   "follow_deg_max": 0.36544055370877404
+  },
+  {
+   "episode": "T33_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 266,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T33_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.39786687271859,
+   "follow_mm_max": 5.254576282591696,
+   "follow_deg_max": 0.315317407445516
+  },
+  {
+   "episode": "T33_green",
+   "color": "green",
+   "status": "created",
+   "steps": 395,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T33_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5777430388627187,
+   "follow_mm_max": 5.597646666327438,
+   "follow_deg_max": 0.3287918606416094
+  },
+  {
+   "episode": "T33_red",
+   "color": "red",
+   "status": "created",
+   "steps": 315,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T33_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5091192566784137,
+   "follow_mm_max": 5.3601828189823255,
+   "follow_deg_max": 0.3904210007159273
+  },
+  {
+   "episode": "T34_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 272,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T34_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.404012712601949,
+   "follow_mm_max": 5.844202672245137,
+   "follow_deg_max": 0.31344979739946227
+  },
+  {
+   "episode": "T34_green",
+   "color": "green",
+   "status": "created",
+   "steps": 358,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T34_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5156368541154754,
+   "follow_mm_max": 5.520267608887898,
+   "follow_deg_max": 0.307583340200737
+  },
+  {
+   "episode": "T34_red",
+   "color": "red",
+   "status": "created",
+   "steps": 271,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T34_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.373397995958284,
+   "follow_mm_max": 5.981792492024962,
+   "follow_deg_max": 0.29220038115769525
+  },
+  {
+   "episode": "T35_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 275,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T35_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.321183686940668,
+   "follow_mm_max": 5.226789331435466,
+   "follow_deg_max": 0.3014609261126685
+  },
+  {
+   "episode": "T35_green",
+   "color": "green",
+   "status": "created",
+   "steps": 331,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T35_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.606913867710674,
+   "follow_mm_max": 5.480434895242202,
+   "follow_deg_max": 0.39768981609712395
+  },
+  {
+   "episode": "T35_red",
+   "color": "red",
+   "status": "created",
+   "steps": 395,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T35_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.532261162034191,
+   "follow_mm_max": 5.704954350461438,
+   "follow_deg_max": 0.3089873982663499
+  },
+  {
+   "episode": "T36_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 308,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T36_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5441893544036187,
+   "follow_mm_max": 5.483412826852872,
+   "follow_deg_max": 0.38438363766191014
+  },
+  {
+   "episode": "T36_green",
+   "color": "green",
+   "status": "created",
+   "steps": 274,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T36_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3153995884782326,
+   "follow_mm_max": 5.258102202160451,
+   "follow_deg_max": 0.3244699783418964
+  },
+  {
+   "episode": "T36_red",
+   "color": "red",
+   "status": "created",
+   "steps": 319,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T36_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.522484704725606,
+   "follow_mm_max": 5.511710276262527,
+   "follow_deg_max": 0.26829738778859075
+  },
+  {
+   "episode": "T37_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 256,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T37_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.468588407988098,
+   "follow_mm_max": 5.19740834085728,
+   "follow_deg_max": 0.3020792548184479
+  },
+  {
+   "episode": "T37_green",
+   "color": "green",
+   "status": "created",
+   "steps": 303,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T37_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5701655900883438,
+   "follow_mm_max": 5.744913170013613,
+   "follow_deg_max": 0.3700867195256547
+  },
+  {
+   "episode": "T37_red",
+   "color": "red",
+   "status": "created",
+   "steps": 353,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T37_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4631219861418936,
+   "follow_mm_max": 5.910722962133446,
+   "follow_deg_max": 0.3091715724747321
+  },
+  {
+   "episode": "T38_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 296,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T38_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4948832183553966,
+   "follow_mm_max": 6.158894524359191,
+   "follow_deg_max": 0.3725361165041012
+  },
+  {
+   "episode": "T38_green",
+   "color": "green",
+   "status": "created",
+   "steps": 300,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T38_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.537984054716741,
+   "follow_mm_max": 5.333341574223709,
+   "follow_deg_max": 0.3263881427647511
+  },
+  {
+   "episode": "T38_red",
+   "color": "red",
+   "status": "created",
+   "steps": 325,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T38_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5343265850103145,
+   "follow_mm_max": 5.620804542712243,
+   "follow_deg_max": 0.3091320641165059
+  },
+  {
+   "episode": "T39_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 331,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T39_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5957873269954135,
+   "follow_mm_max": 5.630444974749863,
+   "follow_deg_max": 0.36638722867374574
+  },
+  {
+   "episode": "T39_green",
+   "color": "green",
+   "status": "created",
+   "steps": 337,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T39_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5409732334609347,
+   "follow_mm_max": 5.379205266368917,
+   "follow_deg_max": 0.3310264439360675
+  },
+  {
+   "episode": "T39_red",
+   "color": "red",
+   "status": "created",
+   "steps": 244,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T39_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.464966021505367,
+   "follow_mm_max": 5.5332716523570316,
+   "follow_deg_max": 0.2719594177846288
+  },
+  {
+   "episode": "T40_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 269,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T40_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.523964625878523,
+   "follow_mm_max": 5.311447775527981,
+   "follow_deg_max": 0.325376846017874
+  },
+  {
+   "episode": "T40_green",
+   "color": "green",
+   "status": "created",
+   "steps": 317,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T40_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.6732394345122414,
+   "follow_mm_max": 5.541521473684237,
+   "follow_deg_max": 0.2679861818409576
+  },
+  {
+   "episode": "T40_red",
+   "color": "red",
+   "status": "created",
+   "steps": 322,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T40_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4230000170835386,
+   "follow_mm_max": 5.648710594286552,
+   "follow_deg_max": 0.3144801170410093
+  },
+  {
+   "episode": "T41_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 303,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T41_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4349739360495914,
+   "follow_mm_max": 5.353686817441721,
+   "follow_deg_max": 0.27548159660958443
+  },
+  {
+   "episode": "T41_green",
+   "color": "green",
+   "status": "created",
+   "steps": 312,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T41_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.603495943446568,
+   "follow_mm_max": 5.574369329979105,
+   "follow_deg_max": 0.3042717665343385
+  },
+  {
+   "episode": "T41_red",
+   "color": "red",
+   "status": "created",
+   "steps": 264,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T41_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2987742579177923,
+   "follow_mm_max": 5.269469426494138,
+   "follow_deg_max": 0.2932792680911501
+  },
+  {
+   "episode": "T42_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 373,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T42_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5900794794898574,
+   "follow_mm_max": 5.404748264557683,
+   "follow_deg_max": 0.2974114887099353
+  },
+  {
+   "episode": "T42_green",
+   "color": "green",
+   "status": "created",
+   "steps": 286,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T42_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3834384586311828,
+   "follow_mm_max": 5.213681565481982,
+   "follow_deg_max": 0.3151706435705392
+  },
+  {
+   "episode": "T42_red",
+   "color": "red",
+   "status": "created",
+   "steps": 298,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T42_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5278424456356285,
+   "follow_mm_max": 5.459788876900877,
+   "follow_deg_max": 0.3462764914861596
+  },
+  {
+   "episode": "T43_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 276,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T43_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.386837240721765,
+   "follow_mm_max": 5.3856420215490255,
+   "follow_deg_max": 0.31042485647197926
+  },
+  {
+   "episode": "T43_green",
+   "color": "green",
+   "status": "created",
+   "steps": 364,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T43_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5534755819073154,
+   "follow_mm_max": 5.746850178816017,
+   "follow_deg_max": 0.2612262655048589
+  },
+  {
+   "episode": "T43_red",
+   "color": "red",
+   "status": "created",
+   "steps": 295,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T43_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5370261469692914,
+   "follow_mm_max": 5.741381161825394,
+   "follow_deg_max": 0.2918750029698016
+  },
+  {
+   "episode": "T44_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 282,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T44_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.508146518299357,
+   "follow_mm_max": 5.392228747319296,
+   "follow_deg_max": 0.34800394854265115
+  },
+  {
+   "episode": "T44_green",
+   "color": "green",
+   "status": "created",
+   "steps": 254,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T44_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3752596903186576,
+   "follow_mm_max": 5.566223397453671,
+   "follow_deg_max": 0.2930128592939868
+  },
+  {
+   "episode": "T44_red",
+   "color": "red",
+   "status": "created",
+   "steps": 337,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T44_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.667252495527755,
+   "follow_mm_max": 5.724796614789462,
+   "follow_deg_max": 0.39514809754388786
+  },
+  {
+   "episode": "T45_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 267,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T45_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3651684185590196,
+   "follow_mm_max": 5.372841243112869,
+   "follow_deg_max": 0.27393683080867487
+  },
+  {
+   "episode": "T45_green",
+   "color": "green",
+   "status": "created",
+   "steps": 266,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T45_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3410857260532203,
+   "follow_mm_max": 5.141201284512309,
+   "follow_deg_max": 0.29550736525097704
+  },
+  {
+   "episode": "T45_red",
+   "color": "red",
+   "status": "created",
+   "steps": 290,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T45_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3477342525730873,
+   "follow_mm_max": 5.575617020891524,
+   "follow_deg_max": 0.2979403412726288
+  },
+  {
+   "episode": "T46_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 314,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T46_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.416246011966046,
+   "follow_mm_max": 5.06220548683809,
+   "follow_deg_max": 0.31682236109179085
+  },
+  {
+   "episode": "T46_green",
+   "color": "green",
+   "status": "created",
+   "steps": 268,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T46_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.44520327290067,
+   "follow_mm_max": 5.150412110725232,
+   "follow_deg_max": 0.3128131942687776
+  },
+  {
+   "episode": "T46_red",
+   "color": "red",
+   "status": "created",
+   "steps": 283,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T46_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4541964461784223,
+   "follow_mm_max": 5.480559527169985,
+   "follow_deg_max": 0.3320595041831579
+  },
+  {
+   "episode": "T47_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 257,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T47_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2886648671394063,
+   "follow_mm_max": 5.033226320504382,
+   "follow_deg_max": 0.3075246713692767
+  },
+  {
+   "episode": "T47_green",
+   "color": "green",
+   "status": "created",
+   "steps": 310,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T47_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5724086007985694,
+   "follow_mm_max": 5.065340758784363,
+   "follow_deg_max": 0.33182577139150227
+  },
+  {
+   "episode": "T47_red",
+   "color": "red",
+   "status": "created",
+   "steps": 315,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T47_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5597005408452245,
+   "follow_mm_max": 5.435007560252928,
+   "follow_deg_max": 0.30431077328296974
+  },
+  {
+   "episode": "T48_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 339,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T48_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5381509676203913,
+   "follow_mm_max": 5.759146483812245,
+   "follow_deg_max": 0.31985842198838177
+  },
+  {
+   "episode": "T48_green",
+   "color": "green",
+   "status": "created",
+   "steps": 278,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T48_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.310224596731366,
+   "follow_mm_max": 5.490936910514027,
+   "follow_deg_max": 0.33271293051871537
+  },
+  {
+   "episode": "T48_red",
+   "color": "red",
+   "status": "created",
+   "steps": 312,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T48_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5066353621516586,
+   "follow_mm_max": 5.65999791630313,
+   "follow_deg_max": 0.33668139275800846
+  },
+  {
+   "episode": "T49_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 291,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T49_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4947758103393007,
+   "follow_mm_max": 5.140665732792682,
+   "follow_deg_max": 0.3228028855638108
+  },
+  {
+   "episode": "T49_green",
+   "color": "green",
+   "status": "created",
+   "steps": 271,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T49_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.562325294848593,
+   "follow_mm_max": 5.427081357267047,
+   "follow_deg_max": 0.2664891208092596
+  },
+  {
+   "episode": "T49_red",
+   "color": "red",
+   "status": "created",
+   "steps": 364,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T49_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5689670065771377,
+   "follow_mm_max": 5.566108881253141,
+   "follow_deg_max": 0.3156439171790301
+  },
+  {
+   "episode": "T50_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 270,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T50_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.374921774290788,
+   "follow_mm_max": 5.035123693056366,
+   "follow_deg_max": 0.3077142937789444
+  },
+  {
+   "episode": "T50_green",
+   "color": "green",
+   "status": "created",
+   "steps": 248,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T50_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.574504963125516,
+   "follow_mm_max": 5.726844882116829,
+   "follow_deg_max": 0.27342004984223434
+  },
+  {
+   "episode": "T50_red",
+   "color": "red",
+   "status": "created",
+   "steps": 336,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T50_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.515971246291958,
+   "follow_mm_max": 6.007356470874759,
+   "follow_deg_max": 0.2674165411246891
+  },
+  {
+   "episode": "T51_blue",
+   "color": "blue",
+   "status": "created",
+   "steps": 258,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T51_blue_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2670772138305653,
+   "follow_mm_max": 5.312009355645416,
+   "follow_deg_max": 0.3517381202630914
+  },
+  {
+   "episode": "T51_green",
+   "color": "green",
+   "status": "created",
+   "steps": 351,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T51_green_SCENE1_pick_up_the_green_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4744991903837557,
+   "follow_mm_max": 5.271583413186129,
+   "follow_deg_max": 0.26816603555335594
+  },
+  {
+   "episode": "T51_red",
+   "color": "red",
+   "status": "created",
+   "steps": 286,
+   "path": "data/hdf5_w12/mirobot_real/MIROBOT_T51_red_SCENE1_pick_up_the_red_block_on_the_table_demo.hdf5",
+   "follow_mm_mean": 3.370535198174843,
+   "follow_mm_max": 5.537900788753736,
+   "follow_deg_max": 0.2875233336814644
+  }
+ ]
+}
