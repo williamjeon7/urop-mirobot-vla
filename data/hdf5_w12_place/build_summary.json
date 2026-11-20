@@ -1,0 +1,648 @@
+{
+ "root": "Mirobot_data\\W12\\PLACE",
+ "out": "data\\hdf5_w12_place",
+ "views": "two_view",
+ "instruction": "put the {target} block in the center of the table",
+ "t5_checked": false,
+ "max_frame_ms": 70.0,
+ "allow_frame_ms": {},
+ "recordings": 60,
+ "ready": 60,
+ "hdf5_status": {
+  "existing": 59,
+  "created": 1
+ },
+ "extra_hdf5": [],
+ "structure": {
+  "files": 60,
+  "episodes": 60,
+  "steps": 35264,
+  "steps_by_suite": {
+   "mirobot_real": 35264
+  },
+  "instructions": [
+   "put the blue block in the center of the table",
+   "put the green block in the center of the table",
+   "put the red block in the center of the table"
+  ]
+ },
+ "by_color": {
+  "red": {
+   "episodes": 20,
+   "steps": 11691
+  },
+  "green": {
+   "episodes": 20,
+   "steps": 11688
+  },
+  "blue": {
+   "episodes": 20,
+   "steps": 11885
+  }
+ },
+ "follow_mm_mean": 3.3690021741758156,
+ "follow_mm_max": 6.0148110466536755,
+ "excluded": {},
+ "episodes": [
+  {
+   "episode": "T10_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 556,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T10_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2578308169451624,
+   "follow_mm_max": 5.341683535496402,
+   "follow_deg_max": 0.32264755091124153
+  },
+  {
+   "episode": "T10_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 669,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T10_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4837393251728415,
+   "follow_mm_max": 5.563782399498988,
+   "follow_deg_max": 0.30016356868750343
+  },
+  {
+   "episode": "T10_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 521,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T10_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2438586143990373,
+   "follow_mm_max": 5.445009245399728,
+   "follow_deg_max": 0.2916194090978126
+  },
+  {
+   "episode": "T11_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 527,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T11_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.320349693241997,
+   "follow_mm_max": 5.606709377152501,
+   "follow_deg_max": 0.3014395492613059
+  },
+  {
+   "episode": "T11_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 585,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T11_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.341963643823266,
+   "follow_mm_max": 5.644131575424874,
+   "follow_deg_max": 0.3168976141604692
+  },
+  {
+   "episode": "T11_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 586,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T11_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3747597054535623,
+   "follow_mm_max": 5.729335633761399,
+   "follow_deg_max": 0.34447291401393554
+  },
+  {
+   "episode": "T12_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 625,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T12_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.369407930931586,
+   "follow_mm_max": 5.756754345752192,
+   "follow_deg_max": 0.26844857032197733
+  },
+  {
+   "episode": "T12_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 482,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T12_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.18714435711841,
+   "follow_mm_max": 5.121802474639761,
+   "follow_deg_max": 0.3092061764709866
+  },
+  {
+   "episode": "T12_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 612,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T12_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4109327229011397,
+   "follow_mm_max": 5.701451184073718,
+   "follow_deg_max": 0.3619020300772488
+  },
+  {
+   "episode": "T13_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 671,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T13_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.52658339943054,
+   "follow_mm_max": 5.463647917151867,
+   "follow_deg_max": 0.35713418633302896
+  },
+  {
+   "episode": "T13_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 627,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T13_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4367196569473215,
+   "follow_mm_max": 5.632588261243151,
+   "follow_deg_max": 0.37417106539492584
+  },
+  {
+   "episode": "T13_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 564,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T13_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2914203007241687,
+   "follow_mm_max": 5.564528718648825,
+   "follow_deg_max": 0.3278302109400006
+  },
+  {
+   "episode": "T14_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 637,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T14_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4359441159383755,
+   "follow_mm_max": 5.295699024448897,
+   "follow_deg_max": 0.34613175854980294
+  },
+  {
+   "episode": "T14_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 553,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T14_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3402331706816843,
+   "follow_mm_max": 5.774204620197662,
+   "follow_deg_max": 0.31602073410416004
+  },
+  {
+   "episode": "T14_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 514,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T14_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.192472221790124,
+   "follow_mm_max": 5.3305710315255705,
+   "follow_deg_max": 0.3225688666256453
+  },
+  {
+   "episode": "T15_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 533,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T15_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.289650209126304,
+   "follow_mm_max": 6.0148110466536755,
+   "follow_deg_max": 0.3370598458949006
+  },
+  {
+   "episode": "T15_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 507,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T15_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.236087092028694,
+   "follow_mm_max": 5.718727053384052,
+   "follow_deg_max": 0.3323133505009432
+  },
+  {
+   "episode": "T15_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 653,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T15_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4170233394981984,
+   "follow_mm_max": 5.585671262130137,
+   "follow_deg_max": 0.347008843484243
+  },
+  {
+   "episode": "T16_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 550,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T16_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.35043078812768,
+   "follow_mm_max": 5.378162740596091,
+   "follow_deg_max": 0.3631470727266898
+  },
+  {
+   "episode": "T16_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 591,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T16_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3719326796028524,
+   "follow_mm_max": 5.599359144045537,
+   "follow_deg_max": 0.32607363110687876
+  },
+  {
+   "episode": "T16_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 511,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T16_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2051405624942246,
+   "follow_mm_max": 5.148917722484334,
+   "follow_deg_max": 0.31479144242452956
+  },
+  {
+   "episode": "T17_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 613,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T17_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.371192509672814,
+   "follow_mm_max": 5.332949392605529,
+   "follow_deg_max": 0.35816730897348026
+  },
+  {
+   "episode": "T17_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 595,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T17_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.282794351633131,
+   "follow_mm_max": 5.231498633393589,
+   "follow_deg_max": 0.27314001253541226
+  },
+  {
+   "episode": "T17_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 683,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T17_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.441373030480147,
+   "follow_mm_max": 5.915961807887572,
+   "follow_deg_max": 0.2703127954180698
+  },
+  {
+   "episode": "T18_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 684,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T18_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.405813259240413,
+   "follow_mm_max": 5.3464502098448135,
+   "follow_deg_max": 0.3268932124212049
+  },
+  {
+   "episode": "T18_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 648,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T18_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.43411578431011,
+   "follow_mm_max": 5.676857236218484,
+   "follow_deg_max": 0.38899001772258096
+  },
+  {
+   "episode": "T18_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 588,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T18_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.279932943705725,
+   "follow_mm_max": 5.014497923972582,
+   "follow_deg_max": 0.2726319347240213
+  },
+  {
+   "episode": "T19_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 588,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T19_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.401421727085439,
+   "follow_mm_max": 5.55731433043006,
+   "follow_deg_max": 0.33898294160619846
+  },
+  {
+   "episode": "T19_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 698,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T19_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5137150039734735,
+   "follow_mm_max": 5.961200163633272,
+   "follow_deg_max": 0.33323557315799995
+  },
+  {
+   "episode": "T19_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 539,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T19_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2807885841338513,
+   "follow_mm_max": 5.957050870802356,
+   "follow_deg_max": 0.28158303876182034
+  },
+  {
+   "episode": "T1_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 550,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T1_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.238585165886012,
+   "follow_mm_max": 5.299105610044022,
+   "follow_deg_max": 0.32228297412738666
+  },
+  {
+   "episode": "T1_green",
+   "color": "green",
+   "status": "created",
+   "steps": 617,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T1_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4070427887670585,
+   "follow_mm_max": 5.359711469866352,
+   "follow_deg_max": 0.3704344847134588
+  },
+  {
+   "episode": "T1_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 625,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T1_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3878131755362237,
+   "follow_mm_max": 5.587566224340233,
+   "follow_deg_max": 0.340460441656995
+  },
+  {
+   "episode": "T20_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 629,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T20_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4372558975495413,
+   "follow_mm_max": 5.991953050468334,
+   "follow_deg_max": 0.29834459599774493
+  },
+  {
+   "episode": "T20_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 511,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T20_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4023960951721826,
+   "follow_mm_max": 5.70755446705659,
+   "follow_deg_max": 0.31073304427290843
+  },
+  {
+   "episode": "T20_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 635,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T20_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.426673412687318,
+   "follow_mm_max": 5.5059714178465535,
+   "follow_deg_max": 0.3369843605443352
+  },
+  {
+   "episode": "T2_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 719,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T2_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4659755523506606,
+   "follow_mm_max": 5.351928779056693,
+   "follow_deg_max": 0.3340993580371863
+  },
+  {
+   "episode": "T2_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 565,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T2_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3662031742932013,
+   "follow_mm_max": 5.992453475382906,
+   "follow_deg_max": 0.26593578576574156
+  },
+  {
+   "episode": "T2_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 642,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T2_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5021512140135846,
+   "follow_mm_max": 5.955051880709387,
+   "follow_deg_max": 0.35931621404581615
+  },
+  {
+   "episode": "T3_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 632,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T3_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3424381610152287,
+   "follow_mm_max": 5.504629308390613,
+   "follow_deg_max": 0.31951833677208613
+  },
+  {
+   "episode": "T3_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 483,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T3_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2041232914137474,
+   "follow_mm_max": 5.696220978949445,
+   "follow_deg_max": 0.31676599567319713
+  },
+  {
+   "episode": "T3_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 590,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T3_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.504873762154117,
+   "follow_mm_max": 5.7609804928945,
+   "follow_deg_max": 0.38889063273318564
+  },
+  {
+   "episode": "T4_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 655,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T4_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5112590166091753,
+   "follow_mm_max": 5.780855155934037,
+   "follow_deg_max": 0.37701888750646867
+  },
+  {
+   "episode": "T4_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 534,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T4_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.309747293439479,
+   "follow_mm_max": 5.833225235745131,
+   "follow_deg_max": 0.31350697289034524
+  },
+  {
+   "episode": "T4_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 672,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T4_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.480019178488847,
+   "follow_mm_max": 5.526980993972982,
+   "follow_deg_max": 0.34074258152288556
+  },
+  {
+   "episode": "T5_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 524,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T5_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.297582002031295,
+   "follow_mm_max": 5.965361618543868,
+   "follow_deg_max": 0.30431848672555273
+  },
+  {
+   "episode": "T5_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 659,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T5_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.484352596590563,
+   "follow_mm_max": 5.546890152947075,
+   "follow_deg_max": 0.3896762217590664
+  },
+  {
+   "episode": "T5_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 608,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T5_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.475077342594037,
+   "follow_mm_max": 5.460731977573362,
+   "follow_deg_max": 0.27723278487940284
+  },
+  {
+   "episode": "T6_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 508,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T6_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2223944838118666,
+   "follow_mm_max": 5.378487527544754,
+   "follow_deg_max": 0.316963856442999
+  },
+  {
+   "episode": "T6_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 646,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T6_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.5097641808415383,
+   "follow_mm_max": 5.836022403535234,
+   "follow_deg_max": 0.387827170752504
+  },
+  {
+   "episode": "T6_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 542,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T6_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.354406405535064,
+   "follow_mm_max": 5.497209901784227,
+   "follow_deg_max": 0.3257785543539599
+  },
+  {
+   "episode": "T7_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 456,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T7_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.328403297193875,
+   "follow_mm_max": 5.4923523362501045,
+   "follow_deg_max": 0.3064674384194846
+  },
+  {
+   "episode": "T7_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 516,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T7_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.311952286857358,
+   "follow_mm_max": 5.945124367157856,
+   "follow_deg_max": 0.28810695195416813
+  },
+  {
+   "episode": "T7_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 576,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T7_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.4199596819652567,
+   "follow_mm_max": 5.797486847634245,
+   "follow_deg_max": 0.30837818356468916
+  },
+  {
+   "episode": "T8_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 572,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T8_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.328838657434373,
+   "follow_mm_max": 5.487194740993249,
+   "follow_deg_max": 0.33729026154541375
+  },
+  {
+   "episode": "T8_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 627,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T8_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.3764486930737116,
+   "follow_mm_max": 5.364399803975819,
+   "follow_deg_max": 0.3125428096230422
+  },
+  {
+   "episode": "T8_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 480,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T8_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.115888111940332,
+   "follow_mm_max": 5.273534587157938,
+   "follow_deg_max": 0.29515041231412
+  },
+  {
+   "episode": "T9_blue",
+   "color": "blue",
+   "status": "existing",
+   "steps": 656,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T9_blue_SCENE1_put_the_blue_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.401136216249465,
+   "follow_mm_max": 5.2340249130354435,
+   "follow_deg_max": 0.2700558876110645
+  },
+  {
+   "episode": "T9_green",
+   "color": "green",
+   "status": "existing",
+   "steps": 575,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T9_green_SCENE1_put_the_green_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.293812832681074,
+   "follow_mm_max": 5.718569734843531,
+   "follow_deg_max": 0.29164792909796344
+  },
+  {
+   "episode": "T9_red",
+   "color": "red",
+   "status": "existing",
+   "steps": 550,
+   "path": "data\\hdf5_w12_place\\mirobot_real\\MIROBOT_T9_red_SCENE1_put_the_red_block_in_the_center_of_the_table_demo.hdf5",
+   "follow_mm_mean": 3.2389671554085324,
+   "follow_mm_max": 5.404399090632744,
+   "follow_deg_max": 0.35329986940703095
+  }
+ ]
+}
