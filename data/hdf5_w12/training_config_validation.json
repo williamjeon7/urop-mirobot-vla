@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "source": "actual Cosmos load_config runtime values",
+  "observation_mode": "two_view",
+  "state_t": 9,
+  "conditioning_frames": 4,
+  "chunk_duration": 33,
+  "fsdp_shard_size": 2,
+  "third_person_input": true,
+  "max_iter": 3000,
+  "data_dir": "~/UROP/data/hdf5_w12",
+  "t5_path": "~/UROP/data/hdf5_w12/t5_embeddings.pkl",
+  "model_checkpoint": "~/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt",
+  "output_dir": "~/UROP/outputs/cosmos_policy/w9_mirobot/w12_from_w11b32_t31_t51_b32_3000"
+}
