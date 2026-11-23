@@ -26,6 +26,14 @@ for f in build_summary.json external_color_profile.json dataset_statistics.json 
 done
 curl -s -m 5 --noproxy '*' http://127.0.0.1:8891/health | grep -q '"fault": *""' \
   || { echo "브리지 응답이 없거나 fault 상태다 — ssh robot \"Start-ScheduledTask -TaskName MirobotBridge\" 뒤 다시"; exit 1; }
+# 관측(사진 두 장, 약 1.15 MB) 왕복 시간 확인. 실행 코드는 사진 나이 + 왕복이 0.5 s 를 넘으면 오래된 사진으로 보고 멈춘다
+# (server/policy_client.py max_frame_age_s). 11/23 10:00 두 회가 이것으로 failed — 주말 새벽 중앙값 0.16 s, 그때 1.4–2.3 s.
+# 읽기만 하는 요청이라 로봇은 움직이지 않는다. MAX_OBS_S 로 기준을 바꿀 수 있다.
+times=$(for i in 1 2 3; do curl -s -m 10 --noproxy '*' -o /dev/null -w '%{time_total}\n' http://127.0.0.1:8891/observation; done | sort -n)
+med=$(echo "$times" | sed -n 2p)
+echo "관측 왕복 $(echo $times | tr ' ' '/') s (가운데 값 $med s, 기준 ${MAX_OBS_S:-0.4} s)"
+awk -v m="$med" -v t="${MAX_OBS_S:-0.4}" 'BEGIN { exit !(m != "" && m <= t) }' \
+  || { echo "서버 ↔ 노트북 전송이 느리다 — 실행하면 'observation is stale' 로 멈춘다. 노트북 유선 랜을 꽂거나 망이 빨라진 뒤 다시"; exit 1; }
 mkdir -p "$ROOT/model$M"
 echo "== 모델 $M ($J) | 목표 $C | 배치 $LAYOUT | $(date '+%F %T')"
 start=$(date +%s)
