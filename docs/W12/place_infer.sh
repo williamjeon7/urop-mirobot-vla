@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 석환 놓기 모델 실물 추론 한 번 (사람이 블록을 놓고 부른다). **로봇이 움직인다.** 서버 OASYS 에서, 노트북 브리지가 켜져 있어야 한다.
-#   bash docs/W12/place_infer.sh <모델 1|2> <red|green|blue> [배치 이름, 예: P21]
+#   bash docs/W12/place_infer.sh <모델 1|2> <red|green|blue> [기록용 이름표, 예: 회 번호 1 — 실행에는 영향 없음]
 #   모델 1 = 학습 1: LIBERO → 놓기 60개 (w12_place_t01_t20_two_view_b32_3000)
 #   모델 2 = 학습 2: W11 b32(집기 90개) → 놓기 60개 (w12_from_w11b32_place60_b32_3000)
 # 두 모델은 체크포인트(3000)와 데이터 폴더만 다르고 실행 설정은 같다 (W11 b32 실물 평가 설정, docs/W11/remote_eval/eval_episode.sh).
@@ -8,7 +8,7 @@
 # 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 홀수 배치는 1 → 2, 짝수 배치는 2 → 1. 사이에 블록을 원래 자리로 다시 놓는다.
 # 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
 # 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
-# 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/TRAIN_PLACE.md 6절에 적는다.
+# 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/PLACE_EVAL_sh(11-23).md 3절에 적는다.
 set -uo pipefail
 M=${1:-}; C=${2:-}; LAYOUT=${3:--}
 case "$M" in
