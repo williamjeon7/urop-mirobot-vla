@@ -4,6 +4,7 @@
 #   모델 1 = 학습 1: LIBERO → 놓기 60개 (w12_place_t01_t20_two_view_b32_3000)
 #   모델 2 = 학습 2: W11 b32(집기 90개) → 놓기 60개 (w12_from_w11b32_place60_b32_3000)
 # 두 모델은 체크포인트(3000)와 데이터 폴더만 다르고 실행 설정은 같다 (W11 b32 실물 평가 설정, docs/W11/remote_eval/eval_episode.sh).
+# GPU 는 3번 (사용자 11/23), GPU=<번호> 로 바꿀 수 있다.
 # 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 홀수 배치는 1 → 2, 짝수 배치는 2 → 1. 사이에 블록을 원래 자리로 다시 놓는다.
 # 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
 # 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
@@ -28,7 +29,7 @@ curl -s -m 5 --noproxy '*' http://127.0.0.1:8891/health | grep -q '"fault": *""'
 mkdir -p "$ROOT/model$M"
 echo "== 모델 $M ($J) | 목표 $C | 배치 $LAYOUT | $(date '+%F %T')"
 start=$(date +%s)
-CUDA_VISIBLE_DEVICES=${GPU:-2} NO_BROWSER=1 bash tools/run_mirobot_local.sh --remote --execute \
+CUDA_VISIBLE_DEVICES=${GPU:-3} NO_BROWSER=1 bash tools/run_mirobot_local.sh --remote --execute \
   --task place --color "$C" --checkpoint "$CKPT" --data-dir "$D" \
   --open-loop-steps 16 --denoising-steps 3 --motion-scale 2 \
   --max-step-mm 24 --reach-by-height --max-radius 301 \
