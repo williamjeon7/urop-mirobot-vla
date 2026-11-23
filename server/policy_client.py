@@ -36,6 +36,9 @@ class PolicyClient:
         self.max_rtt_s = float(rtt) if rtt else None
         if self.max_rtt_s is not None and not (math.isfinite(self.max_rtt_s) and self.max_rtt_s > 0):
             raise ValueError("MIROBOT_MAX_RTT_S must be finite positive seconds")
+        budget = os.environ.get("MIROBOT_RETRY_BUDGET_S", "")
+        if budget:  # same slow link: keep re-reading a late observation for this long (default RETRY_BUDGET_S)
+            self.RETRY_BUDGET_S = float(budget)
         self.token = token if token is not None else os.environ.get("MIROBOT_POLICY_TOKEN")
 
     def _request(self, path, payload=None, timeout_s=None):

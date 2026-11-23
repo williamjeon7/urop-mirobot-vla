@@ -35,7 +35,13 @@ curl -s -m 5 --noproxy '*' http://127.0.0.1:8891/health | grep -q '"fault": *""'
 # 관측(사진 두 장, 약 1.15 MB) 왕복이 원래는 사진 나이와 합쳐 0.5 s 안이어야 해서 11/23 10:00 두 회가 'stale' 로 멈췄다
 # (주말 새벽 중앙값 0.16 s, 그때 1.4–2.5 s). MIROBOT_MAX_RTT_S 를 주면 server/policy_client.py 가 전송 시간을 따로 본다.
 # 사진 나이 0.5 s · 사진-상태 시각 차 0.15 s 검사는 그대로이고, 관측은 로봇이 멈춘(Idle) 뒤에 받는다.
-export MIROBOT_MAX_RTT_S=${MAX_RTT_S:-4}
+export MIROBOT_MAX_RTT_S=${MAX_RTT_S:-10}
+# 11/23 4회: 왕복이 1.4 → 2.7 → 3.4 s 로 늘다가 4 s 를 넘어, 15 s 동안 세 번 다시 받고도 첫 동작에서 멈췄다.
+# 몇 분씩 느려지는 구간을 버티게 전송 한도 10 s, 다시 받는 시간 60 s.
+export MIROBOT_RETRY_BUDGET_S=${RETRY_BUDGET_S:-60}
+# 영상은 노트북 policy_recordings/<노트북 이름>/ 에만 둔다 (사용자 11/23: 회마다 약 250 MB 를 받지 않는다).
+# 받으려면 VIDEO_DOWNLOAD=1. 서버 시행 폴더의 관측 사진(policy/*.png)은 실행 중에 어차피 받는 것이라 그대로 남는다.
+export MIROBOT_VIDEO_DOWNLOAD=${VIDEO_DOWNLOAD:-0}
 # 시작 전 확인: 관측 3번의 왕복 가운데 값이 MAX_OBS_S(기본 3 s)를 넘으면 로봇을 움직이지 않고 멈춘다. 읽기만 하는 요청이다.
 times=$(for i in 1 2 3; do curl -s -m 10 --noproxy '*' -o /dev/null -w '%{time_total}\n' http://127.0.0.1:8891/observation; done | sort -n)
 med=$(echo "$times" | sed -n 2p)
@@ -58,7 +64,7 @@ printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$M" "$C" "$LAYOUT" "${
 
 # 뒷정리 확인 (11/23 2회: 모델이 끝난 뒤 영상 받는 중 Ctrl-c 로 손목 MP4 만 받아지고 외부 영상 등과 초기 자세 복귀가 빠졌다).
 # 1) 빠진 영상 파일은 노트북 원본(policy_recordings/<노트북 이름>/)에서 가져온다. 노트북 이름은 summary.json 의 video.path.
-if [ -n "$trial" ] && [ -f "$trial/policy/summary.json" ]; then
+if [ "$MIROBOT_VIDEO_DOWNLOAD" = 1 ] && [ -n "$trial" ] && [ -f "$trial/policy/summary.json" ]; then
   src=$(python3 -c "import json,sys,ntpath; v=json.load(open(sys.argv[1])).get('video') or {}; print(ntpath.basename(ntpath.dirname(v.get('path') or '')))" "$trial/policy/summary.json" 2>/dev/null)
   name=$(basename "$trial")
   if [ -n "$src" ]; then
@@ -84,4 +90,6 @@ if d > 5:
 else:
     print("로봇은 초기 자세에 있다")
 PY
+laptop=$( [ -n "$trial" ] && python3 -c "import json,sys,ntpath; v=json.load(open(sys.argv[1])).get('video') or {}; print(ntpath.basename(ntpath.dirname(v.get('path') or '')))" "$trial/policy/summary.json" 2>/dev/null)
+[ -n "$laptop" ] && echo "영상: 노트북 C:\Users\user\mirobot-vla\policy_recordings\$laptop"
 echo "== 끝 | 종료 코드 $code | status $status | 시행 ${trial:-없음} | 놓을 자리(세로 25, 가로 0)에서 몇 cm 인지 눈으로 보고 적는다"

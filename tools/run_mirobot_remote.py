@@ -12,6 +12,10 @@ from common.trial_numbers import compact_all, discard_if_never_started
 from server.start_pose import prepare_without_homing, return_to_initial
 
 
+class _KeptOnWindows(Exception):
+    """MIROBOT_VIDEO_DOWNLOAD=0: the recording stays on Windows; skip the download step."""
+
+
 def legacy_start_number(root):
     """First I{n} to try on an older bridge: one past any name this server already used."""
     used = []
@@ -131,6 +135,12 @@ def _run(args, policy_args):
                     remote_name = json.loads(summary_path.read_text()).get("recording_name") or remote_name
                     if launch is not None:
                         launch["bridge_recording_name"] = remote_name
+                if os.environ.get("MIROBOT_VIDEO_DOWNLOAD", "1") == "0":
+                    # 11/23 W12 place 평가: 서버가 다른 곳에 있어 회마다 영상 약 250 MB 를 받지 않는다.
+                    # 녹화는 Windows policy_recordings/<remote_name>/ 에 그대로 남는다.
+                    transfer = dict(status="kept_on_windows", source_name=remote_name)
+                    print(f"영상은 Windows 에만 둔다: policy_recordings/{remote_name}", flush=True)
+                    raise _KeptOnWindows
                 paths = client.download_recording(remote_name, directory, output_name=name,
                                                   external=bool(health.get("external_recording")))
                 transfer = dict(status="saved", source_name=remote_name, **paths)
@@ -142,6 +152,8 @@ def _run(args, policy_args):
                         summary["video"]["path"] = paths["video"]
                     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
                 print(f"OASYS 영상 저장 완료: {paths['video']}", flush=True)
+            except _KeptOnWindows:
+                pass
             except (OSError, RuntimeError, ValueError) as error:
                 transfer = dict(status="failed", error=str(error), source_name=remote_name)
                 print(f"영상 가져오기 실패: {error}. Windows의 policy_recordings/{name} 원본을 확인하세요.", flush=True)
