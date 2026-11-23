@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# 석환 놓기 모델 실물 추론 한 번 (사람이 블록을 놓고 부른다). **로봇이 움직인다.** 서버 OASYS 에서, 노트북 브리지가 켜져 있어야 한다.
+#   bash docs/W12/place_infer.sh <모델 1|2> <red|green|blue> [배치 이름, 예: P21]
+#   모델 1 = 학습 1: LIBERO → 놓기 60개 (w12_place_t01_t20_two_view_b32_3000)
+#   모델 2 = 학습 2: W11 b32(집기 90개) → 놓기 60개 (w12_from_w11b32_place60_b32_3000)
+# 두 모델은 체크포인트(3000)와 데이터 폴더만 다르고 실행 설정은 같다 (W11 b32 실물 평가 설정, docs/W11/remote_eval/eval_episode.sh).
+# 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 홀수 배치는 1 → 2, 짝수 배치는 2 → 1. 사이에 블록을 원래 자리로 다시 놓는다.
+# 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
+# 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
+# 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/TRAIN_PLACE.md 6절에 적는다.
+set -uo pipefail
+M=${1:-}; C=${2:-}; LAYOUT=${3:--}
+case "$M" in
+  1) J=w12_place_t01_t20_two_view_b32_3000; D=data/hdf5_w12_place_seokhwan;;
+  2) J=w12_from_w11b32_place60_b32_3000;    D=data/hdf5_w12_place_from_w11_seokhwan;;
+  *) echo "사용법: bash docs/W12/place_infer.sh <1|2> <red|green|blue> [배치]"; exit 1;;
+esac
+case "$C" in red|green|blue) ;; *) echo "색은 red, green, blue 중 하나"; exit 1;; esac
+cd ~/UROP || exit 1
+CKPT=outputs/seokhwan/cosmos_policy/w9_mirobot/$J/checkpoints/iter_000003000/model_consolidated.pt
+ROOT=Mirobot_data/W12/place_infer_seokhwan
+[ -f "$CKPT" ] || { echo "체크포인트가 없다: $CKPT"; exit 1; }
+for f in build_summary.json external_color_profile.json dataset_statistics.json t5_embeddings.pkl; do
+  [ -e "$D/$f" ] || { echo "실행용 파일이 없다: $D/$f"; exit 1; }
+done
+curl -s -m 5 --noproxy '*' http://127.0.0.1:8891/health | grep -q '"fault": *""' \
+  || { echo "브리지 응답이 없거나 fault 상태다 — ssh robot \"Start-ScheduledTask -TaskName MirobotBridge\" 뒤 다시"; exit 1; }
+mkdir -p "$ROOT/model$M"
+echo "== 모델 $M ($J) | 목표 $C | 배치 $LAYOUT | $(date '+%F %T')"
+start=$(date +%s)
+CUDA_VISIBLE_DEVICES=${GPU:-2} NO_BROWSER=1 bash tools/run_mirobot_local.sh --remote --execute \
+  --task place --color "$C" --checkpoint "$CKPT" --data-dir "$D" \
+  --open-loop-steps 16 --denoising-steps 3 --motion-scale 2 \
+  --max-step-mm 24 --reach-by-height --max-radius 301 \
+  --max-steps 1600 --place-pick-timeout 400 --place-total-timeout 900 \
+  --live-view-port 0 --output-root "$ROOT/model$M"
+code=$?
+trial=$(ls -dt "$ROOT/model$M"/I*"$C" 2>/dev/null | head -1)
+status=$( [ -n "$trial" ] && python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('status','?'))" "$trial/policy/summary.json" 2>/dev/null || echo "?")
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$M" "$C" "$LAYOUT" "${trial:-없음}" "$status" "$(( $(date +%s) - start ))" >> "$ROOT/runs.tsv"
+echo "== 끝 | 종료 코드 $code | status $status | 시행 ${trial:-없음} | 놓을 자리(세로 25, 가로 0)에서 몇 cm 인지 눈으로 보고 적는다"
