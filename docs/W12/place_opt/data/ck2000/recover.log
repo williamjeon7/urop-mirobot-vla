@@ -1,0 +1,84 @@
+--- 11/23 00:45:05 정책 실행 뒤 fault: health 실패: Bridge /health failed: {'ok': False, 'protocol': 'mirobot-policy/1', 'execute_enabled': True, 'camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422272124', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 30134.0, 'White Balance': 5050.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'camera_error': '', 'external_camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422270733', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 27761.0, 'White Balance': 5160.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'external_camera_error': '', 'recording_name_format': 'color-v1', 'prepare_without_homing': True, 'external_recording': True, 'move_settle_check': 'after_motion', 'limits': {'z_floor_mm': 60.0, 'max_step_mm': 25, 'max_radius_mm': 301.0, 'max_angle_deg': 30.0, 'x_mm': [133.7, 301.0], 'y_mm': [-301.0, 301.0], 'z_max_mm': 307.7}, 'serial_port': 'COM6', 'fault': 'Robot error: Error,A102,Soft limit:Y'} (시도 1)
+00:45:03 브리지 다시 켬
+RECOVER_FAIL 초기 위치로 못 감
+Traceback (most recent call last):
+  File "~/UROP/server/policy_client.py", line 45, in _request
+    with urlopen(request, timeout=timeout_s or self.timeout_s) as response:
+  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 525, in open
+    response = meth(req, response)
+  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 634, in http_response
+    response = self.parent.error(
+  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 563, in error
+    return self._call_chain(*args)
+  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 643, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 409: Conflict
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<stdin>", line 19, in <module>
+  File "~/UROP/server/start_pose.py", line 71, in move
+    result = client.command(command)
+  File "~/UROP/server/policy_client.py", line 198, in command
+    result = self._retrying(
+  File "~/UROP/server/policy_client.py", line 128, in _retrying
+    return call()
+  File "~/UROP/server/policy_client.py", line 199, in <lambda>
+    lambda: self._request("/command", {"command": command, "request_id": request_id}),
+  File "~/UROP/server/policy_client.py", line 55, in _request
+    raise RuntimeError(f"Bridge {path}: {detail}") from exc
+RuntimeError: Bridge /command: Robot error: Error,A102,Soft limit:Y
+
+--- 11/23 00:46:14 정책 실행 뒤 fault: health 실패: Bridge /health failed: {'ok': False, 'protocol': 'mirobot-policy/1', 'execute_enabled': True, 'camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422272124', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 30134.0, 'White Balance': 5050.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'camera_error': '', 'external_camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422270733', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 27761.0, 'White Balance': 5160.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'external_camera_error': '', 'recording_name_format': 'color-v1', 'prepare_without_homing': True, 'external_recording': True, 'move_settle_check': 'after_motion', 'limits': {'z_floor_mm': 60.0, 'max_step_mm': 25, 'max_radius_mm': 301.0, 'max_angle_deg': 30.0, 'x_mm': [133.7, 301.0], 'y_mm': [-301.0, 301.0], 'z_max_mm': 307.7}, 'serial_port': 'COM6', 'fault': 'Robot error: Error,A102,Soft limit:Y'} (시도 2)
+00:45:50 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+
+--- 11/23 00:50:50 S9 재배치 실패
+00:50:34 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+
+--- 11/23 00:57:52 S10 재배치 실패
+00:57:36 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+
+--- 11/23 01:01:19 S11 재배치 실패
+01:01:03 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+
+--- 11/23 01:03:11 S12 재배치 실패
+01:02:55 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+
+--- 11/23 01:05:03 S13 재배치 실패
+01:04:47 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+
+--- 11/23 01:06:55 S14 재배치 실패
+01:06:39 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+
+--- 11/23 01:13:52 S15 재배치 실패
+01:13:36 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+호밍 완료: Idle [198.668, 0.0, 230.449, 0.0, 0.0, 0.0]
+RECOVER_OK
+

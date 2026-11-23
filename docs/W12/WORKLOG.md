@@ -6,6 +6,7 @@
 | 주제 문서 | 다루는 것 |
 | --- | --- |
 | [MOTION_SCALE_GAP.md](MOTION_SCALE_GAP.md) | 측정은 배율 1 인데 실물은 2 로 도는 이유를 기록으로 나누고(A), 실물에서 짝지어 비교(B) |
+| [PLACE_OPT.md](PLACE_OPT.md) | 놓기 모델 체크포인트 1000 · 2000 · 3000 실행 설정 밤샘 최적화 (11/22–23) |
 | [ROBOT_REMOTE.md](ROBOT_REMOTE.md) | 로봇 노트북 원격 접속 — OASYS 역터널(`ssh robot`), 예약 작업, 11/16 sshd 사라진 일 |
 | [TRAIN_FROM_W11.md](TRAIN_FROM_W11.md) | W11 b32 체크포인트에서 이어 학습하는 A(T31–T51 만) · B(T1–T51 섞기)와 섞는 방식, 실행 순서 |
 
@@ -107,3 +108,11 @@
 
 - **결과** — 60개 모두 HDF5 로 바꿔(two_view, 35,264칸, 따라가기 오차 평균 3.37 mm · 최대 6.01 mm) 서버 `data/hdf5_w12_place/` 로 옮겼다. 원본 녹화는 노트북 `Mirobot_data\W12\PLACE` 에 두고 GitHub 에는 올리지 않는다. 배치 P21–P30 은 표만 있고 찍지 않았다. T5 지시문 임베딩은 아직 없다 (새 문장)
 - **문서** — 수집 방법과 배치 표는 [../../Mirobot_data/W12/COLLECT_PLACE.md](../../Mirobot_data/W12/COLLECT_PLACE.md), 변환 기록 `data/hdf5_w12_place/build_summary.json`, 학습 스크립트 [train_place.sh](train_place.sh)
+
+## 11/22–23 놓기 실행 설정 밤샘 최적화
+
+- **왜** — 민수 놓기 모델(`place_t01_t20_b32_lr3e-5_3000`)을 실물에서 돌릴 체크포인트와 실행 설정을 정하려고. 사람 없이 밤새 돌림
+- **한 것** — OASYS 에서 tmux 로 ck1000 → ck2000 → ck3000, 체크포인트마다 실행 설정 7가지(chunk 길이 · denoising · 배율 · z 배율 · 제어 간격 · 닫힘 경계 · seed)를 배정표대로 바꿔 시행. 노랑 블록을 방해물로 섞음. 재배치 · 판정 · 복구 자동
+- **결과** — 성공 ck1000 0/9, **ck2000 4/13**, ck3000 2/13. 고른 설정은 ck2000 · chunk 8 · denoising 10 · 배율 1.5 · z ×1.0 · seed 2. 놓은 경우는 모두 1.5 cm 안이고 실패는 대부분 집기에서 났다. 최종 반복 단계는 `place_opt.py` seed 중복 오류로 돌지 않음
+- **문서** — [PLACE_OPT.md](PLACE_OPT.md)
+

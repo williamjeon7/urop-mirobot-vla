@@ -1,0 +1,18 @@
+--- 11/23 04:14:54 정책 실행 뒤 fault: health 실패: Bridge /health failed: {'ok': False, 'protocol': 'mirobot-policy/1', 'execute_enabled': True, 'camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422272124', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 30134.0, 'White Balance': 5050.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'camera_error': '', 'external_camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422270733', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 27761.0, 'White Balance': 5160.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'external_camera_error': '', 'recording_name_format': 'color-v1', 'prepare_without_homing': True, 'external_recording': True, 'move_settle_check': 'after_motion', 'limits': {'z_floor_mm': 60.0, 'max_step_mm': 25, 'max_radius_mm': 301.0, 'max_angle_deg': 30.0, 'x_mm': [133.7, 301.0], 'y_mm': [-301.0, 301.0], 'z_max_mm': 307.7}, 'serial_port': 'COM6', 'fault': 'Robot error: Error,A102,Soft limit:Y'} (시도 1)
+04:14:46 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+초기 위치 도착 — 호밍 생략
+RECOVER_OK
+
+--- 11/23 04:16:00 S110 재배치 실패
+04:16:00 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+초기 위치 도착 — 호밍 생략
+RECOVER_OK
+
+--- 11/23 04:27:42 정책 실행 뒤 fault: health 실패: Bridge /health failed: {'ok': False, 'protocol': 'mirobot-policy/1', 'execute_enabled': True, 'camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422272124', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 30134.0, 'White Balance': 5050.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'camera_error': '', 'external_camera': {'width': 640, 'height': 480, 'fps': 30, 'encoding': 'png', 'color_order': 'RGB', 'preprocessing': 'none', 'timestamp_basis': 'host receipt', 'serial': '262422270733', 'name': 'RealSense D405', 'locked_camera_options': {'Exposure': 27761.0, 'White Balance': 5160.0, 'Gain': 16.0, 'Gamma': 340.0, 'Saturation': 56.0, 'Brightness': 0.0, 'Contrast': 45.0, 'Hue': 0.0, 'Sharpness': 50.0}}, 'external_camera_error': '', 'recording_name_format': 'color-v1', 'prepare_without_homing': True, 'external_recording': True, 'move_settle_check': 'after_motion', 'limits': {'z_floor_mm': 60.0, 'max_step_mm': 25, 'max_radius_mm': 301.0, 'max_angle_deg': 30.0, 'x_mm': [133.7, 301.0], 'y_mm': [-301.0, 301.0], 'z_max_mm': 307.7}, 'serial_port': 'COM6', 'fault': 'Robot error: Error,A102,Soft limit:Y'} (시도 1)
+04:27:33 브리지 다시 켬
+초기 위치 [198.7, 0.0, 230.4, 0.0, 0.0, 0.0]
+초기 위치 도착 — 호밍 생략
+RECOVER_OK
+
