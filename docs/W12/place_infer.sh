@@ -5,6 +5,9 @@
 #   모델 2 = 학습 2: W11 b32(집기 90개) → 놓기 60개 (w12_from_w11b32_place60_b32_3000)
 # 두 모델은 체크포인트(3000)와 데이터 폴더만 다르고 실행 설정은 같다 (W11 b32 실물 평가 설정, docs/W11/remote_eval/eval_episode.sh).
 # GPU 는 3번 (사용자 11/23), GPU=<번호> 로 바꿀 수 있다.
+# 끝 한도 (11/23, 느린 망에서 동작 하나가 2.0 s → 4.7 s 이상이라 시간 대신 동작 수로): 전체 470 동작
+# (놓기 녹화 가장 긴 것 719 칸 = 배율 2 에서 359 동작 × 1.3), 집기 1500 s, 전체 시간 5400 s 는 마지막 안전망.
+# MAX_STEPS, PICK_S, TOTAL_S 로 바꿀 수 있다.
 # 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 홀수 배치는 1 → 2, 짝수 배치는 2 → 1. 사이에 블록을 원래 자리로 다시 놓는다.
 # 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
 # 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
@@ -26,14 +29,17 @@ for f in build_summary.json external_color_profile.json dataset_statistics.json 
 done
 curl -s -m 5 --noproxy '*' http://127.0.0.1:8891/health | grep -q '"fault": *""' \
   || { echo "브리지 응답이 없거나 fault 상태다 — ssh robot \"Start-ScheduledTask -TaskName MirobotBridge\" 뒤 다시"; exit 1; }
-# 관측(사진 두 장, 약 1.15 MB) 왕복 시간 확인. 실행 코드는 사진 나이 + 왕복이 0.5 s 를 넘으면 오래된 사진으로 보고 멈춘다
-# (server/policy_client.py max_frame_age_s). 11/23 10:00 두 회가 이것으로 failed — 주말 새벽 중앙값 0.16 s, 그때 1.4–2.3 s.
-# 읽기만 하는 요청이라 로봇은 움직이지 않는다. MAX_OBS_S 로 기준을 바꿀 수 있다.
+# 느린 망 (11/23, OASYS 는 다른 곳에 있다. 사용자: 로봇이 느려지는 것은 괜찮다).
+# 관측(사진 두 장, 약 1.15 MB) 왕복이 원래는 사진 나이와 합쳐 0.5 s 안이어야 해서 11/23 10:00 두 회가 'stale' 로 멈췄다
+# (주말 새벽 중앙값 0.16 s, 그때 1.4–2.5 s). MIROBOT_MAX_RTT_S 를 주면 server/policy_client.py 가 전송 시간을 따로 본다.
+# 사진 나이 0.5 s · 사진-상태 시각 차 0.15 s 검사는 그대로이고, 관측은 로봇이 멈춘(Idle) 뒤에 받는다.
+export MIROBOT_MAX_RTT_S=${MAX_RTT_S:-4}
+# 시작 전 확인: 관측 3번의 왕복 가운데 값이 MAX_OBS_S(기본 3 s)를 넘으면 로봇을 움직이지 않고 멈춘다. 읽기만 하는 요청이다.
 times=$(for i in 1 2 3; do curl -s -m 10 --noproxy '*' -o /dev/null -w '%{time_total}\n' http://127.0.0.1:8891/observation; done | sort -n)
 med=$(echo "$times" | sed -n 2p)
-echo "관측 왕복 $(echo $times | tr ' ' '/') s (가운데 값 $med s, 기준 ${MAX_OBS_S:-0.4} s)"
-awk -v m="$med" -v t="${MAX_OBS_S:-0.4}" 'BEGIN { exit !(m != "" && m <= t) }' \
-  || { echo "서버 ↔ 노트북 전송이 느리다 — 실행하면 'observation is stale' 로 멈춘다. 노트북 유선 랜을 꽂거나 망이 빨라진 뒤 다시"; exit 1; }
+echo "관측 왕복 $(echo $times | tr ' ' '/') s (가운데 값 $med s, 기준 ${MAX_OBS_S:-3} s)"
+awk -v m="$med" -v t="${MAX_OBS_S:-3}" 'BEGIN { exit !(m != "" && m <= t) }' \
+  || { echo "서버 ↔ 노트북 전송이 MAX_OBS_S 보다 느리다 — 망이 나아진 뒤 다시 (또는 MAX_OBS_S · MAX_RTT_S 를 올린다)"; exit 1; }
 mkdir -p "$ROOT/model$M"
 echo "== 모델 $M ($J) | 목표 $C | 배치 $LAYOUT | $(date '+%F %T')"
 start=$(date +%s)
@@ -41,7 +47,7 @@ CUDA_VISIBLE_DEVICES=${GPU:-3} NO_BROWSER=1 bash tools/run_mirobot_local.sh --re
   --task place --color "$C" --checkpoint "$CKPT" --data-dir "$D" \
   --open-loop-steps 16 --denoising-steps 3 --motion-scale 2 \
   --max-step-mm 24 --reach-by-height --max-radius 301 \
-  --max-steps 1600 --place-pick-timeout 400 --place-total-timeout 900 \
+  --max-steps ${MAX_STEPS:-470} --place-pick-timeout ${PICK_S:-1500} --place-total-timeout ${TOTAL_S:-5400} \
   --live-view-port 0 --output-root "$ROOT/model$M"
 code=$?
 trial=$(ls -dt "$ROOT/model$M"/I*"$C" 2>/dev/null | head -1)

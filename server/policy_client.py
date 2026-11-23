@@ -29,6 +29,13 @@ class PolicyClient:
         self.base_url = base_url.rstrip("/")
         self.timeout_s = timeout_s
         self.max_frame_age_s, self.max_skew_s = max_frame_age_s, max_skew_s
+        # Slow server-laptop link (11/23, OASYS is off site): MIROBOT_MAX_RTT_S checks the HTTP round trip on its own
+        # and the frame age stays checked against max_frame_age_s at the bridge. Observations are taken after the
+        # bridge reports Idle, so a slow transfer shows a still robot. Unset = the original combined check.
+        rtt = os.environ.get("MIROBOT_MAX_RTT_S", "")
+        self.max_rtt_s = float(rtt) if rtt else None
+        if self.max_rtt_s is not None and not (math.isfinite(self.max_rtt_s) and self.max_rtt_s > 0):
+            raise ValueError("MIROBOT_MAX_RTT_S must be finite positive seconds")
         self.token = token if token is not None else os.environ.get("MIROBOT_POLICY_TOKEN")
 
     def _request(self, path, payload=None, timeout_s=None):
@@ -156,7 +163,7 @@ class PolicyClient:
             raise RuntimeError("Bridge returned invalid observation timing")
         frame_age, state_age, skew = values
         # Bridge and server monotonic clocks have different origins: use remote ages plus RTT.
-        if min(frame_age, state_age) < 0 or max(frame_age, state_age)+result["http_rtt_s"] > self.max_frame_age_s or abs(skew) > self.max_skew_s:
+        if min(frame_age, state_age) < 0 or self._late(max(frame_age, state_age), result["http_rtt_s"]) or abs(skew) > self.max_skew_s:
             raise RuntimeError("Camera/robot observation is stale or unsynchronized")
         result["rgb"] = self._decode_frame(result)
         external = result.get("external")
@@ -165,10 +172,15 @@ class PolicyClient:
             timing = [external.get(key) for key in ("frame_age_s", "frame_state_skew_s")]
             if not all(isinstance(v, (float, int)) and math.isfinite(v) for v in timing):
                 raise RuntimeError("Bridge returned invalid external camera timing")
-            if timing[0] < 0 or timing[0]+result["http_rtt_s"] > self.max_frame_age_s or abs(timing[1]) > self.max_skew_s:
+            if timing[0] < 0 or self._late(timing[0], result["http_rtt_s"]) or abs(timing[1]) > self.max_skew_s:
                 raise RuntimeError("External camera observation is stale or unsynchronized")
             result["external_rgb"] = self._decode_frame(external)
         return result
+
+    def _late(self, age, rtt):
+        if self.max_rtt_s is None:
+            return age + rtt > self.max_frame_age_s
+        return age > self.max_frame_age_s or rtt > self.max_rtt_s
 
     @staticmethod
     def _decode_frame(payload):
