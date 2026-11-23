@@ -1,0 +1,301 @@
+--- 11/22 20:22:08 S1 attempt 1 code 0
+시작할 때 그리퍼가 닫혀 있음 (closure 1.0) — 빈 자리에 내려놓는다
+배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
+측정 1: red 7.7cm/-5° green 0.1cm/-4° blue 0.2cm/-0° yellow 11.7cm/-12°
+  yellow: (세로 19.6, 가로 -17.0) → (세로 16.0, 가로 1.0), 손목 C -12°
+측정 2: red 7.9cm/-6° green 0.2cm/-3° blue 0.2cm/2° yellow 6.6cm/-1°
+  red: (세로 19.4, 가로 -7.2) → (세로 20.0, 가로 -15.0), 손목 C -6°
+측정 3: red 0.3cm/-5° green 0.1cm/-1° blue 0.1cm/1° yellow 6.6cm/-1°
+  yellow: (세로 15.7, 가로 0.6) → (세로 15.5, 가로 -6.0), 손목 C -1°
+측정 4: red 0.3cm/-5° green 0.1cm/-4° blue 0.2cm/0° yellow 0.3cm/1°
+REARRANGED S1 {"red": [19.9, -14.8], "green": [26.0, -6.9], "blue": [19.2, 8.1], "yellow": [15.8, -6.2]}
+
+--- 11/22 20:43:37 S2 attempt 1 code 0
+시작할 때 그리퍼가 닫혀 있음 (closure 1.0) — 빈 자리에 내려놓는다
+배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
+측정 1: red 24.4cm/2° green 21.5cm/-3° blue 8.6cm/-0° yellow 10.3cm/-0°
+  red: (세로 25.9, 가로 10.1) → (세로 22.0, 가로 -14.0), 손목 C +2°
+측정 2: red 0.3cm/-5° green 21.5cm/-5° blue 8.5cm/0° yellow 10.4cm/0°
+  blue: (세로 19.2, 가로 7.7) → (세로 15.5, 가로 0.0), 손목 C +0°
+측정 3: red 0.2cm/-4° green 21.6cm/-3° blue 0.6cm/-1° yellow 10.3cm/1°
+  green: (세로 25.9, 가로 -7.5) → (세로 19.0, 가로 13.0), 손목 C -3°
+측정 4: red 0.2cm/-5° green 0.5cm/0° blue 0.6cm/-2° yellow 10.4cm/0°
+  yellow: (세로 15.7, 가로 -6.5) → (세로 26.0, 가로 -7.0), 손목 C +0°
+    yellow: 든 채로 다시 재지 못함 (블록을 못 찾음: ['blue'] ({'blue': 'poor cube fit (8.1 px)', 'yellow': 'yellow: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 5: red 0.3cm/-5° green 0.5cm/-0° blue 0.6cm/0° yellow 0.5cm/-3°
+REARRANGED S2 {"red": [21.9, -14.2], "green": [18.8, 12.5], "blue": [15.2, -0.5], "yellow": [26.4, -7.3]}
+
+--- 11/22 20:52:59 S3 attempt 1 code 0
+배치 S3 목표 red(세로 20.0, 가로 -13.0) green(세로 15.5, 가로 0.0) blue(세로 17.0, 가로 13.0) yellow(세로 22.0, 가로 7.0)
+측정 1: red 2.3cm/-4° green 13.0cm/-0° blue 13.6cm/0° yellow 14.9cm/-2°
+  red: (세로 21.9, 가로 -14.2) → (세로 20.0, 가로 -13.0), 손목 C -4°
+측정 2: red 0.2cm/-6° green 13.0cm/-0° blue 13.6cm/0° yellow 14.9cm/-2°
+  yellow: (세로 26.4, 가로 -7.2) → (세로 22.0, 가로 7.0), 손목 C -2°
+측정 3: red 0.3cm/-6° green 12.9cm/-1° blue 13.7cm/-1° yellow 0.6cm/0°
+  blue: (세로 15.3, 가로 -0.6) → (세로 16.0, 가로 -7.0), 손목 C -1°
+측정 4: red 0.2cm/-5° green 13.0cm/-1° blue 20.3cm/-1° yellow 0.6cm/-2°
+  green: (세로 18.9, 가로 12.5) → (세로 15.5, 가로 0.0), 손목 C -1°
+측정 5: red 0.2cm/-5° green 0.6cm/-4° blue 20.3cm/-2° yellow 0.6cm/-2°
+  blue: (세로 15.7, 가로 -7.3) → (세로 17.0, 가로 13.0), 손목 C -2°
+측정 6: red 0.3cm/-6° green 0.6cm/-4° blue 0.5cm/-0° yellow 0.6cm/-2°
+REARRANGED S3 {"red": [19.8, -13.2], "green": [15.2, -0.6], "blue": [17.1, 12.5], "yellow": [21.6, 6.5]}
+
+--- 11/22 20:57:27 S4 attempt 1 code 1
+배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
+측정 1: red 13.8cm/-4° green 12.6cm/-4° blue 28.6cm/-0° yellow 16.6cm/-1°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 20:57:29 S4 attempt 2 code 1
+배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
+측정 1: red 13.8cm/-6° green 12.6cm/-5° blue 28.6cm/0° yellow 16.6cm/-2°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 20:59:53 S1 attempt 1 code 1
+배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
+측정 1: red 2.1cm/-5° green 12.8cm/-2° blue 5.2cm/-1° yellow 14.1cm/-1°
+  red: (세로 19.9, 가로 -12.9) → (세로 20.0, 가로 -15.0), 손목 C -5°
+    red: 든 채로 다시 재지 못함 (블록을 못 찾음: ['green'] ({'red': 'red: expected one block, found 0', 'green': 'poor cube fit (3.4 px)'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 2: red 0.1cm/-7° green 12.8cm/-4° blue 5.3cm/0° yellow 14.1cm/-2°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 20:59:56 S1 attempt 2 code 1
+배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
+측정 1: red 0.1cm/-6° green 12.8cm/-3° blue 5.3cm/-0° yellow 14.1cm/-1°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 21:00:30 S1 attempt 1 code 1
+배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
+측정 1: red 0.2cm/-5° green 12.8cm/-2° blue 5.2cm/1° yellow 14.1cm/-1°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 21:00:33 S1 attempt 2 code 1
+배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
+측정 1: red 0.2cm/-4° green 12.8cm/-3° blue 5.2cm/1° yellow 14.1cm/-1°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 21:04:22 S2 attempt 1 code 1
+배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
+측정 1: red 2.4cm/-5° green 13.9cm/-2° blue 12.8cm/0° yellow 14.6cm/-1°
+  red: (세로 19.9, 가로 -15.2) → (세로 22.0, 가로 -14.0), 손목 C -5°
+측정 2: red 0.2cm/-5° green 13.9cm/-3° blue 12.8cm/0° yellow 14.6cm/-1°
+  yellow: (세로 21.4, 가로 6.9) → (세로 26.0, 가로 -7.0), 손목 C -1°
+    yellow: 든 채로 다시 재지 못함 (블록을 못 찾음: ['green'] ({'green': 'poor cube fit (5.2 px)', 'yellow': 'yellow: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 3: red 0.2cm/-5° green 13.8cm/-2° blue 12.8cm/0° yellow 0.2cm/-3°
+  blue: (세로 16.8, 가로 12.8) → (세로 16.0, 가로 -10.0), 손목 C +0°
+측정 4: red 0.2cm/-5° green 13.9cm/-2° blue 10.1cm/-6° yellow 0.2cm/-3°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+    for move_no in range(MAX_MOVES + 1):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+    print(f"    {color}: 놓을 자리 (세로 {dst[0]:.1f}, 가로 {dst[1]:.1f}) 가 막혀 빈 자리 (세로 {spot[0]:.1f}, 가로 {spot[1]:.1f}) 로", flush=True)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+    try:
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 21:04:25 S2 attempt 2 code 1
+배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
+측정 1: red 0.2cm/-4° green 13.8cm/-4° blue 10.1cm/-5° yellow 0.2cm/-3°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 21:04:58 S2 attempt 1 code 1
+배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
+측정 1: red 0.4cm/-6° green 14.0cm/-3° blue 10.3cm/-4° yellow 0.4cm/-4°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 21:05:01 S2 attempt 2 code 1
+배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
+측정 1: red 0.4cm/-6° green 14.0cm/-3° blue 10.3cm/-4° yellow 0.4cm/-3°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+    carry(color, found[color], dst, yaw[color], park=park)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
+    a, b = xy_of(src, pick=True), xy_of(dst)
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
+    plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
+  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+    raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
+ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
+
+--- 11/22 21:09:10 S3 attempt 1 code 0
+배치 S3 목표 red(세로 20.0, 가로 -13.0) green(세로 15.5, 가로 0.0) blue(세로 17.0, 가로 13.0) yellow(세로 22.0, 가로 7.0)
+측정 1: red 2.3cm/-6° green 0.6cm/-3° blue 23.3cm/-3° yellow 14.9cm/-3°
+  blue: (세로 15.7, 가로 -10.3) → (세로 17.0, 가로 13.0), 손목 C -3°
+    blue: 든 채로 다시 재지 못함 (블록을 못 찾음: ['green'] ({'green': 'poor cube fit (6.2 px)', 'blue': 'blue: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 2: red 2.3cm/-4° green 0.5cm/-4° blue 0.6cm/3° yellow 14.9cm/-3°
+  red: (세로 21.9, 가로 -14.4) → (세로 20.0, 가로 -13.0), 손목 C -4°
+측정 3: red 0.3cm/-6° green 0.5cm/-3° blue 0.5cm/2° yellow 14.9cm/-3°
+  yellow: (세로 26.1, 가로 -7.3) → (세로 22.0, 가로 7.0), 손목 C -3°
+    yellow: 든 채로 다시 재지 못함 (블록을 못 찾음: ['green'] ({'green': 'poor cube fit (3.7 px)', 'yellow': 'yellow: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 4: red 0.3cm/-6° green 0.5cm/-3° blue 0.5cm/1° yellow 0.5cm/-1°
+REARRANGED S3 {"red": [19.7, -13.2], "green": [15.1, -0.4], "blue": [17.3, 12.6], "yellow": [21.7, 6.6]}
+
+--- 11/22 21:21:47 S4 attempt 1 code 1
+배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
+측정 1: red 13.8cm/-6° green 12.5cm/-2° blue 28.6cm/2° yellow 16.6cm/-0°
+    세로 15.09 는 안전 하한 앞: 세로 15.19 에서 집는다
+  green: (세로 15.1, 가로 -0.3) → (세로 25.0, 가로 13.0), 손목 C -2°
+측정 2: red 13.9cm/-6° green 7.8cm/0° blue 28.9cm/3° yellow 16.6cm/-2°
+  red: (세로 19.7, 가로 -13.2) → (세로 15.5, 가로 0.0), 손목 C -6°
+    red: 든 채로 다시 재지 못함 (블록을 못 찾음: ['green'] ({'red': 'red: expected one block, found 0', 'green': 'green: expected one block, found 2'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 3: red 0.5cm/-1° green 7.3cm/16° blue 29.0cm/3° yellow 16.7cm/-1°
+  blue: (세로 17.3, 가로 13.0) → (세로 17.0, 가로 -16.0), 손목 C +3°
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 353, in <module>
+    found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 148, in measure
+    raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
+RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 2'}) — 사람 확인 필요
+
+--- 11/22 21:22:07 S4 attempt 2 code 1
+배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
+Traceback (most recent call last):
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 353, in <module>
+    found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
+  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 148, in measure
+    raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
+RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 2'}) — 사람 확인 필요
+
+--- 11/22 21:25:31 S4 attempt 1 code 0
+배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
+측정 1: red 0.5cm/-1° green 7.3cm/13° blue 0.3cm/-7° yellow 16.6cm/-1°
+  green: (세로 24.2, 가로 12.9) → (세로 17.0, 가로 12.0), 손목 C +13°
+    green: 든 채로 다시 재지 못함 (블록을 못 찾음: ['red'] ({'red': 'poor cube fit (5.3 px)', 'green': 'green: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 2: red 0.5cm/-2° green 0.7cm/-0° blue 0.3cm/-7° yellow 16.6cm/-1°
+  yellow: (세로 21.7, 가로 6.6) → (세로 21.0, 가로 -10.0), 손목 C -1°
+    yellow: 든 채로 다시 재지 못함 (블록을 못 찾음: ['red'] ({'red': 'poor cube fit (6.7 px)', 'yellow': 'yellow: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 3: red 0.4cm/-1° green 0.6cm/1° blue 0.2cm/-5° yellow 0.4cm/-6°
+REARRANGED S4 {"red": [15.6, -0.4], "green": [17.5, 11.6], "blue": [16.8, -16.0], "yellow": [21.2, -10.3]}
+
+--- 11/22 21:43:45 S1 attempt 1 code 0
+시작할 때 그리퍼가 닫혀 있음 (closure 1.0) — 빈 자리에 내려놓는다
+배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
+측정 1: red 16.2cm/41° green 20.4cm/-4° blue 24.2cm/-6° yellow 7.2cm/-5°
+  yellow: (세로 21.2, 가로 -10.4) → (세로 15.5, 가로 -6.0), 손목 C -5°
+    yellow: 든 채로 다시 재지 못함 (블록을 못 찾음: ['red'] ({'red': 'poor cube fit (7.1 px)', 'yellow': 'yellow: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 2: red 16.3cm/41° green 20.5cm/-3° blue 24.1cm/-6° yellow 0.3cm/0°
+  green: (세로 17.5, 가로 11.6) → (세로 26.0, 가로 -7.0), 손목 C -3°
+    green: 든 채로 다시 재지 못함 (블록을 못 찾음: ['red'] ({'red': 'poor cube fit (4.8 px)', 'green': 'green: expected one block, found 0'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
+측정 3: red 16.2cm/40° green 0.2cm/-4° blue 24.1cm/-5° yellow 0.3cm/1°
+  blue: (세로 16.8, 가로 -16.0) → (세로 19.0, 가로 8.0), 손목 C -5°
+측정 4: red 16.2cm/41° green 0.2cm/-5° blue 0.3cm/-1° yellow 0.3cm/0°
+    세로 14.85 는 안전 하한 앞: 세로 15.20 에서 집는다
+  red: (세로 14.8, 가로 0.4) → (세로 20.0, 가로 -15.0), 손목 C +29°
+측정 5: red 0.5cm/-5° green 0.2cm/-5° blue 0.3cm/-2° yellow 0.3cm/1°
+REARRANGED S1 {"red": [19.6, -15.0], "green": [26.1, -7.1], "blue": [18.7, 8.0], "yellow": [15.5, -6.3]}
+
+--- 11/22 21:55:44 S2 attempt 1 code 0
+배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 -16.5) yellow(세로 26.0, 가로 -7.0)
+측정 1: red 2.7cm/-6° green 21.4cm/-5° blue 24.7cm/-2° yellow 10.5cm/0°
+  red: (세로 19.6, 가로 -15.1) → (세로 22.0, 가로 -14.0), 손목 C -6°
+측정 2: red 0.2cm/-5° green 21.4cm/-6° blue 24.7cm/-2° yellow 10.5cm/1°
+  blue: (세로 18.7, 가로 8.0) → (세로 15.5, 가로 -16.5), 손목 C -2°
+측정 3: red 0.2cm/-4° green 21.4cm/-5° blue 0.1cm/-7° yellow 10.5cm/0°
+  green: (세로 26.1, 가로 -7.1) → (세로 19.0, 가로 13.0), 손목 C -5°
+측정 4: red 0.3cm/-5° green 0.3cm/-1° blue 0.2cm/-4° yellow 10.5cm/1°
+  yellow: (세로 15.5, 가로 -6.4) → (세로 26.0, 가로 -7.0), 손목 C +1°
+측정 5: red 0.2cm/-4° green 0.2cm/-0° blue 0.1cm/-7° yellow 0.4cm/-1°
+REARRANGED S2 {"red": [22.0, -14.2], "green": [18.9, 12.8], "blue": [15.4, -16.4], "yellow": [26.4, -7.2]}
+
+--- 11/22 22:09:26 S5 attempt 1 code 0
+배치 S5 목표 red(세로 26.0, 가로 -7.0) green(세로 19.0, 가로 8.0) blue(세로 20.0, 가로 -15.0) yellow(세로 15.5, 가로 -6.0)
+측정 1: red 8.2cm/-5° green 4.7cm/1° blue 4.9cm/-6° yellow 10.9cm/-1°
+  green: (세로 19.0, 가로 12.7) → (세로 19.0, 가로 8.0), 손목 C +1°
+측정 2: red 8.3cm/-5° green 0.2cm/-1° blue 4.9cm/-5° yellow 11.0cm/-3°
+  yellow: (세로 26.4, 가로 -7.3) → (세로 15.5, 가로 -6.0), 손목 C -3°
+측정 3: red 8.2cm/-6° green 0.1cm/-2° blue 4.8cm/-8° yellow 0.6cm/1°
+  red: (세로 22.1, 가로 -14.2) → (세로 26.0, 가로 -7.0), 손목 C -6°
+측정 4: red 0.1cm/-5° green 0.1cm/-1° blue 4.8cm/-7° yellow 0.6cm/2°
+  blue: (세로 15.4, 가로 -16.4) → (세로 20.0, 가로 -15.0), 손목 C -7°
+측정 5: red 0.1cm/-5° green 0.1cm/-1° blue 0.2cm/-10° yellow 0.6cm/2°
+REARRANGED S5 {"red": [26.0, -7.1], "green": [18.9, 7.9], "blue": [19.8, -15.0], "yellow": [15.0, -6.3]}
+
+--- 11/22 22:21:06 S6 attempt 1 code 0
+배치 S6 목표 red(세로 18.0, 가로 3.0) green(세로 15.5, 가로 -16.5) blue(세로 24.0, 가로 -11.0) yellow(세로 22.0, 가로 9.0)
+측정 1: red 12.9cm/-6° green 24.6cm/-1° blue 5.9cm/-6° yellow 16.8cm/2°
+  green: (세로 18.9, 가로 7.9) → (세로 16.0, 가로 13.0), 손목 C -1°
+측정 2: red 13.0cm/-5° green 29.0cm/-1° blue 5.9cm/-8° yellow 16.8cm/0°
+  red: (세로 26.0, 가로 -7.2) → (세로 18.0, 가로 3.0), 손목 C -5°
+측정 3: red 0.5cm/-3° green 29.0cm/-7° blue 5.8cm/-7° yellow 16.8cm/2°
+  blue: (세로 19.8, 가로 -15.1) → (세로 24.0, 가로 -11.0), 손목 C -7°
+측정 4: red 0.5cm/-2° green 29.0cm/-7° blue 0.2cm/-5° yellow 16.8cm/2°
+  green: (세로 16.1, 가로 12.5) → (세로 15.5, 가로 -16.5), 손목 C -7°
+측정 5: red 0.6cm/-3° green 0.1cm/-6° blue 0.2cm/-5° yellow 16.8cm/2°
+    세로 14.96 는 안전 하한 앞: 세로 15.16 에서 집는다
+  yellow: (세로 15.0, 가로 -6.3) → (세로 22.0, 가로 9.0), 손목 C +2°
+측정 6: red 0.6cm/-4° green 0.1cm/-8° blue 0.3cm/-5° yellow 0.5cm/1°
+REARRANGED S6 {"red": [17.9, 2.4], "green": [15.6, -16.4], "blue": [23.8, -11.2], "yellow": [21.5, 9.0]}
+
