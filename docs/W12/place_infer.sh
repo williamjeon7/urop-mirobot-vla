@@ -10,7 +10,7 @@
 # 끊은 뒤에는 bash docs/W12/place_return.sh 로 초기 자세로 되돌린다.
 # 시간과 따로 도는 규칙: 그리퍼를 닫았다가 집은 것이 보이기 전에 다시 열거나, 닫은 채 40 mm 들었는데 손가락 사이가
 # 비어 있으면 그 자리에서 실패로 끝낸다 (server/run_policy.py --task place, 11/22 주말 평가 세션이 넣음, 옵션 없음).
-# 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 홀수 배치는 1 → 2, 짝수 배치는 2 → 1. 사이에 블록을 원래 자리로 다시 놓는다.
+# 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 늘 모델 1 → 모델 2. 사이에 블록을 원래 자리로 다시 놓는다.
 # 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
 # 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
 # 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/PLACE_EVAL_sh(11-23).md 3절에 적는다.
