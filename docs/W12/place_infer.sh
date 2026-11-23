@@ -55,4 +55,33 @@ code=$?
 trial=$(ls -dt "$ROOT/model$M"/I*"$C" 2>/dev/null | head -1)
 status=$( [ -n "$trial" ] && python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('status','?'))" "$trial/policy/summary.json" 2>/dev/null || echo "?")
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$M" "$C" "$LAYOUT" "${trial:-없음}" "$status" "$(( $(date +%s) - start ))" >> "$ROOT/runs.tsv"
+
+# 뒷정리 확인 (11/23 2회: 모델이 끝난 뒤 영상 받는 중 Ctrl-c 로 손목 MP4 만 받아지고 외부 영상 등과 초기 자세 복귀가 빠졌다).
+# 1) 빠진 영상 파일은 노트북 원본(policy_recordings/<노트북 이름>/)에서 가져온다. 노트북 이름은 summary.json 의 video.path.
+if [ -n "$trial" ] && [ -f "$trial/policy/summary.json" ]; then
+  src=$(python3 -c "import json,sys,ntpath; v=json.load(open(sys.argv[1])).get('video') or {}; print(ntpath.basename(ntpath.dirname(v.get('path') or '')))" "$trial/policy/summary.json" 2>/dev/null)
+  name=$(basename "$trial")
+  if [ -n "$src" ]; then
+    for suf in .mp4 _frames.jsonl _video.json _external.mp4 _external_frames.jsonl _external_video.json; do
+      [ -e "$trial/$name$suf" ] && continue
+      if timeout 900 scp -q "robot:C:/Users/user/mirobot-vla/policy_recordings/$src/$src$suf" "$trial/$name$suf.partial" 2>/dev/null; then
+        mv "$trial/$name$suf.partial" "$trial/$name$suf" && echo "빠진 파일을 노트북 원본 $src 에서 가져옴: $name$suf"
+      else
+        rm -f "$trial/$name$suf.partial"; echo "노트북 원본에도 없거나 못 가져옴: $src$suf"
+      fi
+    done
+  fi
+fi
+# 2) 로봇이 초기 자세가 아니면 알린다 (움직이지 않는다).
+urop/bin/python - <<'PY' 2>/dev/null || echo "로봇 위치를 읽지 못했다 — 다음 회 전에 bash docs/W12/place_return.sh"
+import math
+from server.policy_client import PolicyClient
+from server.start_pose import INITIAL_POSE
+obs = PolicyClient("http://127.0.0.1:8891", timeout_s=30).observation()
+d = math.dist(obs["cart6"][:3], INITIAL_POSE[:3])
+if d > 5:
+    print(f"로봇이 초기 자세에서 {d:.0f} mm 떨어져 있다 ({obs.get('state')}, 그리퍼 닫힘 {obs['closure']}) — 다음 회 전에 bash docs/W12/place_return.sh")
+else:
+    print("로봇은 초기 자세에 있다")
+PY
 echo "== 끝 | 종료 코드 $code | status $status | 시행 ${trial:-없음} | 놓을 자리(세로 25, 가로 0)에서 몇 cm 인지 눈으로 보고 적는다"
