@@ -5,9 +5,11 @@
 #   모델 2 = 학습 2: W11 b32(집기 90개) → 놓기 60개 (w12_from_w11b32_place60_b32_3000)
 # 두 모델은 체크포인트(3000)와 데이터 폴더만 다르고 실행 설정은 같다 (W11 b32 실물 평가 설정, docs/W11/remote_eval/eval_episode.sh).
 # GPU 는 3번 (사용자 11/23), GPU=<번호> 로 바꿀 수 있다.
-# 끝 한도 (11/23, 느린 망에서 동작 하나가 2.0 s → 4.7 s 이상이라 시간 대신 동작 수로): 전체 470 동작
-# (놓기 녹화 가장 긴 것 719 칸 = 배율 2 에서 359 동작 × 1.3), 집기 1500 s, 전체 시간 5400 s 는 마지막 안전망.
-# MAX_STEPS, PICK_S, TOTAL_S 로 바꿀 수 있다.
+# 끝 한도 (사용자 11/23: 길게 두고, 옆에서 보다가 너무 길면 Ctrl-c 로 끊는다): 동작 2000, 집기 3600 s, 전체 7200 s.
+# 동작이 놓기 녹화 가장 긴 것(배율 2 에서 359 동작)의 5배 넘게 남는다. MAX_STEPS, PICK_S, TOTAL_S 로 바꿀 수 있다.
+# 끊은 뒤에는 bash docs/W12/place_return.sh 로 초기 자세로 되돌린다.
+# 시간과 따로 도는 규칙: 그리퍼를 닫았다가 집은 것이 보이기 전에 다시 열거나, 닫은 채 40 mm 들었는데 손가락 사이가
+# 비어 있으면 그 자리에서 실패로 끝낸다 (server/run_policy.py --task place, 11/22 주말 평가 세션이 넣음, 옵션 없음).
 # 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 홀수 배치는 1 → 2, 짝수 배치는 2 → 1. 사이에 블록을 원래 자리로 다시 놓는다.
 # 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
 # 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
@@ -47,7 +49,7 @@ CUDA_VISIBLE_DEVICES=${GPU:-3} NO_BROWSER=1 bash tools/run_mirobot_local.sh --re
   --task place --color "$C" --checkpoint "$CKPT" --data-dir "$D" \
   --open-loop-steps 16 --denoising-steps 3 --motion-scale 2 \
   --max-step-mm 24 --reach-by-height --max-radius 301 \
-  --max-steps ${MAX_STEPS:-470} --place-pick-timeout ${PICK_S:-1500} --place-total-timeout ${TOTAL_S:-5400} \
+  --max-steps ${MAX_STEPS:-2000} --place-pick-timeout ${PICK_S:-3600} --place-total-timeout ${TOTAL_S:-7200} \
   --live-view-port 0 --output-root "$ROOT/model$M"
 code=$?
 trial=$(ls -dt "$ROOT/model$M"/I*"$C" 2>/dev/null | head -1)
