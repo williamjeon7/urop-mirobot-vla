@@ -90,7 +90,7 @@
 재는 명령 (GPU — 사용자가 tmux 에서, GPU 번호는 `nvidia-smi` 로 고른다). 처음에 체크포인트를 한 파일(`model_consolidated.pt`, 약 4 GB)로 합친다:
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 tmux new -s w11_scale
 CUDA_VISIBLE_DEVICES=2 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 cosmos-policy/.venv/bin/python -m tools.eval_offline \
   --ckpt outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b16_3000/checkpoints/iter_000003000 \

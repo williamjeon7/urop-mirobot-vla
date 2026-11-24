@@ -47,6 +47,7 @@ def png_camera(rgb, serial, age=.001, skew=-.001):
 
     class Camera:
         error = ""
+        video_dir = None
         metadata = {"serial": serial, "width": rgb.shape[1], "height": rgb.shape[0], "fps": 30,
                     "encoding": "png", "color_order": "RGB", "preprocessing": "none"}
 

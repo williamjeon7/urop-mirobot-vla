@@ -1,7 +1,7 @@
 # 놓기 모델 실행 설정 최적화 — 밤샘 자동 실행 (11/22 20:00 – 11/23 05:06)
 
 > **기록** · 2026-11-23 · 스크립트 [place_opt/](place_opt/) (`place_opt.py`, `run_all.sh`, `supervise.sh`, `recover.sh`, `place_rearrange.py`, `final_pick.py`) · 파라미터 목록 [place_opt/PARAMS.md](place_opt/PARAMS.md) · 인계 [place_opt/HANDOFF.md](place_opt/HANDOFF.md) · 결과 원본 [place_opt/data/](place_opt/data/)
-> 민수 놓기(place) 모델의 체크포인트 3개(1000 · 2000 · 3000 step)를 실물에서 돌리며 실행 설정(chunk 길이, denoising, 배율 등)을 배정표대로 바꿔 본 밤샘 자동 최적화. 로봇 노트북 녹화(I31–I47)는 git 에 올리지 않았다.
+> 팀원 A 놓기(place) 모델의 체크포인트 3개(1000 · 2000 · 3000 step)를 실물에서 돌리며 실행 설정(chunk 길이, denoising, 배율 등)을 배정표대로 바꿔 본 밤샘 자동 최적화. 로봇 노트북 녹화(I31–I47)는 git 에 올리지 않았다.
 
 1. [무엇을 했나](#1-무엇을-했나)
 2. [결과](#2-결과)
@@ -16,7 +16,7 @@
 | 모델 | 놓기 학습 `place_t01_t20_b32_lr3e-5_3000` (놓기 P1–P20 60개, 유효 batch 32, 학습률 3e-5). 체크포인트 `iter_000001000` · `2000` · `3000` |
 | 과제 | 빨강 · 초록 · 파랑 중 지시한 색을 집어 놓을 자리(세로 25, 가로 0)에 놓기. 매트에는 노랑 블록을 섞어 방해물로 둠 |
 | 장면 | 놓기 학습 배치 P1–P20 중에서 골라 `place_rearrange.py` 가 블록 4개를 재배치. 한 색을 빼고(`out`) 노랑을 넣은 장면이 대부분 |
-| 실행 | OASYS 서버 GPU 1(`CUDA_VISIBLE_DEVICES=1`) 추론, 로봇 노트북 브리지(SSH 터널). tmux `place_opt` · `place_tunnel` · `place_sup` 가 사람 없이 돎, 끊기면 `supervise.sh` 가 다시 띄우고 브리지 고장은 `recover.sh` 가 초기 자세 · 호밍으로 복구 |
+| 실행 | <SERVER_HOST> 서버 GPU 1(`CUDA_VISIBLE_DEVICES=1`) 추론, 로봇 노트북 브리지(SSH 터널). tmux `place_opt` · `place_tunnel` · `place_sup` 가 사람 없이 돎, 끊기면 `supervise.sh` 가 다시 띄우고 브리지 고장은 `recover.sh` 가 초기 자세 · 호밍으로 복구 |
 | 순서 | ck1000 → ck2000 → ck3000, 체크포인트마다 배정표(최대 28회) → `final_pick.py` 로 가장 좋은 설정을 골라 05:55 까지 반복할 계획 |
 | 판정 (미리 정함) | 성공 = 목표를 한 번에 집고, 손목 사진에서 놓을 자리 3 cm 안 · 외부 카메라 4 cm 안, 다른 블록을 1.5 cm 넘게 밀지 않고, 다른 색(노랑 포함)을 들지 않음. 닫았다가 들기 전에 다시 열면 그 자리에서 실패(`missed_first_grasp`). 주 기준은 노랑이 범위 안에 있는 시행의 성공률 |
 
@@ -101,5 +101,5 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 - **최종 반복은 돌지 않았다.** 05:06 에 기한이 되어 ck3000 배정표를 멈추고 `final_pick.py` 가 설정을 골랐지만, `place_opt.py` 최종 단계가 `TypeError: dict() got multiple values for keyword argument 'seed'`(고른 설정에 이미 seed 가 있는데 기본값 seed=1 을 또 넘김, `place_opt.py` 409줄)로 바로 끝났다. 그래서 "고른 설정으로 노랑 포함 20회 연속" 확인은 하지 못했다.
 - 다음에 할 것: 409줄을 고친 뒤(설정에 있는 seed · zs 를 우선) ck2000 · 고른 설정으로 노랑 포함 시행을 반복해 성공률을 다시 잰다. 한 칸 2–5회라 효과 표는 아직 근거가 약하다.
-- 같은 날 오전(09:57 –)의 놓기 평가는 석환 모델 1 · 2 를 비교한 것으로 OASYS `docs/W12/PLACE_EVAL_sh(11-23).md` 에 따로 적혀 있다(이 문서와 다른 모델).
+- 같은 날 오전(09:57 –)의 놓기 평가는 팀원 B 모델 1 · 2 를 비교한 것으로 <SERVER_HOST> `docs/W12/PLACE_EVAL_2026-11-23.md` 에 따로 적혀 있다(이 문서와 다른 모델).
 - 카메라 밝기: 이 실행은 `camera_exposure.json`(브리지 · 서버 같은 파일)을 썼다. 앞으로는 [../../Mirobot_data/W11/CAMERA_LIGHTING.md](../../Mirobot_data/W11/CAMERA_LIGHTING.md) 규칙대로 시작 전에 T1–T30 · b32 추론 기준과 비교한다.

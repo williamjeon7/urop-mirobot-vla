@@ -71,7 +71,7 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 cosmos-policy/.venv/bin/python -m tools.
 GPU 작업(학습·시간 측정·T5)은 **사용자가 tmux 에서 직접 실행**한다 (11/02 사용자 요청). 서버 GPU 를 같이 쓰므로 `nvidia-smi` 를 보고 `CUDA_VISIBLE_DEVICES` 로 고른다.
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export CUDA_VISIBLE_DEVICES=0,1
 CKPT=$(cosmos-policy/.venv/bin/python -c 'from huggingface_hub import hf_hub_download; print(hf_hub_download("nvidia/Cosmos-Policy-LIBERO-Predict2-2B", "Cosmos-Policy-LIBERO-Predict2-2B.pt", local_files_only=True))')

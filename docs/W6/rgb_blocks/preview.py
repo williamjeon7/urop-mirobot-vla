@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-# Prefer the W6 profile on OASYS; reuse the working W5 profile on another PC.
+# Prefer the W6 profile on training-server; reuse the working W5 profile on another PC.
 w6_config = ROOT.parent / ".libero"
 if (w6_config / "config.yaml").is_file():
     os.environ.setdefault("LIBERO_CONFIG_PATH", str(w6_config))

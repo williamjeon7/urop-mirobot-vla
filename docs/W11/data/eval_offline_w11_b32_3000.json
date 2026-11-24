@@ -1,5 +1,5 @@
 {
- "ckpt": "~/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt",
+ "ckpt": "<USER_PATH>/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt",
  "experiment": "cosmos_predict2_2b_480p_libero__inference_only",
  "views": "two_view",
  "opts": [

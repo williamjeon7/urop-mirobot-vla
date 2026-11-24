@@ -95,7 +95,7 @@ flowchart TD
 다음은 4,000 update의 재현 명령이다. GPU 번호는 평가 당시 비어 있는 장치로 선택한다.
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 
 PYTHON="$PWD/cosmos-policy/.venv/bin/python"
 DATA="$PWD/cosmos-policy/W10/datasets/real/mirobot_l01_l30/processed"

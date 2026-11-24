@@ -158,7 +158,7 @@
   },
   "video": {
     "ok": true,
-    "path": "~/UROP/Mirobot_data/W10/I5blue/I5blue.mp4",
+    "path": "<USER_PATH>/UROP/Mirobot_data/W10/I5blue/I5blue.mp4",
     "fps": 30,
     "width": 640,
     "height": 480,
@@ -171,15 +171,15 @@
     "stopped_at": "2026-11-09T14:50:20.189971+09:00",
     "http_rtt_s": 0.06394210644066334,
     "received_monotonic_s": 4072809.090798888,
-    "source_path": "C:\\Users\\user\\mirobot-policy\\policy_recordings\\I6blue\\I6blue.mp4"
+    "source_path": "<USER_PATH>\\mirobot-policy\\policy_recordings\\I6blue\\I6blue.mp4"
   },
   "video_error": null,
   "video_transfer": {
     "status": "saved",
     "source_name": "I6blue",
-    "video": "~/UROP/Mirobot_data/W10/I5blue/I5blue.mp4",
-    "frames": "~/UROP/Mirobot_data/W10/I5blue/I5blue_frames.jsonl",
-    "metadata": "~/UROP/Mirobot_data/W10/I5blue/I5blue_video.json"
+    "video": "<USER_PATH>/UROP/Mirobot_data/W10/I5blue/I5blue.mp4",
+    "frames": "<USER_PATH>/UROP/Mirobot_data/W10/I5blue/I5blue_frames.jsonl",
+    "metadata": "<USER_PATH>/UROP/Mirobot_data/W10/I5blue/I5blue_video.json"
   },
   "detector_evaluation": {
     "auroc": null,

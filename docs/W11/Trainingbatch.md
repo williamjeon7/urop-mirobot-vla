@@ -82,7 +82,7 @@ df -h /mnt/hdd | tail -1                                                 # 70 GB
 설정(경로·GPU·accum·포트·job 이름)은 [train_batch.sh](train_batch.sh) 한 곳에 있다 — 창마다 변수를 다시 칠 필요가 없다 (11/11 첫 시도에서 `CKPT` 가 비어 `checkpoint is missing` 으로 멈춘 일이 있었다). 스크립트는 초기 가중치가 없거나 같은 job 폴더가 이미 있으면 시작하지 않는다.
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 tmux new -d -s w11_b16 'bash docs/W11/train_batch.sh 16; exec bash'   # GPU 0,1 · accum 8  · 포트 12341
 tmux new -d -s w11_b32 'bash docs/W11/train_batch.sh 32; exec bash'   # GPU 2,3 · accum 16 · 포트 12342
 tmux ls                                                                 # w11_b16, w11_b32 가 보여야 한다
@@ -138,7 +138,7 @@ grep -a -E "Observation mode|Iteration [0-9]+:|iter_speed|out of memory|ChildFai
 
    ```bash
    tmux new -s claude_watch            # 이미 있으면: tmux attach -t claude_watch
-   cd ~/UROP && claude-minsu
+   cd <USER_PATH>/UROP && claude-minsu
    ```
 
 2. Claude 화면(`❯` 입력칸)에서 `/remote-control` 을 입력해 모바일 앱과 연결한다
@@ -167,7 +167,7 @@ grep -a -E "Observation mode|Iteration [0-9]+:|iter_speed|out of memory|ChildFai
 5 update 마다 한 배치의 loss 가 찍힌다. 한 배치 값이라 들쭉날쭉하므로 **100 update 평균**으로 두 학습을 나란히 본다.
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 python3 - <<'EOF'
 import re, collections
 L = 'outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b{}_3000.log'

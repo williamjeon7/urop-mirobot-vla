@@ -6,10 +6,10 @@
   "grad_accum_iter": 1,
   "real_t5": true,
   "observation_mode": "wrist_only",
-  "checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
+  "checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
   "pretrained_checkpoint_loaded": true,
-  "data_dir": "~/UROP/docs/W9/data/hdf5",
-  "proof_dir": "~/UROP/docs/W9/data/hdf5/training_smoke_runs/bc9d9b477571",
+  "data_dir": "<USER_PATH>/UROP/docs/W9/data/hdf5",
+  "proof_dir": "<USER_PATH>/UROP/docs/W9/data/hdf5/training_smoke_runs/bc9d9b477571",
   "ranks": [
     {
       "status": "passed",
@@ -31,7 +31,7 @@
       ],
       "pretrained_checkpoint_loaded": true,
       "pretrained_weight_proof": {
-        "checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
+        "checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
         "parameter_shapes_checked": 567,
         "tensors": [
           {
@@ -86,7 +86,7 @@
       ],
       "pretrained_checkpoint_loaded": true,
       "pretrained_weight_proof": {
-        "checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
+        "checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
         "parameter_shapes_checked": 567,
         "tensors": [
           {
@@ -141,7 +141,7 @@
       ],
       "pretrained_checkpoint_loaded": true,
       "pretrained_weight_proof": {
-        "checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
+        "checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
         "parameter_shapes_checked": 567,
         "tensors": [
           {
@@ -196,7 +196,7 @@
       ],
       "pretrained_checkpoint_loaded": true,
       "pretrained_weight_proof": {
-        "checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
+        "checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
         "parameter_shapes_checked": 567,
         "tensors": [
           {

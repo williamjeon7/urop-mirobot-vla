@@ -16,7 +16,7 @@ Dry-run:
 Real execution:
 
     python -m server.replay_with_viewer \
-      --bridge-host <LAPTOP_IP> --demo 0 --execute
+      --bridge-host 192.0.2.1 --demo 0 --execute
 """
 
 from __future__ import annotations

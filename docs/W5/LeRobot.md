@@ -84,11 +84,11 @@ MiRobot에서는 사람이 Controller로 목표 위치·자세를 입력하고, 
 
 다음에는 이 조작 방식을 이용해 Task를 반복 시연하고, 학습에 사용할 Observation과 Action을 함께 기록할 수 있는지 확인해야 한다.
 
-### 3. 실행 환경과 OASYS 서버 활용
+### 3. 실행 환경과 <SERVER_HOST> 서버 활용
 
 영상에서는 Ubuntu 가상 머신과 Conda 환경을 사용하다가 카메라·USB 문제로 Dual Boot로 전환했다. 이후 Windows와 Ubuntu 사이의 시간 설정 등에서도 문제가 발생했다.
 
-우리는 OASYS 서버의 Conda 환경에서 학습과 모델 실행을 진행하려고 한다. 프로젝트 문서에는 주 정책으로 **Cosmos Policy(Cosmos-Predict2-2B 기반)**가 정리되어 있으며, LIBERO용 체크포인트는 `nvidia/Cosmos-Policy-LIBERO-Predict2-2B`이다. 로컬 운영체제와 관계없이 SSH로 서버에 접속할 수 있다는 점에서 편리할 것 같다. [Cosmos Policy 공식 코드](https://github.com/NVlabs/cosmos-policy)
+우리는 <SERVER_HOST> 서버의 Conda 환경에서 학습과 모델 실행을 진행하려고 한다. 프로젝트 문서에는 주 정책으로 **Cosmos Policy(Cosmos-Predict2-2B 기반)**가 정리되어 있으며, LIBERO용 체크포인트는 `nvidia/Cosmos-Policy-LIBERO-Predict2-2B`이다. 로컬 운영체제와 관계없이 SSH로 서버에 접속할 수 있다는 점에서 편리할 것 같다. [Cosmos Policy 공식 코드](https://github.com/NVlabs/cosmos-policy)
 
 다만 서버에서 모델이 실행되는 것과 실제 로봇까지 연결된 전체 과정이 동작하는 것은 별도로 확인해야 한다. 특히 로컬에 연결된 MiRobot과 카메라의 데이터를 서버로 전달하고, 서버의 Action 출력을 로봇에 적용하는 흐름과 지연을 검토해야 한다. 서버 접속을 위한 SSH 연결과 실시간 로봇 제어를 위한 데이터 통신 방식도 구분해서 설계해야 한다.
 

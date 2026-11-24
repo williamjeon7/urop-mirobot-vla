@@ -1,16 +1,16 @@
-$ ~/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.export_real_hdf5 '~/UROP/docs/W9/data/raw/영상1' '~/UROP/docs/W9/data/raw/영상2' '~/UROP/docs/W9/data/raw/영상3' '~/UROP/docs/W9/data/raw/영상4' '~/UROP/docs/W9/data/raw/영상5' '~/UROP/docs/W9/data/raw/영상6' '~/UROP/docs/W9/data/raw/영상7' '~/UROP/docs/W9/data/raw/영상8' '~/UROP/docs/W9/data/raw/영상9' '~/UROP/docs/W9/data/raw/영상10' --out ~/UROP/docs/W9/data/hdf5/mirobot_real --target blue --real-success --skip-existing
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video1_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 322, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.276045904140303, "max_follow_deg": 0.33360069434680634, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video2_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 399, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.012065838325437, "max_follow_deg": 0.2991941208687785, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video3_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 366, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.503491945931035, "max_follow_deg": 0.3303124190531514, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video4_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 341, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.236382479899873, "max_follow_deg": 0.4789559202879096, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video5_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 383, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.0429517451608685, "max_follow_deg": 0.25723596263000503, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video6_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 529, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.203703552241865, "max_follow_deg": 0.25723596263000503, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video7_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 584, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 7.844891821728728, "max_follow_deg": 0.47424382349758626, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video8_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 461, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 8.244169589780558, "max_follow_deg": 0.4130905834840832, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video9_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 480, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.4507617636207275, "max_follow_deg": 0.32551962582793537, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
-{"path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video10_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 518, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.202452169057334, "max_follow_deg": 0.34079260033278713, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+$ <USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.export_real_hdf5 '<USER_PATH>/UROP/docs/W9/data/raw/영상1' '<USER_PATH>/UROP/docs/W9/data/raw/영상2' '<USER_PATH>/UROP/docs/W9/data/raw/영상3' '<USER_PATH>/UROP/docs/W9/data/raw/영상4' '<USER_PATH>/UROP/docs/W9/data/raw/영상5' '<USER_PATH>/UROP/docs/W9/data/raw/영상6' '<USER_PATH>/UROP/docs/W9/data/raw/영상7' '<USER_PATH>/UROP/docs/W9/data/raw/영상8' '<USER_PATH>/UROP/docs/W9/data/raw/영상9' '<USER_PATH>/UROP/docs/W9/data/raw/영상10' --out <USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real --target blue --real-success --skip-existing
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video1_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 322, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.276045904140303, "max_follow_deg": 0.33360069434680634, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video2_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 399, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.012065838325437, "max_follow_deg": 0.2991941208687785, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video3_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 366, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.503491945931035, "max_follow_deg": 0.3303124190531514, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video4_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 341, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.236382479899873, "max_follow_deg": 0.4789559202879096, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video5_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 383, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.0429517451608685, "max_follow_deg": 0.25723596263000503, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video6_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 529, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 5.203703552241865, "max_follow_deg": 0.25723596263000503, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video7_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 584, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 7.844891821728728, "max_follow_deg": 0.47424382349758626, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video8_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 461, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 8.244169589780558, "max_follow_deg": 0.4130905834840832, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video9_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 480, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.4507617636207275, "max_follow_deg": 0.32551962582793537, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
+{"path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video10_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5", "status": "existing", "steps": 518, "instruction": "pick up the blue block on the table", "warmup_steps": 10, "method": "LIBERO MountedPanda OSC_POSE, empty table, target pose[k+1], 20 Hz", "max_follow_mm": 6.202452169057334, "max_follow_deg": 0.34079260033278713, "follow_position_5mm_passed": false, "follow_rotation_2deg_passed": true, "simulator_images_used": false, "simulator_grasp_evaluated": false}
 Existing real T5 embeddings validated.
-$ ~/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.check_dataset ~/UROP/docs/W9/data/hdf5 --t5 ~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl
+$ <USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.check_dataset <USER_PATH>/UROP/docs/W9/data/hdf5 --t5 <USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl
 {
   "files": 10,
   "episodes": 10,
@@ -23,7 +23,7 @@ $ ~/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.check_dataset ~/UROP/doc
   ]
 }
 Structure OK. Actual Cosmos loader / model training are separate server checks.
-$ ~/UROP/cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset --data-dir ~/UROP/docs/W9/data/hdf5 --t5 ~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl --statistics ~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/libero_dataset_statistics.json --report ~/UROP/docs/W9/data/hdf5/loader_validation.json
+$ <USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset --data-dir <USER_PATH>/UROP/docs/W9/data/hdf5 --t5 <USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl --statistics <USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/libero_dataset_statistics.json --report <USER_PATH>/UROP/docs/W9/data/hdf5/loader_validation.json
 
   0%|          | 0/10 [00:00<?, ?it/s]
 
@@ -97,13 +97,13 @@ $ ~/UROP/cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset --data-dir
 
 100%|██████████| 10/10 [00:06<00:00,  1.45it/s]
 100%|██████████| 10/10 [00:06<00:00,  1.50it/s]
-Loaded dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics.json
+Loaded dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics.json
 Collecting all actions and proprio...
 
   0%|          | 0/10 [00:00<?, ?it/s]
 100%|██████████| 10/10 [00:00<00:00, 544714.81it/s]
 Computing dataset statistics...
-Post-normalization dataset statistics saved to: ~/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
+Post-normalization dataset statistics saved to: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
 
 에피소드 10, step 4383, 한 epoch 4383
   묶음 mirobot_real: step 4383 (100%)
@@ -173,8 +173,8 @@ proprio max [0.042 0.001 0.21  0.39  1.366 1.    0.909 0.35  0.636]
     "mirobot_real": 4383
   },
   "real_t5": true,
-  "t5_path": "~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
-  "normalization_source": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/blobs/812c6ca60cf8e5bd8b55186b4fbac220c994bf42",
+  "t5_path": "<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
+  "normalization_source": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/blobs/812c6ca60cf8e5bd8b55186b4fbac220c994bf42",
   "measured_ranges": {
     "actions_min": [
       -0.24252961575984955,
@@ -239,8 +239,8 @@ proprio max [0.042 0.001 0.21  0.39  1.366 1.    0.909 0.35  0.636]
     7
   ]
 }
-$ ~/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.train --cosmos-repo ~/UROP/cosmos-policy --data-dir ~/UROP/docs/W9/data/hdf5 --checkpoint ~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt --gpus 4 --dryrun --config-report ~/UROP/docs/W9/data/hdf5/training_config_validation.json
-Working directory: ~/UROP/cosmos-policy
+$ <USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.train --cosmos-repo <USER_PATH>/UROP/cosmos-policy --data-dir <USER_PATH>/UROP/docs/W9/data/hdf5 --checkpoint <USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt --gpus 4 --dryrun --config-report <USER_PATH>/UROP/docs/W9/data/hdf5/training_config_validation.json
+Working directory: <USER_PATH>/UROP/cosmos-policy
 Train data: {
   "files": 10,
   "episodes": 10,
@@ -253,7 +253,7 @@ Train data: {
   ]
 }
 Observation mode: wrist_only
-~/UROP/cosmos-policy/.venv/bin/python -m torch.distributed.run --nproc_per_node=4 --master_port=12341 -m cosmos_policy.scripts.train --config=cosmos_policy/config/config.py -- experiment=cosmos_predict2_2b_480p_libero 'checkpoint.load_path="~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"' checkpoint.load_training_state=False checkpoint.load_ema_to_reg=False dataloader_train.batch_size=1 dataloader_train.num_workers=2 trainer.grad_accum_iter=8 trainer.max_iter=1000 optimizer.lr=1e-5 job.group=w9_mirobot 'job.name="d405_libero_finetune"' model.config.fsdp_shard_size=4 model.config.state_t=7 model.config.min_num_conditional_frames=3 model.config.max_num_conditional_frames=3 model.config.tokenizer.chunk_duration=25 'dataloader_train.dataset.data_dir="~/UROP/docs/W9/data/hdf5"' 'dataloader_train.dataset.t5_text_embeddings_path="~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.dataset.rollout_data_dir=""' dataloader_train.dataset.demonstration_sampling_prob=1.0 dataloader_train.dataset.success_rollout_sampling_prob=0.0 dataloader_train.dataset.use_wrist_images=true dataloader_train.dataset.use_proprio=true dataloader_train.dataset.use_third_person_images=false 'dataloader_train.sampler.dataset.data_dir="~/UROP/docs/W9/data/hdf5"' 'dataloader_train.sampler.dataset.t5_text_embeddings_path="~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.sampler.dataset.rollout_data_dir=""' dataloader_train.sampler.dataset.demonstration_sampling_prob=1.0 dataloader_train.sampler.dataset.success_rollout_sampling_prob=0.0 dataloader_train.sampler.dataset.use_wrist_images=true dataloader_train.sampler.dataset.use_proprio=true dataloader_train.sampler.dataset.use_third_person_images=false
+<USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m torch.distributed.run --nproc_per_node=4 --master_port=12341 -m cosmos_policy.scripts.train --config=cosmos_policy/config/config.py -- experiment=cosmos_predict2_2b_480p_libero 'checkpoint.load_path="<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"' checkpoint.load_training_state=False checkpoint.load_ema_to_reg=False dataloader_train.batch_size=1 dataloader_train.num_workers=2 trainer.grad_accum_iter=8 trainer.max_iter=1000 optimizer.lr=1e-5 job.group=w9_mirobot 'job.name="d405_libero_finetune"' model.config.fsdp_shard_size=4 model.config.state_t=7 model.config.min_num_conditional_frames=3 model.config.max_num_conditional_frames=3 model.config.tokenizer.chunk_duration=25 'dataloader_train.dataset.data_dir="<USER_PATH>/UROP/docs/W9/data/hdf5"' 'dataloader_train.dataset.t5_text_embeddings_path="<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.dataset.rollout_data_dir=""' dataloader_train.dataset.demonstration_sampling_prob=1.0 dataloader_train.dataset.success_rollout_sampling_prob=0.0 dataloader_train.dataset.use_wrist_images=true dataloader_train.dataset.use_proprio=true dataloader_train.dataset.use_third_person_images=false 'dataloader_train.sampler.dataset.data_dir="<USER_PATH>/UROP/docs/W9/data/hdf5"' 'dataloader_train.sampler.dataset.t5_text_embeddings_path="<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.sampler.dataset.rollout_data_dir=""' dataloader_train.sampler.dataset.demonstration_sampling_prob=1.0 dataloader_train.sampler.dataset.success_rollout_sampling_prob=0.0 dataloader_train.sampler.dataset.use_wrist_images=true dataloader_train.sampler.dataset.use_proprio=true dataloader_train.sampler.dataset.use_third_person_images=false
 Initial settings are a smoke-run starting point, not a validated training recipe.
 2026-10-30 13:40:02.426 | DEBUG    | cosmos_policy._src.imaginaire.config:_load_py_config:499 - get_config_module: took 0.33ms
 [10-30 13:40:02|CRITICAL|cosmos_policy/_src/predict2/checkpointer/dcp.py:188:<module>] for the back comptiable pytorch! New DefaultLoadPlanner class is created.
@@ -314,9 +314,9 @@ Initial settings are a smoke-run starting point, not a validated training recipe
   "fsdp_shard_size": 4,
   "third_person_input": false,
   "max_iter": 1000,
-  "data_dir": "~/UROP/docs/W9/data/hdf5",
-  "t5_path": "~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
-  "model_checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"
+  "data_dir": "<USER_PATH>/UROP/docs/W9/data/hdf5",
+  "t5_path": "<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
+  "model_checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"
 }
 {
   "status": "ready",
@@ -336,9 +336,9 @@ Initial settings are a smoke-run starting point, not a validated training recipe
       "pick up the blue block on the table"
     ]
   },
-  "loader_report": "~/UROP/docs/W9/data/hdf5/loader_validation.json",
-  "t5_embeddings": "~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
-  "statistics": "~/UROP/docs/W9/data/hdf5/dataset_statistics.json",
-  "checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
-  "train_command_log": "~/UROP/docs/W9/data/hdf5/validation_logs/train_command.log"
+  "loader_report": "<USER_PATH>/UROP/docs/W9/data/hdf5/loader_validation.json",
+  "t5_embeddings": "<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
+  "statistics": "<USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics.json",
+  "checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
+  "train_command_log": "<USER_PATH>/UROP/docs/W9/data/hdf5/validation_logs/train_command.log"
 }

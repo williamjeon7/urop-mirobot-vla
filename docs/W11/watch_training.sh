@@ -8,7 +8,7 @@ set -uo pipefail
 
 STEPS=${STEPS:-3000}
 POLL=${POLL:-60}                    # 몇 초마다 확인
-OUT=~/UROP/outputs/cosmos_policy/w9_mirobot
+OUT="$HOME/UROP/outputs/cosmos_policy/w9_mirobot"
 BATCHES=("$@"); [ ${#BATCHES[@]} -eq 0 ] && BATCHES=(16 32)
 
 job() { echo "w11_t01_t30_two_view_b$1_${STEPS}"; }

@@ -1,5 +1,5 @@
 {
-  "scene": "C:\\Users\\<USER>\\Desktop\\PML\\urop\\mirobot-vla\\docs\\W5\\d405_libero_camera\\comparison_scene.bddl",
+  "scene": "<USER_PATH>\\Desktop\\PML\\urop\\mirobot-vla\\docs\\W5\\d405_libero_camera\\comparison_scene.bddl",
   "seed": 0,
   "versions": {
     "mujoco": "2.3.7",

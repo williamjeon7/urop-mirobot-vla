@@ -11,7 +11,7 @@
 | [DATA_CHECK.md](DATA_CHECK.md) | 녹화 → Cosmos 학습 데이터 점검, 새 녹화 때 다시 돌리는 명령 |
 | [TRAINING.md](TRAINING.md) | 이 데이터로 학습하고 스텝별·색별로 비교하는 순서 |
 | [TRAINING_RESULT.md](TRAINING_RESULT.md) | 시연 90개·4,000 update 파인튜닝의 완료 근거·실행 조건·저장 산출물 |
-| [DEPLOY_MIROBOT.md](DEPLOY_MIROBOT.md) | OASYS USB 직결 또는 Windows 로봇 노트북·서버 연결 실행 절차 |
+| [DEPLOY_MIROBOT.md](DEPLOY_MIROBOT.md) | <SERVER_HOST> USB 직결 또는 Windows 로봇 노트북·서버 연결 실행 절차 |
 | [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) | GitHub 공개 전환 계획 — 공개되면 보이는 범위, 찾을 것, 공개 방식 비교, 진행 묶음과 정할 것 |
 | [ExperimentResult.md](ExperimentResult.md) | 실물 집기 I1–I5 결과 — 색별·회차별 성공률, motion scale 등 실행 설정, 회차마다 달랐던 X·Y·Z 한계와 종료 규칙, 시행별 기록 |
 | [GPUTraining.md](GPUTraining.md) | 실험 모델의 학습 — NVIDIA LIBERO 사전학습(H100 × 64, 시연 약 2,000)과 우리 Mirobot 파인튜닝(RTX 4090 × 2, 시연 90)의 환경·데이터셋 |
@@ -81,9 +81,9 @@
 - **결과** — 11/05 20:36:58 KST에 4,000 update 정상 완료. 마지막 배치 loss 0.0549. 오프라인 GPU 추론·실물 성공률은 미측정
 - **문서** — [TRAINING_RESULT.md](TRAINING_RESULT.md)
 
-## 11/06 9. OASYS 한 대에서 비밀번호 없이 로컬 실행 준비
+## 11/06 9. <SERVER_HOST> 한 대에서 비밀번호 없이 로컬 실행 준비
 
-- **왜** — Windows 명령을 OASYS Bash에서 실행한 문제를 해결하고, 사용자 선택에 따라 Linux 한 대에서 USB 브리지와 모델을 실행하기 위해
+- **왜** — Windows 명령을 <SERVER_HOST> Bash에서 실행한 문제를 해결하고, 사용자 선택에 따라 Linux 한 대에서 USB 브리지와 모델을 실행하기 위해
 - **한 것** — Python 3.10 `urop/`에 USB 패키지 설치. `setup_mirobot_local.sh`, `run_mirobot_local.sh`와 실행기 추가: USB 포트 선택·권한 확인, 로컬 브리지 자동 시작·종료, 기본 미리보기, 명시적 `--execute`
 - **결과** — 저장 관측으로 체크포인트 687개 키 로드·추론 1.40초·명령 4개 미리보기 완료. 관련 테스트 30개·subtest 14개 통과. 서버에서 로봇 포트·D405 모두 0개로 감지되어 실시간 실행과 실물 동작은 미확인
 - **근거** — `logs/mirobot_local_smoke_20261106_HiTbdt.log`, `cosmos-policy/W10/evaluations/real/20261106_162305_405771_red_offline_smoke/`
@@ -142,7 +142,7 @@
 
 - **왜** — 공개 저장소에서 누가 미팅 기록을 열어도 같은 순서로 읽히게 하려고 (10/05 샘플을 사용자가 확인한 뒤 나머지)
 - **한 것** — 09-21·09-28·10-28 을 양식에 맞춤(제목·머리말·action plan 소제목, 담당 줄), 11-02 는 머리말 표시와 뒤에 붙은 11/09 action plan 제목 단계만. `2026-11-2.md` → `2026-11-02.md` 로 이름을 바꾸고 링크 10곳 수정. 보고 메일·회신 원문 첨부는 그대로. README 기록 목록을 7개로
-- **결과** — **D2 = 따로 받지 않음** (공개는 미팅에서 필요해져 시작한 작업, 교수님·동료가 이미 안다), **D9 = 담당 이름 그대로 — 석환·민수** (11/07 사용자). 본문 문장은 바꾸지 않았고, 담당 줄의 성을 뺀 것만 다르다
+- **결과** — **D2 = 따로 받지 않음** (공개는 미팅에서 필요해져 시작한 작업, 교수님·동료가 이미 안다), **D9 = 담당 이름 그대로 — 팀원 B·팀원 A** (11/07 사용자). 본문 문장은 바꾸지 않았고, 담당 줄의 성을 뺀 것만 다르다
 - **문서** — [../meetings/README.md](../meetings/README.md), [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) 4.3절·10절
 
 ## 11/07 18. 남은 결정 D4–D14 — 결정을 다 정하고 한 번에 진행
@@ -162,7 +162,7 @@
 ## 11/07 20. README 소개·연락처와 LICENSE (D12·D5)
 
 - **왜** — 공개 저장소에 처음 온 사람이 설치 안내보다 먼저 무슨 프로젝트인지 보게 하고, 연락받을 메일은 바꿀 수 있는 곳(README)에 두기로 했다
-- **한 것** — README 맨 위 "소개"(무엇을·왜·주차별로 한 것·읽는 순서·공개판 안내·라이선스), 맨 아래 "연락처"(전석환 개인·학교 메일, 김민수는 비움). 원래 첫 문단은 "구조" 아래로. `LICENSE` (MIT, 2026 전석환, 김민수)
+- **한 것** — README 맨 위 "소개"(무엇을·왜·주차별로 한 것·읽는 순서·공개판 안내·라이선스), 맨 아래 "연락처"(팀원 B 개인·학교 메일, 팀원 A는 비움). 원래 첫 문단은 "구조" 아래로. `LICENSE` (MIT, 2026 팀원 B, 팀원 A)
 - **결과** — 비공개 README 에 넣어 공개판에도 같이 나간다. 공개판에서는 README 의 clone 주소만 공개 저장소 주소로 바꾼다 (규칙)
 - **문서** — [../../README.md](../../README.md), [PUBLIC_RELEASE.md](PUBLIC_RELEASE.md) 4.5절
 

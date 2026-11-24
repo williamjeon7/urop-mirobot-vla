@@ -2,7 +2,7 @@
 
 The one-time bootstrap downloads the current bundle and registers one dedicated
 public key. No passwords/private keys are transferred and no robot commands or
-recording requests are sent by this service. The OASYS SSH address, user and
+recording requests are sent by this service. The training-server SSH address, user and
 port come from config/connection.local.json, which stays out of Git.
 """
 from __future__ import annotations
@@ -80,7 +80,7 @@ def authorize_key(path, key):
 
 
 def load_connection(path=CONNECTION):
-    """Read the OASYS SSH address/user/port kept out of Git (*.local.json)."""
+    """Read the training-server SSH address/user/port kept out of Git (*.local.json)."""
     path = Path(path)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -88,7 +88,7 @@ def load_connection(path=CONNECTION):
                     ssh_port=int(data["ssh_port"]))
     except FileNotFoundError:
         raise SystemExit(f"{path} is missing: copy config/connection.example.json there and fill in "
-                         "the OASYS address, user and SSH port.") from None
+                         "the training-server address, user and SSH port.") from None
     except (KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"{path} needs server_address, server_user and ssh_port ({error}).") from None
 

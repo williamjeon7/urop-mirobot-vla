@@ -6,7 +6,7 @@
 
 **가지고 계신 Calibrite ColorChecker Classic Mini와 `inverse_kinematics.py`를 사용하는 주 절차는 [COLORCHECKER_MINI.md](COLORCHECKER_MINI.md)입니다.** 이 문서는 설치·데이터 변환 전체를 설명합니다.
 처음에는 **1~3번으로 카메라만 확인**하세요. 실물 학습 데이터는 4번부터 만듭니다.
-**1~5절은 [로컬: Windows PowerShell], 6~8절은 [서버: OASYS Bash]**입니다. 로컬 저장소는 `C:\mirobot-vla`(실제 경로에 맞춰 변경), 서버 저장소는 `~/UROP`입니다. 6절의 전송 명령만 로컬 PowerShell에서 실행합니다. 새 코드·환경·녹화 결과는 `docs/W9` 안에 둡니다.
+**1~5절은 [로컬: Windows PowerShell], 6~8절은 [서버: <SERVER_HOST> Bash]**입니다. 로컬 저장소는 `C:\mirobot-vla`(실제 경로에 맞춰 변경), 서버 저장소는 `~/UROP`입니다. 6절의 전송 명령만 로컬 PowerShell에서 실행합니다. 새 코드·환경·녹화 결과는 `docs/W9` 안에 둡니다.
 
 ## 0. 무엇을 설치하고 만들었나
 
@@ -158,9 +158,9 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.prepare docs/W9/data/raw/red_s2
 
 **이 절부터 서버 작업입니다.** 먼저 로컬 1~5절을 마치고 `review.mp4`와 `alignment_report.json`을 확인합니다. MP4만 전송하지 말고 원본 PNG·JSONL·metadata·reference·보정 파일을 포함한 폴더 전체를 옮깁니다. `data/`는 Git 제외 대상이므로 코드 push/pull로는 전송되지 않습니다.
 
-### 6-1. [서버: OASYS Bash] 받을 폴더 준비
+### 6-1. [서버: <SERVER_HOST> Bash] 받을 폴더 준비
 
-VS Code Remote의 OASYS 터미널 또는 SSH 접속 후 실행합니다.
+VS Code Remote의 <SERVER_HOST> 터미널 또는 SSH 접속 후 실행합니다.
 
 ```bash
 cd ~/UROP
@@ -173,12 +173,12 @@ mkdir -p docs/W9/data
 
 ```powershell
 cd C:\mirobot-vla
-scp -r docs/W9/data/raw docs/W9/data/calibration <USER>@OASYS_HOST:~/UROP/docs/W9/data/
+scp -r docs/W9/data/raw docs/W9/data/calibration <SERVER_USER>@OASYS_HOST:~/UROP/docs/W9/data/
 ```
 
 가상환경 `.venv`와 Windows 실행 파일은 복사하지 않습니다. 전송이 끝나면 **이후 명령은 서버 터미널로 전환**합니다.
 
-### 6-3. [서버: OASYS Bash] 원본 확인 → 시뮬 추종·HDF5 생성
+### 6-3. [서버: <SERVER_HOST> Bash] 원본 확인 → 시뮬 추종·HDF5 생성
 
 ```bash
 cd ~/UROP
@@ -224,7 +224,7 @@ data/demo_0/robot_states          (T,9)          손가락2+위치3+쿼터니언
 
 파일 하나당 실물 에피소드 하나입니다. 여러 에피소드를 같은 suite 폴더에 두면 됩니다. `SCENE1` 뒤 파일 이름이 지시문이므로 임의로 바꾸지 마세요. 실물 관절각·XYZ mm를 `actions`에 직접 넣으면 안 됩니다.
 
-## 7. HDF5 검사와 학습 데이터 준비 완료 — [서버: OASYS Bash]
+## 7. HDF5 검사와 학습 데이터 준비 완료 — [서버: <SERVER_HOST> Bash]
 
 OASYS의 기존 Cosmos 환경에서 구조 확인:
 
@@ -243,7 +243,7 @@ cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset \
 
 Panda 시뮬 HDF5도 섞는다면 `docs/W9/data/hdf5/panda_sim/` 아래에 둡니다. 90개/10개 에피소드가 step 비율 90/10을 보장하지 않습니다. `check_dataset`의 suite별 step 수를 확인하고 원하는 혼합 비율은 서버 로더 설정에서 별도로 결정하세요.
 
-## 8. 테스트와 현재 검증 범위 — [서버: OASYS Bash]
+## 8. 테스트와 현재 검증 범위 — [서버: <SERVER_HOST> Bash]
 
 서버 보조 W9 환경에서 장비 없이 실행합니다. 필요한 경우 먼저 `bash docs/W9/d405/setup.sh`로 준비합니다. 이때 D405 0대 조회는 현재 연결 구성에서 정상입니다.
 

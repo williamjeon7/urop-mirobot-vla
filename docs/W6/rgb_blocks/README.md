@@ -5,12 +5,12 @@
 
 ## 1. 실행
 
-### 1.1. OASYS 서버에서 실행
+### 1.1. <SERVER_HOST> 서버에서 실행
 
 OASYS의 Bash 터미널에서 실행한다:
 
 ```bash
-bash ~/UROP/docs/W6/rgb_blocks/run_browser.sh
+bash <USER_PATH>/UROP/docs/W6/rgb_blocks/run_browser.sh
 ```
 
 서버는 옵션 없이 한 번만 실행한다. 무엇을 볼지는 **브라우저 위쪽 설정 줄**에서 고르고 "불러오기"를 누른다.
@@ -64,7 +64,7 @@ W5의 `libero` 환경이 없다면 [NewTaskBDDL.md](../../W5/NewTaskBDDL.md)의 
 ```
 
 브라우저에서 http://localhost:8766을 연다. 화면과 조작은 1.1과 같고, 로컬 실행에는 포트 전달이 필요 없다.
-`8766`이 OASYS 포트 전달이나 다른 프로그램에서 사용 중이면 다음처럼 실행하고 http://localhost:8767을 연다.
+`8766`이 <SERVER_HOST> 포트 전달이나 다른 프로그램에서 사용 중이면 다음처럼 실행하고 http://localhost:8767을 연다.
 
 ```powershell
 .\docs\W6\rgb_blocks\run_local.cmd -Port 8767
@@ -72,7 +72,7 @@ W5의 `libero` 환경이 없다면 [NewTaskBDDL.md](../../W5/NewTaskBDDL.md)의 
 
 OpenCV 배치 확인 창은 `-OpenCV`, 창 없는 검증은 6절의 `-Headless`를 사용한다. 종료 방법은 3절에 있다.
 
-## 2. OASYS 화면을 로컬 브라우저로 보기
+## 2. <SERVER_HOST> 화면을 로컬 브라우저로 보기
 
 VS Code 하단 PORTS에서 포트 전달을 눌러 `8766`을 추가한다.
 로컬 PC 브라우저에서 http://localhost:8766을 연다.
@@ -81,11 +81,11 @@ VS Code 하단 PORTS에서 포트 전달을 눌러 `8766`을 추가한다.
 
 ### 3.1. 실행기 종료
 
-OASYS·로컬 서버는 실행한 터미널에서 `Ctrl+C`로 종료한다. 브라우저 탭만 닫으면 서버는 계속 실행된다.
+<SERVER_HOST>·로컬 서버는 실행한 터미널에서 `Ctrl+C`로 종료한다. 브라우저 탭만 닫으면 서버는 계속 실행된다.
 다른 터미널에서 종료하려면:
 
 ```bash
-bash ~/UROP/docs/W6/rgb_blocks/run_browser.sh --stop
+bash <USER_PATH>/UROP/docs/W6/rgb_blocks/run_browser.sh --stop
 ```
 
 ```powershell
@@ -138,10 +138,10 @@ conda deactivate
 OASYS에서 `libero` 환경을 활성화하고 창 없이 확인한다.
 
 ```bash
-source ~/miniforge3/etc/profile.d/conda.sh
+source <USER_PATH>/miniforge3/etc/profile.d/conda.sh
 conda activate libero
-python -B ~/UROP/docs/W6/rgb_blocks/test_rgb_blocks.py --headless --steps 60 --size 512 --seed 0
-python -B ~/UROP/docs/W6/rgb_blocks/test_rgb_blocks.py --task blue --headless --steps 60 --size 512 --seed 0
+python -B <USER_PATH>/UROP/docs/W6/rgb_blocks/test_rgb_blocks.py --headless --steps 60 --size 512 --seed 0
+python -B <USER_PATH>/UROP/docs/W6/rgb_blocks/test_rgb_blocks.py --task blue --headless --steps 60 --size 512 --seed 0
 conda deactivate
 ```
 
@@ -151,7 +151,7 @@ conda deactivate
 Panda pick up은 창 없이 다음처럼 확인한다. 성공하면 exit 0으로 끝난다.
 
 ```bash
-python -B ~/UROP/docs/W6/rgb_blocks/pickup.py --task red --seed 0
+python -B <USER_PATH>/UROP/docs/W6/rgb_blocks/pickup.py --task red --seed 0
 ```
 
 `--mode reach`는 블록을 집지 않고 블록 위에서 멈춘다. 이때 손끝은 Mirobot 기준 작업대 위 30 mm에 온다.
@@ -159,8 +159,8 @@ python -B ~/UROP/docs/W6/rgb_blocks/pickup.py --task red --seed 0
 Mirobot 변환과 검사는 저장소 루트에서 `cosmos-policy/.venv`로 실행한다. conda를 끈 셸에서 실행한다.
 
 ```bash
-python -B ~/UROP/docs/W6/rgb_blocks/pickup.py --task green --mode reach --seed 0 --log
-cd ~/UROP
+python -B <USER_PATH>/UROP/docs/W6/rgb_blocks/pickup.py --task green --mode reach --seed 0 --log
+cd <USER_PATH>/UROP
 conda deactivate
 cosmos-policy/.venv/bin/python -m tools.poses_to_gcode --poses data/pickup/<기록>.jsonl --scale 0.663 --gripper --out trajectories/<이름>.gcode
 cosmos-policy/.venv/bin/python -m tools.run_gcode trajectories/<이름>.gcode --dry-run

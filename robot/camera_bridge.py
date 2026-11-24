@@ -7,11 +7,11 @@ Install dependency:
     python -m pip install opencv-python
 
 Run on the Windows PC:
-    python -m robot.camera_bridge --camera-index 0 --listen-host <LAPTOP_IP> --port 8890
+    python -m robot.camera_bridge --camera-index 0 --listen-host 192.0.2.1 --port 8890
 
 Test from the SSH server:
-    curl http://<LAPTOP_IP>:8890/health
-    ffmpeg -y -i http://<LAPTOP_IP>:8890/video -t 5 camera_test.mp4
+    curl http://192.0.2.1:8890/health
+    ffmpeg -y -i http://192.0.2.1:8890/video -t 5 camera_test.mp4
 """
 
 from __future__ import annotations

@@ -26,8 +26,8 @@
   "video_transfer": {
     "status": "saved",
     "source_name": "I6blue",
-    "video": "~/UROP/Mirobot_data/W10/I5blue/I5blue.mp4",
-    "frames": "~/UROP/Mirobot_data/W10/I5blue/I5blue_frames.jsonl",
-    "metadata": "~/UROP/Mirobot_data/W10/I5blue/I5blue_video.json"
+    "video": "<USER_PATH>/UROP/Mirobot_data/W10/I5blue/I5blue.mp4",
+    "frames": "<USER_PATH>/UROP/Mirobot_data/W10/I5blue/I5blue_frames.jsonl",
+    "metadata": "<USER_PATH>/UROP/Mirobot_data/W10/I5blue/I5blue_video.json"
   }
 }

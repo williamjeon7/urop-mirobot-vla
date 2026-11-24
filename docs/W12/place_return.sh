@@ -6,7 +6,7 @@
 # 2) 그리퍼를 연다 (사용자 11/23). 실행 시작과 같은 명령 G90, M20, M4 S40 (server/start_pose.prepare_without_homing).
 #    그리퍼가 닫혀 있으면 초기 자세(높이 약 23 cm)에서 3초 센 뒤 연다. 블록을 쥐고 있으면 그사이 손으로 받친다.
 # 로봇이 Idle 이 아니면 움직이지 않고 멈춘다. 느린 망 설정은 place_infer.sh 와 같다.
-cd ~/UROP || exit 1
+cd "$HOME/UROP" || exit 1
 export MIROBOT_MAX_RTT_S=${MAX_RTT_S:-10} MIROBOT_RETRY_BUDGET_S=${RETRY_BUDGET_S:-60}
 urop/bin/python - <<'PY'
 import time

@@ -102,11 +102,11 @@
 - **결과** — 남은 결정: L31 성공 판정, 모을 개수(제안 30배치), 커밋
 - **문서** — [AUTO_COLLECT.md](AUTO_COLLECT.md) 0-1, 8절
 
-## 11/10 13. 데이터 수집 자동화 — 5단계 시작: 30배치, 배치 계획, OASYS 로 직접 전송
+## 11/10 13. 데이터 수집 자동화 — 5단계 시작: 30배치, 배치 계획, <SERVER_HOST> 로 직접 전송
 
 - **왜** — 성공 시연만 30배치 모으기로 했고(D9, 실패 녹화는 지금 학습 방식에서 실패를 따라 하게 한다), 저장소 LFS 가 이미 GitHub 한도(10 GiB)를 넘어 녹화를 git 으로 올리기 어려웠다
 - **한 것** — `docs/W11/plan_layouts.py` 로 L32–L40 배치 9개(같은 색이 덜 놓였던 자리, 평가 배치와 겹치지 않게), `tools/send_to_oasys.py`(SSH 전송 + SHA-256 확인), `.gitignore` 에 W11 이후, README 7번
-- **결과** — L31 세 녹화를 OASYS 로 보내 모두 확인(116 · 96 · 96 MB). 사용자 결정 D10
+- **결과** — L31 세 녹화를 <SERVER_HOST> 로 보내 모두 확인(116 · 96 · 96 MB). 사용자 결정 D10
 - **문서** — [AUTO_COLLECT.md](AUTO_COLLECT.md) 8절, [../../Mirobot_data/README.md](../../Mirobot_data/README.md) 7번
 
 ## 11/11 13-1. 두 카메라 녹화 T11–T30 60개 수집

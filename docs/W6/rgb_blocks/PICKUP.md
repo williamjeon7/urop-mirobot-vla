@@ -139,9 +139,9 @@ verify   30 step 유지 — goal True, 계속 잡고 있는지 확인
 실행:
 
 ```bash
-source ~/miniforge3/etc/profile.d/conda.sh
+source <USER_PATH>/miniforge3/etc/profile.d/conda.sh
 conda activate libero
-python -B ~/UROP/docs/W6/rgb_blocks/pickup.py --task red --seed 0
+python -B <USER_PATH>/UROP/docs/W6/rgb_blocks/pickup.py --task red --seed 0
 ```
 
 성공하면 exit 0, 실패하면 exit 1이다. 단계별 JSON 한 줄과 마지막 요약을 stdout에 출력한다.
@@ -149,7 +149,7 @@ python -B ~/UROP/docs/W6/rgb_blocks/pickup.py --task red --seed 0
 ### 5.1 브라우저에서 pick up 보기 (2026-10-06)
 
 ```bash
-bash ~/UROP/docs/W6/rgb_blocks/run_browser.sh --task red --pickup
+bash <USER_PATH>/UROP/docs/W6/rgb_blocks/run_browser.sh --task red --pickup
 ```
 
 - `pickup.py`의 `run_pickup`을 `on_step` callback으로 연결했다. Panda가 움직이는 모든 step을 20 FPS 실시간으로 보여준다.

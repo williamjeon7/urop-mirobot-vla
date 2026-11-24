@@ -110,10 +110,10 @@ B 는 T1–T30 을 다시 넣어 같이 가르친다. 안쪽 배치를 계속 �
 
 ## 5. 실행 순서
 
-모두 OASYS 의 저장소 맨 위(`~/UROP`)에서 친다. 5-1, 5-2 에서 쓰는 공통 변수:
+모두 <SERVER_HOST> 의 저장소 맨 위(`<USER_PATH>/UROP`)에서 친다. 5-1, 5-2 에서 쓰는 공통 변수:
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1          # 아무것도 받지 않는다
 PY=cosmos-policy/.venv/bin/python
 INIT=$PWD/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt
@@ -156,7 +156,7 @@ CUDA_VISIBLE_DEVICES=2,3 $PY -m docs.W9.d405.train --cosmos-repo cosmos-policy \
 A 는 터미널에서 `tmux new -s w12_A` 로 세션을 열고, 그 안에 붙여 넣는다.
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 JOB=w12_from_w11b32_t31_t51_b32_3000
 OUT=outputs/cosmos_policy/w9_mirobot
@@ -171,7 +171,7 @@ CUDA_VISIBLE_DEVICES=0,1 cosmos-policy/.venv/bin/python -m docs.W9.d405.train --
 B 는 7절로 `data/hdf5_w12_mix` 를 먼저 만든다. 그 뒤 `tmux new -s w12_B` 로 세션을 열고, 그 안에 붙여 넣는다. 섞기 폴더 없이 돌리면 `ValueError: No HDF5 found.` 로 바로 멈춘다(11/18 첫 시도).
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 JOB=w12_from_w11b32_t01_t51_b32_3000
 OUT=outputs/cosmos_policy/w9_mirobot
@@ -191,7 +191,7 @@ CUDA_VISIBLE_DEVICES=2,3 cosmos-policy/.venv/bin/python -m docs.W9.d405.train --
 tmux 에 들어가지 않고 서버 아무 터미널에서 본다. 모두 읽기만 한다.
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 O=outputs/cosmos_policy/w9_mirobot
 A=w12_from_w11b32_t31_t51_b32_3000
 B=w12_from_w11b32_t01_t51_b32_3000
@@ -242,7 +242,7 @@ A · B 모두 W11 b32 와 똑같이 3,000 update 로 둔다. 1,000 · 2,000 · 3
 파일은 복사하지 않고 링크만 건다. 11/18 19:20 에 만들었다.
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 MIX=data/hdf5_w12_mix
 mkdir -p $MIX/mirobot_real
 ln -s $PWD/data/hdf5_w11/mirobot_real/*.hdf5 $MIX/mirobot_real/

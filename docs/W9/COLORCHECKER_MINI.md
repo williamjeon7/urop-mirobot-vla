@@ -21,7 +21,7 @@ Mini는 표준 Classic 24패치 배열의 소형 제품입니다. 기준값은 �
 
 ## 2. 색상표를 3초 촬영 — [로컬: Windows PowerShell]
 
-이 문서의 1~6절은 D405가 연결된 **Windows 노트북에서 실행**합니다. 1~4절(색 보정)은 카메라만 있으면 되고, 5~6절(조작 녹화)은 D405와 Mirobot이 **같은 노트북**에 연결돼 있어야 합니다. 노트북의 시작 메뉴에서 PowerShell을 여세요. VS Code Remote의 OASYS 터미널은 서버 작업용입니다.
+이 문서의 1~6절은 D405가 연결된 **Windows 노트북에서 실행**합니다. 1~4절(색 보정)은 카메라만 있으면 되고, 5~6절(조작 녹화)은 D405와 Mirobot이 **같은 노트북**에 연결돼 있어야 합니다. 노트북의 시작 메뉴에서 PowerShell을 여세요. VS Code Remote의 <SERVER_HOST> 터미널은 서버 작업용입니다.
 
 로컬 저장소는 `C:\mirobot-vla`라고 가정하며, 다르면 실제 경로로 바꿉니다. minsu's notebook은 `C:\mirobot-vla`가 실제 저장소로 연결돼 있어 그대로 씁니다([부록 C](#부록-c-minsus-notebook--카메라-촬영-전용)).
 
@@ -176,7 +176,7 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.prepare docs/W9/data/raw/red_s2
 
 현재 프로젝트는 외부 영상을 시뮬 Panda로 생성하므로, 자유 조작이 시뮬 작업 공간 밖으로 나가거나 실물 블록 배치가 다르면 변환이 거부될 수 있습니다. reference의 초기 배치와 좌표 보정을 맞춘 집기 에피소드를 수집하세요. 시뮬이 따라가며 같은 블록을 잡아 들 수 있어야 성공 데이터로 저장합니다.
 
-## 7. 서버로 전환 — [로컬 → OASYS]
+## 7. 서버로 전환 — [로컬 → <SERVER_HOST>]
 
 **여기까지 로컬에서 끝낸 뒤 서버 작업으로 전환합니다.** `review.mp4`와 `alignment_report.json`을 확인한 후 원본 에피소드 폴더 전체와 `data/calibration/`을 OASYS로 보냅니다. `data/`는 Git으로 전송되지 않습니다.
 

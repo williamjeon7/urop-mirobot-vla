@@ -10,7 +10,7 @@
 | 단계 | 누가 | 출발 가중치 | 데이터 | GPU | 학습량 |
 | --- | --- | --- | --- | --- | --- |
 | 1. LIBERO 사전학습 | NVIDIA (공개 체크포인트) | Cosmos-Predict2-2B 영상 모델 | LIBERO 시뮬레이션 4개 스위트, 시연 약 2,000개 (Franka Panda) | H100 80GB × 64 (8노드) | 40K gradient step, 약 48시간 |
-| 2. Mirobot 파인튜닝 (W10) | 우리 (OASYS 서버) | 1단계 체크포인트 `Cosmos-Policy-LIBERO-Predict2-2B.pt` | Mirobot 실물 시연 90개, 27,820 step | RTX 4090 24GB × 2 | 4,000 update, 6시간 38분 |
+| 2. Mirobot 파인튜닝 (W10) | 우리 (<SERVER_HOST> 서버) | 1단계 체크포인트 `Cosmos-Policy-LIBERO-Predict2-2B.pt` | Mirobot 실물 시연 90개, 27,820 step | RTX 4090 24GB × 2 | 4,000 update, 6시간 38분 |
 
 1단계는 직접 학습하지 않고 공개 체크포인트를 받아 썼다. 1단계 내용은 Cosmos Policy 공식 문서(`cosmos-policy/docs/upstream/README.md`, `LIBERO.md`)에 적힌 값이다.
 
@@ -50,7 +50,7 @@
 
 ## 3. 2단계 — W10 Mirobot 파인튜닝
 
-### 3.1. GPU 환경 (OASYS 서버)
+### 3.1. GPU 환경 (<SERVER_HOST> 서버)
 
 | 항목 | 내용 |
 | --- | --- |

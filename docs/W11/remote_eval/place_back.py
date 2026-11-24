@@ -1,6 +1,6 @@
 """시행 뒤: 블록을 쥐고 있는지 확인하고(held check), 쥐고 있으면 집었던 자리에 내려놓고 초기 위치로 간다.
 
-usage (WSL, /root/UROP): urop/bin/python <this> <trial dir>     **최적화 중에만 쓴다** (사용자 11/13)
+usage (WSL, ~/UROP): urop/bin/python <this> <trial dir>     **최적화 중에만 쓴다** (사용자 11/13)
 
 held check — 자동 판정(VisualPickupDetector)은 블록을 깊게 쥐면 블록이 손목 화면 아래로 빠져 놓친다
 (11/13 I6red: 실제로 쥐었는데 빨강 3,900 px < 기준 26,000 px). 그래서 움직임으로 확인한다:
@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "/root/UROP")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 from server.policy_client import PolicyClient  # noqa: E402

@@ -29,7 +29,7 @@ class PolicyClient:
         self.base_url = base_url.rstrip("/")
         self.timeout_s = timeout_s
         self.max_frame_age_s, self.max_skew_s = max_frame_age_s, max_skew_s
-        # Slow server-laptop link (11/23, OASYS is off site): MIROBOT_MAX_RTT_S checks the HTTP round trip on its own
+        # Slow server-laptop link (11/23, training-server is off site): MIROBOT_MAX_RTT_S checks the HTTP round trip on its own
         # and the frame age stays checked against max_frame_age_s at the bridge. Observations are taken after the
         # bridge reports Idle, so a slow transfer shows a still robot. Unset = the original combined check.
         rtt = os.environ.get("MIROBOT_MAX_RTT_S", "")

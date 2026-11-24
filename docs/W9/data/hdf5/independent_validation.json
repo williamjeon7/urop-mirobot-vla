@@ -54,7 +54,7 @@
     },
     "parameter_shapes_checked": 567,
     "all_rank_proof_files_match": true,
-    "proof_dir": "~/UROP/docs/W9/data/hdf5/training_smoke_runs/bc9d9b477571",
+    "proof_dir": "<USER_PATH>/UROP/docs/W9/data/hdf5/training_smoke_runs/bc9d9b477571",
     "rank_losses": [
       4.79088830947876,
       7.2925496101379395,

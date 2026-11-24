@@ -440,8 +440,9 @@ def run(args):
     from server.follow_translator import FollowTranslator
     from tools.policy_obs import MirobotFrame
 
-    instruction = (f"put the {args.color} block in the center of the table" if getattr(args, "task", "pick") == "place"
-                   else f"pick up the {args.color} block on the table")
+    instruction = f"pick up the {args.color} block on the table"
+    if getattr(args, "task", "pick") == "place":
+        instruction = f"put the {args.color} block in the center of the table"
     frame = MirobotFrame.from_files(args.reference / "reference.jsonl", args.reference / "source.gcode")
     profile = load_profile(args.reference / "color_profile.json")
     views = detect_views(args.data_dir)
@@ -789,6 +790,7 @@ def main():
     p.add_argument("--data-dir", type=Path, default=W10_DATA,
                    help="Training data folder: statistics, T5, observation mode (W11: data/hdf5_w11 → two_view)")
     p.add_argument("--offline-episode", help="--offline-smoke episode id (default L01 for wrist_only, T1 for two_view)")
+    p.add_argument("--task", choices=("pick", "place"), default="pick", help="pick (기본) 또는 place 지시문")
     modes = p.add_mutually_exclusive_group()
     modes.add_argument("--execute", action="store_true", help="Send validated commands to the armed bridge")
     modes.add_argument("--offline-smoke", action="store_true", help="Infer one recorded observation and preview actions")

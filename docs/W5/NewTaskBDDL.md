@@ -345,7 +345,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Windows renderer configuration failed' }
 
 `Windows compatibility OK`를 확인한다. 실행 파일은 robosuite의 `/tmp/robosuite.log` 경로도 LIBERO 폴더의 `robosuite.log`로 보정하므로 별도로 `C:\tmp`를 만들 필요가 없다.
 
-VSCode에서 `Ctrl+Shift+P` → **Python: Select Interpreter → Enter interpreter path**를 선택하고 `C:\Users\<USER>\anaconda3\envs\libero\python.exe`를 지정한다. 편집기의 실행 버튼과 아래 터미널 명령에서 같은 환경을 사용하게 된다.
+VSCode에서 `Ctrl+Shift+P` → **Python: Select Interpreter → Enter interpreter path**를 선택하고 `<USER_PATH>\anaconda3\envs\libero\python.exe`를 지정한다. 편집기의 실행 버튼과 아래 터미널 명령에서 같은 환경을 사용하게 된다.
 
 ### 5\. 책상과 Panda만으로 초기 상태 구성
 

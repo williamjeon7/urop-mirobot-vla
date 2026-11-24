@@ -43,7 +43,7 @@
 ## 1. 순서
 
 ```
-① OASYS 에 LIBERO 환경 ─────────┐   가장 먼저. 오래 걸릴 수 있다
+① <SERVER_HOST> 에 LIBERO 환경 ─────────┐   가장 먼저. 오래 걸릴 수 있다
 ② 오일러각 → 쿼터니언 ──────────┤   ①과 서로 기다리지 않으므로 같이 진행
                                  ▼
 ③ LIBERO 시뮬에서 Panda 움직여 보기 — 축·순서·프레임 확인 → ② 완성
@@ -58,10 +58,10 @@
 
 ---
 
-## 2. ① OASYS 에 LIBERO 시뮬 환경
+## 2. ① <SERVER_HOST> 에 LIBERO 시뮬 환경
 
 **산출물** 서버에서 LIBERO 환경을 만들고 dummy action 으로 몇 스텝 돌린 MP4 한 개.
-**어디서** **OASYS** — mujoco·LIBERO·GPU 렌더링이 서버에만 있다.
+**어디서** **<SERVER_HOST>** — mujoco·LIBERO·GPU 렌더링이 서버에만 있다.
 
 **알고 있는 것**
 
@@ -157,7 +157,7 @@
 ## 4. ③ LIBERO 시뮬에서 Panda 움직여 보기
 
 **산출물** LIBERO 좌표계 확인 표. ②의 프레임 회전과 ④의 추종 루프가 여기에 달려 있다.
-**어디서** **OASYS** — 시뮬 실행. 스크립트도 여기서 쓰고 커밋한다.
+**어디서** **<SERVER_HOST>** — 시뮬 실행. 스크립트도 여기서 쓰고 커밋한다.
 **기록** 측정 결과는 [LIBERO_AXES.md](LIBERO_AXES.md) 에 모은다. 여기는 결과 한 줄만.
 
 **알고 있는 것**
@@ -226,13 +226,13 @@
 
 ## 5. ④ 두 방향 재생
 
-**어디서** 실물은 **로봇 노트북**, 시뮬은 **OASYS**. 기기 사이를 오가는 것은 waypoint 목록(작다)과 MP4(scp).
+**어디서** 실물은 **로봇 노트북**, 시뮬은 **<SERVER_HOST>**. 기기 사이를 오가는 것은 waypoint 목록(작다)과 MP4(scp).
 
 **공통** — 시간을 보지 않으므로 **waypoint 단위**로 재생한다. 한 waypoint 에 도달(정지)한 것을 확인하고 다음으로 간다.
 
 ### 5-1. Mirobot → LIBERO
 
-**어디서** Mirobot 실물 = 로봇 노트북, Panda 추종·영상 = OASYS.
+**어디서** Mirobot 실물 = 로봇 노트북, Panda 추종·영상 = <SERVER_HOST>.
 
 ```
 waypoint (Mirobot mm·°) ──▶ Mirobot 실물   G0 X Y Z A B C
@@ -405,7 +405,7 @@ Mirobot 에서 **출발**하는 궤적이라 `F` 를 한 번만 통과한다. �
 
 ### 5-2. LIBERO → Mirobot
 
-**어디서** demo 내려받기·변환·영상 = OASYS, 실행 = 로봇 노트북.
+**어디서** demo 내려받기·변환·영상 = <SERVER_HOST>, 실행 = 로봇 노트북.
 
 ```
 LIBERO demo (ee_pos m, ee_ori axis-angle) ──▶ waypoint 추출 ──▶ 변환·축소 ──▶ Mirobot G0

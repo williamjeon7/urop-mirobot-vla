@@ -26,7 +26,7 @@ param(
 $ErrorActionPreference = 'Stop'
 try {
     if ($env:OS -ne 'Windows_NT') {
-        throw 'Run this launcher on your local Windows PC, not on OASYS.'
+        throw 'Run this launcher on your local Windows PC, not on training-server.'
     }
     if (($Browser -and ($OpenCV -or $Headless)) -or ($OpenCV -and $Headless)) {
         throw 'Choose the default browser viewer, -OpenCV, or -Headless separately.'

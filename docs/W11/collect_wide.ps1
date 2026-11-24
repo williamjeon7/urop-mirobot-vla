@@ -195,7 +195,7 @@ function Calibrate-Cameras {
     # 결과는 이 저장소와 브리지 사본 루트의 camera_exposure.json 에 써서 녹화 · 브리지가 같은 값을 쓴다.
     Stop-Bridge
     $ErrorActionPreference = "Continue"
-    $out = & $Python docs/W11/remote_eval/calib_exposure.py $Repo "C:\Users\user\mirobot-vla" 2>&1 | ForEach-Object { "$_" }
+    $out = & $Python docs/W11/remote_eval/calib_exposure.py $Repo "$env:USERPROFILE\mirobot-vla" 2>&1 | ForEach-Object { "$_" }
     $ErrorActionPreference = "Stop"
     $last = ($out | Where-Object { $_ -match "CALIB_DONE" } | Select-Object -Last 1)
     Write-Log ([ordered]@{ event = "camera_calibrated"; result = "$last" })

@@ -78,8 +78,8 @@ cd C:\mirobot-vla; git pull
 [../W10/DEPLOY_MIROBOT.md](../W10/DEPLOY_MIROBOT.md) 1절과 같다. 설치 명령이 그 시점의 서버 코드를 보내고, 기존 SSH 키는 그대로 둔다.
 
 ```bash
-# OASYS
-cd ~/UROP
+# <SERVER_HOST>
+cd <USER_PATH>/UROP
 bash tools/connect_windows.sh        # 출력되는 irm ... | iex 한 줄을 Windows PowerShell 에 붙여 넣는다
 ```
 

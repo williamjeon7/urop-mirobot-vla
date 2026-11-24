@@ -11,8 +11,8 @@
     "mirobot_real": 4383
   },
   "real_t5": true,
-  "t5_path": "~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
-  "normalization_source": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/blobs/812c6ca60cf8e5bd8b55186b4fbac220c994bf42",
+  "t5_path": "<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
+  "normalization_source": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/blobs/812c6ca60cf8e5bd8b55186b4fbac220c994bf42",
   "measured_ranges": {
     "actions_min": [
       -0.24252961575984955,

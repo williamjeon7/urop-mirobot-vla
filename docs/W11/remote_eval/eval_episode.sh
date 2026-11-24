@@ -24,7 +24,7 @@ esac
 OPTS="$OPTS ${EXTRA_OPTS:-}"
 export MIROBOT_EXTERNAL_ALIGN="${MIROBOT_EXTERNAL_ALIGN:-}"
 source "$D/env.sh"
-cd /root/UROP
+cd "$HOME/UROP"
 CKPT=outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_${M}_3000/checkpoints/iter_000003000/model_consolidated.pt
 
 H="$(curl -s -m 10 http://127.0.0.1:8891/health)"
@@ -42,7 +42,7 @@ WATCH=""
 NO_BROWSER=1 bash tools/run_mirobot_local.sh --remote --color "$C" --execute --until-pickup --open-loop-steps 16 \
   $OPTS --max-step-mm 24 --reach-by-height --max-radius 301 \
   $REC --no-return --output-root "$ROOT" --checkpoint "$CKPT" --data-dir data/hdf5_w11 2>&1 \
-  | grep --line-buffered -E "^(Query 0|Pickup|Wrong|Completed|Policy stopped|중단|실행 기록|WATCH|Recording|OASYS 영상|영상 가져오기)|rror"
+  | grep --line-buffered -E "^(Query 0|Pickup|Wrong|Completed|Policy stopped|중단|실행 기록|WATCH|Recording|서버 영상|영상 가져오기)|rror"
 [ -n "$WATCH" ] && kill $WATCH 2>/dev/null
 src="$(cd "$ROOT" && ls -dt I*"$C" 2>/dev/null | head -1)"
 [ -n "$src" ] && [ -f "$ROOT/$src/policy/events.jsonl" ] || { echo "EPISODE_ABORT no trial record in $ROOT"; exit 4; }

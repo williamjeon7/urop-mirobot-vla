@@ -3,7 +3,7 @@
 > **절차** · 확인 2026-09-29 · **갱신 2026-10-05** · 기준 `cosmos-policy@18a2acc`, `RosForMirobot-master@8a60a4c`, 9/28 보고
 > 9/28 보고에서 정한 이번 주 계획 — pretrained model 의 action 의미를 Mirobot 에 어떻게 맞출지 먼저 정하고, 그 결과로 LIBERO 환경 구성 두 방향(9/21 action plan 2·3번)을 조사·비교한다. `→` 뒤 빈칸은 **미리 채우지 않는다**.
 
-계획 원문은 [../meetings/2026-09-28/Seokhwan action plan.md](../meetings/2026-09-28/Seokhwan%20action%20plan.md), 2·3번 원문은 [../meetings/2026-09-21.md](../meetings/2026-09-21.md) 에 있다.
+계획 원문은 [../meetings/2026-09-28/Action plan.md](../meetings/2026-09-28/Action%20plan.md), 2·3번 원문은 [../meetings/2026-09-21.md](../meetings/2026-09-21.md) 에 있다.
 W4 에서 넘어온 것은 [../W4/CHECKLIST.md](../W4/CHECKLIST.md) 9절이 목록이고, **진행은 여기 7절에 적는다.**
 
 ## 0. 이번 주 목표
@@ -499,7 +499,7 @@ action 재학습이어도 실물 배치의 기준과 시뮬 평가에 쓴다. �
 ### 곁가지
 
 - [ ] **HF 접근 — 9/28 에 `Cosmos-Policy-LIBERO-Predict2-2B` 가 `GatedRepoError: 401`** (W4 9절).
-  다만 [../MODELS.md](../MODELS.md) 에는 9/9 에 OASYS 캐시에 **이미 받아져 있다**고 적혀 있다 — 권한 문제인지, 캐시·토큰이 다른 환경이었는지부터 본다.
+  다만 [../MODELS.md](../MODELS.md) 에는 9/9 에 <SERVER_HOST> 캐시에 **이미 받아져 있다**고 적혀 있다 — 권한 문제인지, 캐시·토큰이 다른 환경이었는지부터 본다.
   **2-3 의 둘째 출발점 `Cosmos-Predict2-2B-Video2World` 도 받을 수 있는지** 같이 확인한다
   - **9/30 확인 — tokenizer 가 video model 저장소(gated)에 있다.** LIBERO policy 에서 출발해도 받아야 하고, 401 이 여기서 났을 가능성이 있다 (추정).
     서버 로그에서 어느 파일을 받다 막혔는지 본다 → [CHECKPOINT.md](CHECKPOINT.md) 6절
@@ -589,7 +589,7 @@ action 재학습이어도 실물 배치의 기준과 시뮬 평가에 쓴다. �
 
 ## 관련 문서
 
-- [../meetings/2026-09-28/Seokhwan action plan.md](../meetings/2026-09-28/Seokhwan%20action%20plan.md) — 9/28 보고와 이번 주 계획 원문
+- [../meetings/2026-09-28/Action plan.md](../meetings/2026-09-28/Action%20plan.md) — 9/28 보고와 이번 주 계획 원문
 - [../meetings/2026-09-28/Professor reply.md](../meetings/2026-09-28/Professor%20reply.md) — 손끝이냐 플랜지냐 회신 (파지점, 9/30)
 - [../meetings/2026-09-21.md](../meetings/2026-09-21.md) — 9/21 action plan 2·3번 원문
 - [PIPELINE.md](PIPELINE.md) — **policy 에서 Mirobot 까지 — 번역기를 만들고 돌린 기록** (10/1~)

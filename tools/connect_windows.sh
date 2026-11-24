@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepare one-time Windows installation/key pairing from the OASYS terminal.
+# Prepare one-time Windows installation/key pairing from the training-server terminal.
 set -euo pipefail
 TASK_REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$TASK_REPO"

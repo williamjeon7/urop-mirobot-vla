@@ -63,7 +63,7 @@ def select_robot_port(report, requested=None):
     if len(ports) != 1:
         raise RuntimeError(
             f"로봇 USB 시리얼 포트가 {len(ports)}개 감지되었습니다: {ports}. "
-            "Mirobot을 OASYS에 USB로 연결하고, 여러 개이면 --serial-port /dev/ttyUSB0 을 지정하세요."
+            "Mirobot을 training-server에 USB로 연결하고, 여러 개이면 --serial-port /dev/ttyUSB0 을 지정하세요."
         )
     return ports[0]
 
@@ -74,7 +74,7 @@ def check_devices(report, requested=None):
     port = select_robot_port(report, requested)
     serial = json.loads(DEFAULT_COLOR_PROFILE.read_text())["camera_serial"]
     if not any(row.get("serial_number") == serial for row in report["realsense_cameras"]):
-        raise RuntimeError(f"D405 {serial}이 감지되지 않습니다. 카메라를 OASYS에 USB로 연결하세요.")
+        raise RuntimeError(f"D405 {serial}이 감지되지 않습니다. 카메라를 training-server에 USB로 연결하세요.")
     if not os.access(port, os.R_OK | os.W_OK):
         raise RuntimeError(
             f"{port} 읽기·쓰기 권한이 없습니다. 관리자가 이 계정의 시리얼/USB 접근 권한을 설정해야 합니다."

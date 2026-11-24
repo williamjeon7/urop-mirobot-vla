@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run OASYS inference with directly connected USB or the Windows USB bridge.
+# Run training-server inference with directly connected USB or the Windows USB bridge.
 set -euo pipefail
 TASK_REPO="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$TASK_REPO"

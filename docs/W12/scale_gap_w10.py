@@ -9,11 +9,12 @@
 import glob
 import hashlib
 import json
+from pathlib import Path
 
 import h5py
 import numpy as np
 
-R = "~/UROP"
+R = str(Path(__file__).resolve().parents[2])
 TRAIN = f"{R}/cosmos-policy/W10/datasets/real/mirobot_l01_l30/processed/mirobot_real"   # W10 체크포인트가 학습한 90개
 PANDA_TO_MIROBOT = 0.663   # Mirobot_data/W10/L*/source.gcode 머리말 "배율 0.663" (Panda 손 좌표 → Mirobot)
 

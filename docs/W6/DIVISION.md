@@ -253,7 +253,7 @@ Panda 시작 자세는 LIBERO 기본값이다(약 (−0.2085, 0, 1.1733), 노이
 
 ```bash
 # Panda 쪽 — 서버 conda libero
-source ~/miniforge3/etc/profile.d/conda.sh && conda activate libero
+source <USER_PATH>/miniforge3/etc/profile.d/conda.sh && conda activate libero
 python -B docs/W6/rgb_blocks/pickup.py --task red --seed 0 --log            # data/pickup/<시각>-pickup-red-s0.jsonl
 python -B docs/W6/rgb_blocks/pickup.py --task red --seed 0 --mode reach --log
 conda deactivate

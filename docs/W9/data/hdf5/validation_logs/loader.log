@@ -1,4 +1,4 @@
-$ ~/UROP/cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset --data-dir ~/UROP/docs/W9/data/hdf5 --t5 ~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl --statistics ~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/libero_dataset_statistics.json --report ~/UROP/docs/W9/data/hdf5/loader_validation.json
+$ <USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset --data-dir <USER_PATH>/UROP/docs/W9/data/hdf5 --t5 <USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl --statistics <USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/libero_dataset_statistics.json --report <USER_PATH>/UROP/docs/W9/data/hdf5/loader_validation.json
 
   0%|          | 0/10 [00:00<?, ?it/s]
 
@@ -72,13 +72,13 @@ $ ~/UROP/cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset --data-dir
 
 100%|██████████| 10/10 [00:07<00:00,  1.28it/s]
 100%|██████████| 10/10 [00:07<00:00,  1.35it/s]
-Loaded dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics.json
+Loaded dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics.json
 Collecting all actions and proprio...
 
   0%|          | 0/10 [00:00<?, ?it/s]
 100%|██████████| 10/10 [00:00<00:00, 487709.77it/s]
 Computing dataset statistics...
-Post-normalization dataset statistics saved to: ~/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
+Post-normalization dataset statistics saved to: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
 
 에피소드 10, step 4383, 한 epoch 4383
   묶음 mirobot_real: step 4383 (100%)
@@ -148,8 +148,8 @@ proprio max [0.042 0.001 0.21  0.39  1.366 1.    0.909 0.35  0.636]
     "mirobot_real": 4383
   },
   "real_t5": true,
-  "t5_path": "~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
-  "normalization_source": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/blobs/812c6ca60cf8e5bd8b55186b4fbac220c994bf42",
+  "t5_path": "<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl",
+  "normalization_source": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/blobs/812c6ca60cf8e5bd8b55186b4fbac220c994bf42",
   "measured_ranges": {
     "actions_min": [
       -0.24252961575984955,

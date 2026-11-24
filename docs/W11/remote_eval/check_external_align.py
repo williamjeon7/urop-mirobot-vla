@@ -10,7 +10,7 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/root/UROP")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 from docs.W9.d405.color_calibration import load_profile  # noqa: E402
@@ -20,7 +20,7 @@ from tools.policy_obs import external_from_rgb  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[3]
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
-profile = load_profile(Path("/root/UROP/data/hdf5_w11/external_color_profile.json"))
+profile = load_profile(Path(__file__).resolve().parents[3] / "data/hdf5_w11/external_color_profile.json")
 ref_raw = cv2.cvtColor(cv2.imread(str(REPO / "docs/W11/data/external_reference.png")), cv2.COLOR_BGR2RGB)
 import os
 _saved = os.environ.pop("MIROBOT_EXTERNAL_ALIGN", None)  # 기준은 보정 없이

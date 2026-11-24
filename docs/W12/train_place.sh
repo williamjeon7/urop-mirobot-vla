@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# W12 놓기(place) 데이터 T1–T20 60개로 W11 b32 와 같은 설정의 학습을 처음부터 끝까지 돌린다 (석환 쪽). tmux 안에서 부른다.
+# W12 놓기(place) 데이터 T1–T20 60개로 W11 b32 와 같은 설정의 학습을 처음부터 끝까지 돌린다 (팀원 B 쪽). tmux 안에서 부른다.
 #   bash docs/W12/train_place.sh
 # W11 b32 (docs/W11/train_batch.sh 32) 와 같은 것: LIBERO 가중치(Hugging Face nvidia/Cosmos-Policy-LIBERO-Predict2-2B)에서 출발,
 # GPU 2,3, GPU당 batch 1 × 2장 × accum 16 = 유효 batch 32, 학습률 1e-5, update 3000, 포트 12342.
 # 다른 것은 데이터(T1–T20 놓기 60개)와 job 이름뿐이다.
 #
-# 석환과 민수가 같은 60개로 각자 학습한다 (11/19 미팅). 섞이지 않게 석환 것은 따로 둔다 (사용자 11/20):
-#   데이터  data/hdf5_w12_place_seokhwan/   HDF5 는 공용 data/hdf5_w12_place 로 링크(읽기만), T5 · 통계 · 검사 결과는 이 폴더
-#   출력    outputs/seokhwan/cosmos_policy/w9_mirobot/<job>/ 과 <job>.log
-# 공용 폴더 data/hdf5_w12_place 에는 쓰지 않는다. 그 안의 검사 결과 · 통계 파일은 민수 것이라 그대로 둔다.
+# 팀원 B과 팀원 A가 같은 60개로 각자 학습한다 (11/19 미팅). 섞이지 않게 팀원 B 것은 따로 둔다 (사용자 11/20):
+#   데이터  data/hdf5_w12_place_team_b/   HDF5 는 공용 data/hdf5_w12_place 로 링크(읽기만), T5 · 통계 · 검사 결과는 이 폴더
+#   출력    outputs/team_b/cosmos_policy/w9_mirobot/<job>/ 과 <job>.log
+# 공용 폴더 data/hdf5_w12_place 에는 쓰지 않는다. 그 안의 검사 결과 · 통계 파일은 팀원 A 것이라 그대로 둔다.
 # 로더와 학습은 --data-dir 에 dataset_statistics_post_norm.json 이 없으면 만들어 쓰고, 검사 결과도 기본으로 그 폴더에 쓴다.
 # 그래서 데이터 폴더도 따로 둔다.
 #
 # 순서 (앞 단계가 실패하면 멈춘다. 다시 치면 끝난 단계는 건너뛴다):
-#   0) 석환 데이터 폴더 — 공용 HDF5 60개 링크, 통계는 data/hdf5_mix 에서 복사(W11 과 같은 공식 LIBERO 통계),
+#   0) 팀원 B 데이터 폴더 — 공용 HDF5 60개 링크, 통계는 data/hdf5_mix 에서 복사(W11 과 같은 공식 LIBERO 통계),
 #      T5 는 공용 폴더 것을 복사 (11/20 18:24 CPU 로 만든 것, explain/학습과_추론.md 6-2)
 #   1) T5 지시문 임베딩 — 0) 에서 복사했으면 건너뛴다. 없으면 GPU 2 에서 T5-11B 로 만든다 (약 10분)
 #   2) 학습 로더 검사 — GPU 안 씀 (약 1분). two_view 이고 training_ready 여야 한다
@@ -25,10 +25,10 @@ set -uo pipefail
 
 GPUS=2,3; ACCUM=16; PORT=12342; STEPS=${STEPS:-3000}
 SRC=data/hdf5_w12_place               # 공용 (읽기만)
-P=data/hdf5_w12_place_seokhwan        # 석환 데이터 폴더
-cd ~/UROP || exit 1
+P=data/hdf5_w12_place_team_b        # 팀원 B 데이터 폴더
+cd "$HOME/UROP" || exit 1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-export IMAGINAIRE_OUTPUT_ROOT=$PWD/outputs/seokhwan
+export IMAGINAIRE_OUTPUT_ROOT=$PWD/outputs/team_b
 PY=cosmos-policy/.venv/bin/python
 CKPT=$PWD/cosmos-policy/models/Cosmos-Policy-LIBERO-Predict2-2B/Cosmos-Policy-LIBERO-Predict2-2B.pt
 OUT=$IMAGINAIRE_OUTPUT_ROOT/cosmos_policy/w9_mirobot
@@ -40,7 +40,7 @@ if [ -e "$OUT/$JOB" ]; then
   echo "이미 $OUT/$JOB 가 있다 — 이어 갈지 처음부터 할지 정하고, 처음부터면 그 폴더와 $OUT/$JOB.log 를 지운다"; exit 1
 fi
 
-echo "== 0) 석환 데이터 폴더 $P $(date '+%F %T')"
+echo "== 0) 팀원 B 데이터 폴더 $P $(date '+%F %T')"
 if [ ! -d "$P/mirobot_real" ]; then
   mkdir -p "$P/mirobot_real"
   for f in "$PWD/$SRC"/mirobot_real/*.hdf5; do ln -s "$f" "$P/mirobot_real/"; done

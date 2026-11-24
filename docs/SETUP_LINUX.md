@@ -1,6 +1,6 @@
 # Mirobot 실행 명령어
 
-> **절차** · 확인 2026-09-08 · 기준 서버 OASYS + 로봇 노트북 COM3
+> **절차** · 확인 2026-09-08 · 기준 서버 <SERVER_HOST> + 로봇 노트북 COM3
 > 서버에서 터널·브리지를 거쳐 로봇을 돌리는 3창 절차와 트러블슈팅.
 
 서버에서 로봇을 돌리려면 **창 세 개**가 필요하다. 창을 헷갈리는 게 제일 흔한 실수다.
@@ -8,10 +8,10 @@
 | 창 | 프롬프트 | 어디 |
 |---|---|---|
 | 1. 브리지 | `PS C:\mirobot>` | 로봇 노트북 |
-| 2. 터널 | `PS C:\...>` → 붙으면 `<USER>@OASYS:~$` | 로봇 노트북에서 실행 |
-| 3. 작업 | `(urop) <USER>@OASYS:~$` | 서버 |
+| 2. 터널 | `PS C:\...>` → 붙으면 `<SERVER_USER>@<SERVER_HOST>:~$` | 로봇 노트북에서 실행 |
+| 3. 작업 | `(urop) <SERVER_USER>@<SERVER_HOST>:~$` | 서버 |
 
-`<USER>@OASYS:~$`로 보이는 창은 **서버**다. 거기서 `findstr`, `netstat -ano` 같은
+`<SERVER_USER>@<SERVER_HOST>:~$`로 보이는 창은 **서버**다. 거기서 `findstr`, `netstat -ano` 같은
 윈도우 명령이나 브리지를 띄우면 안 된다.
 
 ---
@@ -36,7 +36,7 @@ pyserial이 없으면 `python -m pip install pyserial`.
 아무것도 하지 않는다.
 
 ```powershell
-ssh -p <SSH_PORT> -R 8765:127.0.0.1:8765 <USER>@<SERVER_IP>
+ssh -p <SSH_PORT> -R 8765:127.0.0.1:8765 <SERVER_USER>@<SERVER_IP>
 ```
 
 Ubuntu 인사말 뜨면 성공. **창 유지.**
@@ -48,7 +48,7 @@ Ubuntu 인사말 뜨면 성공. **창 유지.**
 > 창 1만 띄우고 서버에서 `--bridge-host <노트북IP>`로 바로 가면 된다.
 > 창이 하나 줄고 터널이 끊길 걱정도 없으니, 가능하면 이쪽이 낫다.
 
-## 창 3 — 서버 (OASYS)
+## 창 3 — 서버 (<SERVER_HOST>)
 
 ```bash
 conda activate urop
@@ -117,8 +117,8 @@ python -m server.replay_network --bridge-host 127.0.0.1 --demo all --home-each-d
 - `robot/forward_kinematics.py` / `robot/inverse_kinematics.py`는 시리얼을 직접 열어서
   **서버에서 못 돌린다.** 게다가 현재 `import keyboard` + `COM4` 상태라
   리눅스에서 그대로는 실행되지 않는다 (9/6에 했던 `keyinput.py` 이식이 파일에서 사라짐).
-- 접속 정보는 노트북 `~/.ssh/config`의 `Host OASYS`:
-  `HostName <SERVER_IP>` / `Port <SSH_PORT>` / `User <USER>`.
+- 접속 정보는 노트북 `~/.ssh/config`의 `Host <SERVER_HOST>`:
+  `HostName <SERVER_IP>` / `Port <SSH_PORT>` / `User <SERVER_USER>`.
 
 *2026-09-07 기준. 서버→터널→노트북→COM3→로봇 상태 조회까지 검증됨.*
 

@@ -8,7 +8,7 @@ serves the live render in a browser.
 Run with the repo venv because MuJoCo is installed there:
 
     cosmos-policy/.venv/bin/python -m server.replay_with_mujoco \
-      --bridge-host <LAPTOP_IP> --demo 0 --execute
+      --bridge-host 192.0.2.1 --demo 0 --execute
 
 Open the viewer in a browser:
 

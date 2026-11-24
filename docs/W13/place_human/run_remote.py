@@ -1,10 +1,10 @@
-"""W13 사본 (11/23 석환): tools/run_mirobot_remote.py 와 같고, 모델을 부르는 스크립트만
+"""W13 사본 (11/23 팀원 B): tools/run_mirobot_remote.py 와 같고, 모델을 부르는 스크립트만
 tools/run_mirobot_policy.sh 대신 이 폴더의 run_policy.sh (집기 자동 판정을 끈 사본)로 바꿨다.
 공용 tools/run_mirobot_local.py 의 인자 처리를 그대로 쓰려고, 이 파일을 실행하면 그 모듈이 부르는
 tools.run_mirobot_remote.run 을 이 프로세스 안에서만 이 파일의 run 으로 바꾼 뒤 main() 을 부른다 (파일은 안 바꾼다).
   PYTHONPATH=<저장소> urop/bin/python docs/W13/place_human/run_remote.py --remote --execute ...
 
-원본 설명: Control a Windows USB bridge from the OASYS Bash terminal over its SSH tunnel."""
+원본 설명: Control a Windows USB bridge from the training-server Bash terminal over its SSH tunnel."""
 import json
 from pathlib import Path
 import os
@@ -65,7 +65,7 @@ def _run(args, policy_args):
             "VS Code의 원격 Bash는 노트북 USB를 직접 볼 수 없습니다."
         ) from error
     if args.devices:
-        print(json.dumps(dict(connection="Windows USB bridge → SSH → OASYS", **health),
+        print(json.dumps(dict(connection="Windows USB bridge → SSH → training-server", **health),
                          ensure_ascii=False, indent=2))
         return 0
     policy = ["bash", str(W13_POLICY_SH), *policy_args,
@@ -160,7 +160,7 @@ def _run(args, policy_args):
                         summary["video"]["source_path"] = summary["video"]["path"]
                         summary["video"]["path"] = paths["video"]
                     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-                print(f"OASYS 영상 저장 완료: {paths['video']}", flush=True)
+                print(f"서버 영상 저장 완료: {paths['video']}", flush=True)
             except _KeptOnWindows:
                 pass
             except (OSError, RuntimeError, ValueError) as error:
@@ -187,7 +187,7 @@ def _run(args, policy_args):
             compact_all(args.output_root, COLORS)  # reflect folders deleted during the run
         if (transfer and transfer["status"] == "failed" and not interrupted
                 and process is not None and process.returncode == 0):
-            raise RuntimeError("추론은 끝났지만 OASYS 영상 저장이 완료되지 않았습니다")
+            raise RuntimeError("추론은 끝났지만 서버 영상 저장이 완료되지 않았습니다")
     return code
 
 

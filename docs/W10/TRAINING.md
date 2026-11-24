@@ -44,7 +44,7 @@ step 수와 데이터를 보는 횟수 (1 step = GPU 2개 × batch 1 × 누적 8
 ## 2. 데이터 최신화
 
 ```bash
-cd ~/UROP
+cd <USER_PATH>/UROP
 git pull --ff-only && git lfs pull
 cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W10 --out data/hdf5_w10
 # 끝에 찍히는 두 명령(Cosmos 로더 검사, 학습 설정 --dryrun)도 돌린다 — 둘 다 GPU 메모리를 쓰지 않는다
@@ -60,7 +60,7 @@ GPU 는 서버에서 같이 쓰므로 `nvidia-smi` 로 빈 GPU 두 개를 고른
 
 ```bash
 tmux new -s w10_train
-cd ~/UROP
+cd <USER_PATH>/UROP
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export CUDA_VISIBLE_DEVICES=0,1          # 고른 GPU 두 개
 CKPT=$(cosmos-policy/.venv/bin/python -c 'from huggingface_hub import hf_hub_download; print(hf_hub_download("nvidia/Cosmos-Policy-LIBERO-Predict2-2B", "Cosmos-Policy-LIBERO-Predict2-2B.pt", local_files_only=True))')

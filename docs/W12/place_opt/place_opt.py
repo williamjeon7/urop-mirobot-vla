@@ -1,7 +1,7 @@
 """W12 PLACE 모델 실물 최적화 (사용자 11/22, cosmos-wac 세션이 전달). 체크포인트 1000 · 2000 · 3000 을 같은 장면 · 목표 순서로
 번갈아 돌리며 체크포인트마다 실행 설정을 따로 좁혀 간다. 한 시행 = 4블록 재배치 → 정책 실행(GPU 1) → 손목 사진으로 판정 → 기록.
 
-usage (OASYS, 저장소 폴더, 브리지 터널 127.0.0.1:8891):
+usage (training-server, 저장소 폴더, 브리지 터널 127.0.0.1:8891):
   urop/bin/python docs/W12/place_opt/place_opt.py [--deadline 2026-11-23T05:40] [--dry]
 
 장면: P1–P20 (Mirobot_data/W12/COLLECT_PLACE.md, 학습 범위 가로 −16..13, 세로 17..26) 중 하나의 세 자리에
@@ -38,7 +38,7 @@ from docs.W9.d405.auto_pick import plan_pick  # noqa: E402
 from server.policy_client import PolicyClient  # noqa: E402
 
 OUT = REPO / "Mirobot_data/W12/place_opt"
-CKPT_ROOT = Path("~/wac_cosmos/place_hp/outputs/cosmos_policy/w9_mirobot/"
+CKPT_ROOT = Path.home().joinpath("wac_cosmos/place_hp/outputs/cosmos_policy/w9_mirobot/"
                  "place_t01_t20_b32_lr3e-5_3000/checkpoints")
 CKPTS = {"1000": CKPT_ROOT / "iter_000001000/model_consolidated.pt",
          "2000": CKPT_ROOT / "iter_000002000/model_consolidated.pt",

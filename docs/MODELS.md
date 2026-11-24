@@ -1,6 +1,6 @@
 # 모델 가중치
 
-> **절차** · 확인 2026-11-05 · 기준 서버 OASYS, `cosmos-policy/models/` 모델 7개(73.27 GiB)
+> **절차** · 확인 2026-11-05 · 기준 서버 <SERVER_HOST>, `cosmos-policy/models/` 모델 7개(73.27 GiB)
 > 어느 환경에 어떤 모델이 필요한지, 받는 법과 캐시 위치.
 
 **모델 파일은 Git으로 추적하지 않는다.** 이 서버에서는 `cosmos-policy/models/`에 보관한다.
@@ -72,13 +72,13 @@ export BASE_DATASETS_DIR=$(pwd)
 옮기는 게 낫다:
 
 ```bash
-export HF_HOME=/mnt/hdd/home/$USER/.cache/huggingface
+export HF_HOME=<USER_PATH>/.cache/huggingface
 ```
 
-Docker 로 cosmos-policy 를 돌릴 때 `-v $HOME/.cache:/home/cosmos/.cache` 를 붙이면
+Docker 로 cosmos-policy 를 돌릴 때 `-v $HOME/.cache:<USER_PATH>/.cache` 를 붙이면
 호스트 캐시를 그대로 재사용한다 (`cosmos-policy/docs/upstream/SETUP.md` 참조).
 
-## 이 서버(OASYS)의 현재 상태
+## 이 서버(<SERVER_HOST>)의 현재 상태
 
 2026-11-05 기준, 아래는 **이미 받아져 있다**. 다시 받을 필요 없다.
 

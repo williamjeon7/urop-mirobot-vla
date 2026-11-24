@@ -47,7 +47,7 @@
 
 ## 3. 저장 위치와 체크포인트
 
-서버 저장소 루트는 `~/UROP`다. 아래 경로는 이 루트를 기준으로 한다.
+서버 저장소 루트는 `<USER_PATH>/UROP`다. 아래 경로는 이 루트를 기준으로 한다.
 
 ```text
 cosmos-policy/W10/datasets/real/mirobot_l01_l30/processed/

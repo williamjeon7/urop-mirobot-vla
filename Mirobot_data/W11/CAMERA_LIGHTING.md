@@ -47,7 +47,7 @@ RGB 비율은 채널 평균을 셋의 합으로 나눈 값이다. T1–T30은 �
 1. 노출을 바꿔 가며 평균 밝기를 기준에 맞춘다. 새 노출은 `노출 × (기준 / 지금 밝기)^1.8`로 정한다. 감마 때문에 밝기는 노출보다 덜 변해서 지수를 1.8로 둔다. ±3 안에 들면 멈춘다.
 2. 화이트밸런스로 R − B 비율을 기준에 맞춘다. 값이 클수록 사진이 따뜻(빨강)해진다. 범위 안에서 이분 탐색하고, ±0.002 안에 들면 멈춘다.
 3. 화이트밸런스를 바꾸면 밝기도 조금 바뀌어서 노출을 한 번 더 맞춘다.
-4. 결과를 저장소 루트의 `camera_exposure.json`에 쓴다. 형식은 `{"<카메라 시리얼>": {"exposure": µs, "white_balance": K}}`다. 로봇 노트북에서는 `C:\mirobot-vla`(녹화용)와 `C:\Users\user\mirobot-vla`(브리지 사본) 두 곳에 쓴다. 이 파일은 git에 올리지 않는다.
+4. 결과를 저장소 루트의 `camera_exposure.json`에 쓴다. 형식은 `{"<카메라 시리얼>": {"exposure": µs, "white_balance": K}}`다. 로봇 노트북에서는 `C:\mirobot-vla`(녹화용)와 `<USER_PATH>\mirobot-vla`(브리지 사본) 두 곳에 쓴다. 이 파일은 git에 올리지 않는다.
 
 `color_calibration.load_profile`이 이 파일을 읽어 그 카메라의 노출 · 화이트밸런스만 바꾼다. 게인 · 감마 · 채도 등 나머지는 프로파일 그대로다. 그래서 브리지(`robot/policy_bridge.py`)와 녹화(`docs/W9/d405/capture.py`)가 같은 값을 쓴다. 브리지는 다시 켜야 새 값을 읽는다. 적용된 값은 `/health`의 `locked_camera_options`와 녹화 메타데이터에 남는다.
 
@@ -55,7 +55,7 @@ RGB 비율은 채널 평균을 셋의 합으로 나눈 값이다. T1–T30은 �
 
 ```powershell
 Stop-ScheduledTask MirobotBridge
-docs\W9\.venv\Scripts\python.exe docs\W11\remote_eval\calib_exposure.py C:\mirobot-vla C:\Users\user\mirobot-vla
+docs\W9\.venv\Scripts\python.exe docs\W11\remote_eval\calib_exposure.py C:\mirobot-vla <USER_PATH>\mirobot-vla
 Start-ScheduledTask MirobotBridge
 ```
 

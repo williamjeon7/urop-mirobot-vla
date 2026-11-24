@@ -13,7 +13,7 @@
  손목 D405 262422272124 ─┐                               WSL: tunnel.sh
  외부 D405 262422270733 ─┼─ robot.policy_bridge  ◀── SSH ──  127.0.0.1:8891 ──┐
  Mirobot  CH340 (COM6)  ─┘   127.0.0.1:8891      Tailscale                    │
-   C:\Users\user\mirobot-vla                    <로봇 Tailscale IP>   WSL: run.sh → server/run_policy.py (Cosmos, RTX 5070)
+   <USER_PATH>\mirobot-vla                    <로봇 Tailscale IP>   WSL: run.sh → server/run_policy.py (Cosmos, RTX 5070)
    영상 원본 policy_recordings\                                    실시간 화면 http://127.0.0.1:8893, 감시 창 :8894
 ```
 
@@ -33,16 +33,16 @@
 | SSH 이름 | 양쪽 `~/.ssh/config`에 `Host robot` | `ssh robot`, VS Code Remote-SSH에서도 `robot` |
 | 로봇 노트북 절전 | AC 절전, 최대 절전, 화면 끄기 모두 0. 덮개를 닫아도 아무 일 없음, USB 선택적 절전 끔, 업데이트 자동 재시작 막음 (사용 시간 06–24) | |
 | 스마트 앱 컨트롤 | 끔 | 켜져 있으면 `pyrealsense2` DLL이 막힌다 (`ImportError: DLL load failed … 애플리케이션 제어 정책`). 끄고 재부팅해야 적용됐고, 다시 켤 수 없다 |
-| 브리지 코드 | `C:\Users\user\mirobot-vla`. 이 저장소의 `robot/ common/ tools/ docs/W9/d405/ requirements/ trajectories/`와 색 보정 2개 (`Mirobot_data/W10/L01_red/color_profile.json`, `data/hdf5_w11/external_color_profile.json`) | git clone 대신 복사했다. 외부 색 보정 파일이 git에 없어서다 |
-| 브리지 환경 | `C:\Users\user\mirobot-vla\.venv` (Python 3.12): numpy 1.26.4, opencv-python 4.10.0.84, pyrealsense2 2.59.1.11053, pyserial 3.5 | 이 노트북 `docs/W9/.venv`와 같은 버전 |
-| 브리지 실행 | 로봇 노트북 예약 작업 `MirobotBridge` (숨김 창, 로그 `C:\Users\user\mirobot-vla\bridge.log`) | SSH가 끊겨도 브리지는 계속 돈다 (11/14 밤에 바꿈) |
+| 브리지 코드 | `<USER_PATH>\mirobot-vla`. 이 저장소의 `robot/ common/ tools/ docs/W9/d405/ requirements/ trajectories/`와 색 보정 2개 (`Mirobot_data/W10/L01_red/color_profile.json`, `data/hdf5_w11/external_color_profile.json`) | git clone 대신 복사했다. 외부 색 보정 파일이 git에 없어서다 |
+| 브리지 환경 | `<USER_PATH>\mirobot-vla\.venv` (Python 3.12): numpy 1.26.4, opencv-python 4.10.0.84, pyrealsense2 2.59.1.11053, pyserial 3.5 | 이 노트북 `docs/W9/.venv`와 같은 버전 |
+| 브리지 실행 | 로봇 노트북 예약 작업 `MirobotBridge` (숨김 창, 로그 `<USER_PATH>\mirobot-vla\bridge.log`) | SSH가 끊겨도 브리지는 계속 돈다 (11/14 밤에 바꿈) |
 
 브리지 코드를 고치면 로봇 노트북에 다시 복사한다. 이 노트북 PowerShell에서, 저장소 폴더에서 친다.
 
 ```powershell
 tar -cf $env:TEMP\bridge.tar robot common tools docs/W9/d405 requirements trajectories Mirobot_data/W10/L01_red/color_profile.json data/hdf5_w11/external_color_profile.json
-scp $env:TEMP\bridge.tar robot:C:/Users/user/mirobot-vla/bridge.tar
-ssh robot "cd C:\Users\user\mirobot-vla; tar -xf bridge.tar; Remove-Item bridge.tar"
+scp $env:TEMP\bridge.tar robot:<USER_PATH>/mirobot-vla/bridge.tar
+ssh robot "cd <USER_PATH>\mirobot-vla; tar -xf bridge.tar; Remove-Item bridge.tar"
 ```
 
 복사한 뒤에는 브리지를 다시 켜야 새 코드가 적용된다 (1절 창 1).
@@ -57,7 +57,7 @@ ssh robot "cd C:\Users\user\mirobot-vla; tar -xf bridge.tar; Remove-Item bridge.
 
 ```powershell
 ssh robot "Start-ScheduledTask -TaskName MirobotBridge"
-ssh robot "Get-Content C:\Users\user\mirobot-vla\bridge.log -Tail 3"
+ssh robot "Get-Content <USER_PATH>\mirobot-vla\bridge.log -Tail 3"
 # Policy bridge http://127.0.0.1:8891 | Idle [...]   /   Commands enabled; no homing or startup movement.
 ```
 
@@ -65,9 +65,9 @@ ssh robot "Get-Content C:\Users\user\mirobot-vla\bridge.log -Tail 3"
 
 ```powershell
 # GPU 노트북에서
-ssh robot "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\user\mirobot-vla\start_bridge_remote.ps1"
+ssh robot "powershell -NoProfile -ExecutionPolicy Bypass -File <USER_PATH>\mirobot-vla\start_bridge_remote.ps1"
 # 로봇 노트북 앞에서 (ssh robot 없이)
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\user\mirobot-vla\start_bridge_remote.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File <USER_PATH>\mirobot-vla\start_bridge_remote.ps1
 ```
 
 브리지는 켜질 때 로봇을 움직이지 않는다. `SyntaxWarning: invalid escape sequence '\S'`는 무시해도 된다.
@@ -154,7 +154,7 @@ Get-Content -Encoding UTF8 Mirobot_data\W11\inference\batch.log -Tail 5
 
 | | 로컬 (LOCAL_RUN) | 원격 (이 문서) |
 | --- | --- | --- |
-| 브리지 | 이 노트북 Windows, WSL 주소(172.31.96.1) | 로봇 노트북, 127.0.0.1 |
+| 브리지 | 이 노트북 Windows, WSL 주소(<WSL_IP>) | 로봇 노트북, 127.0.0.1 |
 | WSL 8891 | `fwd.py` | `tunnel.sh` (SSH) |
 | 관측 한 번 (두 카메라 PNG 약 1.2 MB) | | 0.12 s (연구실 같은 공유기, 11/14), 0.10 s (집, 11/14 밤) |
 | `--check` 왕복 | | 0.17 s (11/14) |
@@ -181,7 +181,7 @@ Get-Content -Encoding UTF8 Mirobot_data\W11\inference\batch.log -Tail 5
 
 ## 6. 스크립트 내용
 
-[remote_run/](remote_run/)은 git에 올라가지 않아서 내용을 여기에 적는다. 로봇 노트북에는 `C:\Users\user\mirobot-vla\start_bridge_remote.ps1`로 복사해 두었다. Windows PowerShell 5.1이 한글 주석을 읽도록 UTF-8 BOM으로 저장했다.
+[remote_run/](remote_run/)은 git에 올라가지 않아서 내용을 여기에 적는다. 로봇 노트북에는 `<USER_PATH>\mirobot-vla\start_bridge_remote.ps1`로 복사해 두었다. Windows PowerShell 5.1이 한글 주석을 읽도록 UTF-8 BOM으로 저장했다.
 
 `remote_run/start_bridge_remote.ps1` (로봇 노트북):
 

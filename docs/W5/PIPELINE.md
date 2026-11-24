@@ -1,6 +1,6 @@
 # 파이프라인 — policy 에서 Mirobot 까지
 
-> **절차** · 확인 2026-10-01 · **갱신 2026-10-05** · 기준 `cosmos-policy@18a2acc`, `nvidia/Cosmos-Policy-LIBERO-Predict2-2B@cb689ec`, 서버(OASYS)
+> **절차** · 확인 2026-10-01 · **갱신 2026-10-05** · 기준 `cosmos-policy@18a2acc`, `nvidia/Cosmos-Policy-LIBERO-Predict2-2B@cb689ec`, 서버(<SERVER_HOST>)
 > action 번역으로 정한 뒤(9/30) 그 길을 실제로 이어 붙이고 어디까지 도는지 적는다. `→` 뒤 빈칸은 **미리 채우지 않는다**.
 
 **왜 action 번역인가, 왜 번역기가 시뮬 Panda 인가**는 여기 적지 않는다 — 판단은 [ACTION_MEANING.md](ACTION_MEANING.md) 1-9, 출발 가중치는 [CHECKPOINT.md](CHECKPOINT.md).

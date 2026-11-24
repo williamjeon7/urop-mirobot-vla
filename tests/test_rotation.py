@@ -135,7 +135,7 @@ def test_t10_gimbal_lock():
             assert angle_between_deg(q, euler_xyz_deg_to_quat(*out)) < 1e-9
 
 
-# 9/15 OASYS 첫 관측의 robot0_eef_quat. LIBERO 가 내보낸 값이므로 xyzw 다 (ROTATION.md 5절).
+# 9/15 training-server 첫 관측의 robot0_eef_quat. LIBERO 가 내보낸 값이므로 xyzw 다 (ROTATION.md 5절).
 LIBERO_FIRST_OBS_XYZW = (0.9998, -0.0122, 0.0146, -0.0012)
 
 

@@ -1,6 +1,6 @@
 """블록을 둘 수 있는 최대 범위를 실제로 블록을 옮겨 놓아 보며 확인한다 (사용자 11/15).
 
-usage (WSL, /root/UROP, 브리지 터널 127.0.0.1:8891): urop/bin/python <this> [out.csv]
+usage (WSL, ~/UROP, 브리지 터널 127.0.0.1:8891): urop/bin/python <this> [out.csv]
 빨강 블록 하나를 범위 가장자리 점마다 규칙 기반으로 옮겨 놓고(잡는 높이 Z 70.72 까지 내려가 놓는다),
 초기 자세로 돌아가 손목 사진으로 그 블록이 보이는지 · 어디로 재지는지 적는다. 그다음 놓은 자리에서 다시 집어 다음 점으로 간다.
 선마다 안쪽 후보부터 바깥으로 나가며 내려가 보고, 로봇이 거부하면 마지막으로 닿은 곳에 블록을 놓는다.
@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "/root/UROP")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from common.block_layout import estimate_layout  # noqa: E402
 from server.policy_client import PolicyClient  # noqa: E402
 from server.start_pose import DIRECT_SEGMENT_MM, INITIAL_POSE, move  # noqa: E402

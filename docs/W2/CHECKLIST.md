@@ -348,7 +348,7 @@ LIBERO 가 그렇게 한다.
 
 `wrist_under_v1_pick_place` / `WRIST_UNDER_V1_XML_PATH` / `..._SCENE1_demos.hdf5` —
 세 이름이 맞물린다. **누군가 만들어 돌렸던 파이프라인**이고 산출물만 없는 것이다.
-→ **서버(OASYS) 확인이 먼저다.** 있으면 복구가 아니라 가져오기다.
+→ **서버(<SERVER_HOST>) 확인이 먼저다.** 있으면 복구가 아니라 가져오기다.
 
 **716줄의 정체** — 디지털 트윈이다. docstring 이 명시한다:
 *"For every command sent to the real robot, it applies the same Cartesian target to

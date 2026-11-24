@@ -24,7 +24,7 @@
 | 4 | 최적화 배치 H 12–18개 | `docs/W11/plan_tune_layouts_wide.py` (개수 늘리기), 수집 범위 안쪽 1–2 cm |
 | 5 | 새 범위 최적화 (지금 b32 체크포인트) | `docs/W11/remote_eval/tune_batch.sh`, `WIDE=1 LAYOUTS="H1 …"`. 정책 밖 원인 실패가 0 이 될 때까지, 결과 `Mirobot_data/W11/OPTIMIZATION.md` |
 | 6 | T31부터 수집 | 배치 다시 뽑기 `docs/W11/plan_train_layouts_wide.py` → `collect_wide_check.py` → 로봇 노트북 `Start-ScheduledTask MirobotCollect` (`collect_wide.ps1 -All`). 재배치는 될 때까지, 녹화마다 `check_grasp.py`로 확인해 놓친 건 버리고 다시 찍는다 |
-| 7 | 재학습 | oasys 서버 접속이 될 때. T31 이후 데이터로 |
+| 7 | 재학습 | <SERVER_HOST> 서버 접속이 될 때. T31 이후 데이터로 |
 | 8 | 정리 | `bridge_x_min.txt` 지우기, `$20=1` 다시 확인, 두 노트북 커밋 · push (민감 정보 제외) |
 
 ## 아직 커밋하지 않은 변경 (GPU 노트북)

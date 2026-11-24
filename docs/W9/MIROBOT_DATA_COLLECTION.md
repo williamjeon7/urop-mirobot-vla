@@ -20,7 +20,7 @@
 
 영상1~10의 `metadata.json`에서 로봇 포트와 카메라 일련번호를 확인했다. **D405는 COM 포트를 사용하지 않는다.** 코드 일부의 `COM4`는 자동 G-code 수집 기본값이며 이번 촬영 장치의 연결값이 아니다.
 
-장치 조회와 촬영은 USB가 연결된 **Windows 노트북 PowerShell**에서 한다. 데이터 변환·로더 검사·학습은 **OASYS Bash**에서 한다. 예제의 `C:\mirobot-vla`는 실제 노트북 저장소 경로로 바꾼다.
+장치 조회와 촬영은 USB가 연결된 **Windows 노트북 PowerShell**에서 한다. 데이터 변환·로더 검사·학습은 **<SERVER_HOST> Bash**에서 한다. 예제의 `C:\mirobot-vla`는 실제 노트북 저장소 경로로 바꾼다.
 
 촬영 직전에 다음 명령으로 COM 번호와 USB 연결 위치를 확인한다. 장치를 조회하며 로봇을 움직이지 않는다.
 
@@ -144,7 +144,7 @@ PNG·로봇 상태·집게 명령을 F8부터 자동 종료 또는 F9까지의 �
 cosmos-policy/.venv/bin/python docs/W9/data/postprocess/finish_local.py --max-frame-ms 70
 ```
 
-## 5. Windows → OASYS 전송
+## 5. Windows → <SERVER_HOST> 전송
 
 PNG·MP4·NPZ·검토 JPG는 Git LFS로 관리한다. 양쪽 PC에서 Git LFS를 설치한다.
 
@@ -158,7 +158,7 @@ git commit -m "Add Mirobot recordings"
 git push
 ```
 
-OASYS Bash, 같은 브랜치의 깨끗한 작업 트리에서:
+<SERVER_HOST> Bash, 같은 브랜치의 깨끗한 작업 트리에서:
 
 ```bash
 cd ~/UROP
@@ -245,7 +245,7 @@ Cosmos에는 MP4를 직접 넣지 않는다. 아래 세 입력을 `docs/W9/data/
 | 실제 언어 임베딩 | `t5_embeddings.pkl` | 지시문을 T5-11B로 인코딩한 값 |
 | 공식 LIBERO 정규화 통계 | `dataset_statistics.json` | 사전학습 모델의 상태·action 스케일 유지 |
 
-OASYS Bash에서 저장소 루트로 이동한 뒤 실행한다. `--steps 1000 --run`은 본학습을 시작하므로 GPU를 사용할 수 있을 때 실행한다.
+<SERVER_HOST> Bash에서 저장소 루트로 이동한 뒤 실행한다. `--steps 1000 --run`은 본학습을 시작하므로 GPU를 사용할 수 있을 때 실행한다.
 
 ```bash
 cd ~/UROP
