@@ -70,6 +70,8 @@ UROP 최소 수행조건 Vision-sensor로 얻어진 이미지를 로봇의 행�
 | W11 | [W11/WORKLOG.md](W11/WORKLOG.md) | **작업 기록** — 시간 순서 목차 |
 | W12 | [W12/MOTION_SCALE_GAP.md](W12/MOTION_SCALE_GAP.md) | **배율 차이** (11/16, 진행 중) — 측정은 1 인데 실물은 2 로 도는 이유를 기록으로 나누기(A, W10 은 모델·변환 모두 크기를 줄이지 않음)와 실물 짝 비교 계획(B) |
 | W12 | [W12/ROBOT_REMOTE.md](W12/ROBOT_REMOTE.md) | **로봇 노트북 원격 접속** (11/16) — OASYS 역터널 `ssh robot`, 예약 작업 `OasysTunnel` · `EnsureSshd`, sshd 가 사라진 일과 다시 등록 |
+| W12 | [W12/TRAIN_PLACE.md](W12/TRAIN_PLACE.md) | **석환 놓기 학습 1** (11/20) — 놓기 60개, LIBERO 에서 W11 b32 와 같은 설정(유효 batch 32, 3,000 update), 데이터 · 출력 따로 저장, 추론 결과 칸 |
+| W12 | [W12/PLACE_EVAL_sh(11-23).md](W12/PLACE_EVAL_sh(11-23).md) | **석환 놓기 모델 1 · 2 실물 평가** (11/23) — LIBERO 출발과 W11 출발을 노랑 섞은 같은 조건 12가지에서 번갈아, 실행 순서와 결과 표 |
 | W12 | [W12/WORKLOG.md](W12/WORKLOG.md) | **작업 기록** — 시간 순서 목차 |
 
 ### 계획 — 왜 이렇게 하는지, 무엇을 기준으로 판단하는지

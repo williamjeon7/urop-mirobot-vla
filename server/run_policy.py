@@ -139,6 +139,55 @@ def validate_goal(cart6, measured, args) -> dict:
     return dict(delta_mm=delta_mm, delta_deg=delta_deg)
 
 
+HELD_HSV = {"red": (((0, 100, 50), (12, 255, 255)), ((168, 100, 50), (179, 255, 255))),
+            "green": (((35, 70, 40), (90, 255, 255)),), "blue": (((90, 70, 40), (140, 255, 255)),),
+            "yellow": (((18, 150, 100), (32, 255, 255)),)}
+HELD_MIN_PX = 4500   # docs/W12/place_opt/place_rearrange.held_in_view: 쥔 초록 7459 px, 매트 위 가까운 블록 약 1100 px
+
+
+def held_color(rgb):
+    """손가락 사이(손목 사진 아래 150 줄)에 큰 색 덩어리가 있으면 그 색을 쥐고 있다. VisualPickupDetector 의
+    26000 px 기준은 W11 집기 장면에 맞춘 것이라, 11/23 PLACE 에서 실제로 쥔 블록을 두 번 못 알아봤다 (3000 #6, #13)."""
+    import cv2
+    import numpy as np
+    hsv = cv2.cvtColor(np.asarray(rgb, np.uint8), cv2.COLOR_RGB2HSV)[330:]
+    counts = {c: int(sum((cv2.inRange(hsv, lo, hi) > 0) for lo, hi in ranges).astype(bool).sum())
+              for c, ranges in HELD_HSV.items()}
+    best = max(counts, key=counts.get)
+    return (best if counts[best] > HELD_MIN_PX else None), counts
+
+
+class OffsetClient:
+    """XY 위치 보정 (11/23, MIROBOT_XY_OFFSET="dx dy" mm). 로봇에는 (명령 + 보정)을 보내고, 모델 · 변환에는
+    (측정 − 보정)을 보여 준다. 그래서 정책이 보는 좌표계는 그대로이고 실제 팔만 보정만큼 옮겨진다.
+    11/22 PLACE 시행에서 그리퍼를 닫은 자리가 목표보다 Y −4 ~ −9 mm 였다 (docs/W12/place_opt/RESULT 참고)."""
+
+    def __init__(self, client, dx, dy):
+        self.client, self.dx, self.dy = client, float(dx), float(dy)
+
+    def __getattr__(self, name):
+        return getattr(self.client, name)
+
+    def observation(self):
+        obs = self.client.observation()
+        obs = dict(obs)
+        cart = list(obs["cart6"])
+        cart[0] -= self.dx
+        cart[1] -= self.dy
+        obs["cart6"] = cart
+        return obs
+
+    def command(self, command, *a, **k):
+        m = MOVE_XY.match(command)
+        if m:
+            command = (f"{m.group(1)}X{float(m.group(2)) + self.dx:.3f} Y{float(m.group(3)) + self.dy:.3f}{m.group(4)}")
+        return self.client.command(command, *a, **k)
+
+
+import re as _re  # noqa: E402
+MOVE_XY = _re.compile(r"^(G0\s+)X(-?[0-9.]+)\s+Y(-?[0-9.]+)(.*)$", _re.I)
+
+
 def pose_command(cart6) -> str:
     return "G0 " + " ".join(f"{axis}{value:.3f}" for axis, value in zip("XYZABC", cart6))
 
@@ -197,6 +246,8 @@ class VisualPickupDetector:
                     cv2.inRange(hsv, (168, 100, 50), (179, 255, 255)))
         elif self.color == "green":
             mask = cv2.inRange(hsv, (35, 70, 40), (90, 255, 255))
+        elif self.color == "yellow":  # W12 PLACE eval: docs/W12/yellow_eval/block_layout_yellow.py YELLOW_HSV
+            mask = cv2.inRange(hsv, (18, 150, 100), (32, 255, 255))
         else:
             mask = cv2.inRange(hsv, (90, 70, 40), (140, 255, 255))
         count, labels, stats, centroids = cv2.connectedComponentsWithStats(mask, connectivity=8)
@@ -389,13 +440,15 @@ def run(args):
     from server.follow_translator import FollowTranslator
     from tools.policy_obs import MirobotFrame
 
-    instruction = f"pick up the {args.color} block on the table"
+    instruction = (f"put the {args.color} block in the center of the table" if getattr(args, "task", "pick") == "place"
+                   else f"pick up the {args.color} block on the table")
     frame = MirobotFrame.from_files(args.reference / "reference.jsonl", args.reference / "source.gcode")
     profile = load_profile(args.reference / "color_profile.json")
     views = detect_views(args.data_dir)
     external_profile = load_profile(args.data_dir / "external_color_profile.json") if views == "two_view" else None
     config = PolicyConfig(checkpoint=args.checkpoint, statistics=args.data_dir / "dataset_statistics.json", views=views,
                           t5_embeddings=args.data_dir / "t5_embeddings.pkl", denoising_steps=args.denoising_steps,
+                          seed=getattr(args, "seed", 1),
                           capture_features=not getattr(args, "no_save", False))
     client = None
     if args.offline_smoke:
@@ -407,6 +460,11 @@ def run(args):
     else:
         from server.policy_client import PolicyClient
         client = PolicyClient(args.bridge_url, timeout_s=args.timeout)
+        import os
+        offset = os.environ.get("MIROBOT_XY_OFFSET", "").split()
+        if len(offset) == 2 and any(float(v) for v in offset):
+            client = OffsetClient(client, *offset)
+            print(f"XY offset correction: dx {offset[0]} mm, dy {offset[1]} mm (robot = policy + offset)")
         observation = client.observation()
         wrist, state = live_input(observation, frame, profile, args.rotate, external_profile)
         if args.bridge_check:
@@ -436,7 +494,13 @@ def run(args):
     recording_requested = False
     until_pickup = getattr(args, "until_pickup", False)
     # Watch every colour: lifting a block of another colour ends the run as a failure.
-    pickup_detectors = {c: VisualPickupDetector(c) for c in ("red", "green", "blue")} if until_pickup else None
+    place = getattr(args, "task", "pick") == "place"
+    # PLACE (W12): watch the pickup the same way but keep going; stop a few steps after the target is released.
+    pickup_detectors = ({c: VisualPickupDetector(c) for c in ("red", "green", "blue") + (("yellow",) if place else ())}
+                        if until_pickup or place else None)
+    release_step = None
+    closed_once = False
+    missed_grasp = False
     pickup_confirmed = False
     wrong_pickup = None
     segment = None
@@ -587,6 +651,47 @@ def run(args):
                 summary["steps"] += 1
                 if args.execute:
                     time.sleep(args.step_interval)
+                if place and pickup is not None:
+                    if "pickup" not in summary:
+                        summary["pickup"] = pickup
+                        log.write("pickup_confirmed", step=summary["steps"], **pickup)
+                        print(f"Pickup visually confirmed after {summary['steps']} actions (place: continuing)")
+                    pickup = None
+                if place and target.gripper_s >= 50:
+                    if not closed_once:
+                        summary["close_z"] = float(measured[2])
+                    closed_once = True
+                if (place and args.execute and closed_once and "pickup" not in summary and not missed_grasp
+                        and float(measured[2]) > summary.get("close_z", 1e9) + 40.0):
+                    # 닫은 채 40 mm 들었으면 손가락 사이를 직접 본다 (11/23 고침: 감지기만 믿고 끊어 진짜 집기 2회를 실패로 셌다)
+                    color, counts = held_color(settled["rgb"])
+                    log.write("held_check", step=summary["steps"], color=color, counts=counts)
+                    if color == args.color:
+                        summary["pickup"] = dict(color=color, method="held_check", counts=counts)
+                        log.write("pickup_confirmed", step=summary["steps"], **summary["pickup"])
+                        print(f"Held {color} confirmed from the wrist image after {summary['steps']} actions (place: continuing)")
+                    elif color is not None:
+                        wrong_pickup = dict(color=color, method="held_check", counts=counts)
+                    else:
+                        missed_grasp = True
+                        summary["missed_grasp_step"] = summary["steps"]
+                        log.write("missed_grasp", step=summary["steps"], reason="lifted_40mm_nothing_between_fingers")
+                        print(f"Lifted 40 mm after closing, nothing between the fingers at step {summary['steps']}: stopping as failure")
+                        break
+                if place and closed_once and "pickup" not in summary and target.gripper_s < 50:
+                    # 사용자 11/22: 한 번에 집지 못하면(닫았다가 들어 올린 것이 보이기 전에 다시 엶) 그 시행은 실패로 끝낸다
+                    missed_grasp = True
+                    summary["missed_grasp_step"] = summary["steps"]
+                    log.write("missed_grasp", step=summary["steps"])
+                    print(f"Gripper reopened before a visual pickup at step {summary['steps']}: stopping as failure")
+                    break
+                if place and "pickup" in summary and release_step is None and target.gripper_s < 50:
+                    release_step = summary["steps"]
+                    summary["release_step"] = release_step
+                    log.write("released", step=release_step)
+                    print(f"Gripper opened after pickup at step {release_step}")
+                if place and release_step is not None and summary["steps"] - release_step >= args.after_release_steps:
+                    break
                 if pickup is not None:
                     summary["pickup"] = pickup
                     log.write("pickup_confirmed", step=summary["steps"], **pickup)
@@ -601,12 +706,36 @@ def run(args):
                     break
             if pickup_confirmed or wrong_pickup is not None:
                 break
+            if place and release_step is not None and summary["steps"] - release_step >= args.after_release_steps:
+                break
+            if missed_grasp:
+                break
+            if place and rollout_started is not None:
+                # 시간 제한 (W12 PLACE, Mirobot_data/W11/TUNING.md: 성공한 집기 155–217 s, 제한 = 성공 시간 × 1.3)
+                elapsed = time.monotonic() - rollout_started
+                # 블록 높이까지 내려와 있거나(Z < 110 mm, 닫는 높이 70.72) 그리퍼를 닫은 뒤면 집는 중이다:
+                # 집을 수 있는지 볼 수 있게 집기 제한을 최대 90 s 늦춘다 (사용자 11/22)
+                near = float(measured[2]) < 110.0 or closed_once
+                pick_limit = args.place_pick_timeout + (90.0 if near else 0.0)
+                if "pickup" not in summary and elapsed > pick_limit:
+                    summary["timeout"] = "no_pick"
+                    print(f"No visual pickup within {pick_limit:.0f} s: stopping as failure")
+                    break
+                if elapsed > args.place_total_timeout:
+                    summary["timeout"] = "no_place"
+                    print(f"Not placed within {args.place_total_timeout:.0f} s: stopping as failure")
+                    break
             if not args.execute:
                 break  # preview never pretends the real robot followed the commands
         summary["status"] = ("pickup_confirmed" if pickup_confirmed else
-                             "wrong_color_pickup" if wrong_pickup is not None else "completed")
+                             "wrong_color_pickup" if wrong_pickup is not None else
+                             "released" if release_step is not None else
+                             "missed_grasp" if missed_grasp else
+                             f"timeout_{summary['timeout']}" if summary.get("timeout") else "completed")
         summary["termination_reason"] = ("visual_pickup_heuristic" if pickup_confirmed else
-                                         "wrong_color_pickup" if wrong_pickup is not None else "step_limit")
+                                         "wrong_color_pickup" if wrong_pickup is not None else
+                                         "released_after_pickup" if release_step is not None else
+                                         "missed_first_grasp" if missed_grasp else "step_limit")
         print(f"Completed {summary['steps']} steps ({summary['status']}); log: {directory}")
     except BaseException as error:
         summary.update(status="interrupted" if isinstance(error, KeyboardInterrupt) else "failed", error=str(error))
@@ -651,6 +780,9 @@ def run(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--color", choices=("red", "green", "blue"), default="red")
+    p.add_argument("--task", choices=("pick", "place"), default="pick",
+                   help="Instruction wording: pick = 'pick up the <color> block on the table' (W10-W12), "
+                        "place = 'put the <color> block in the center of the table' (W12 PLACE)")
     p.add_argument("--bridge-url", default="http://127.0.0.1:8891")
     p.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
     p.add_argument("--checkpoint", type=Path, default=PolicyConfig().checkpoint)
@@ -666,6 +798,13 @@ def main():
     stop.add_argument("--until-pickup", action="store_true", help="Continue until visual pickup confirmation")
     p.add_argument("--pickup-timeout", type=float, default=600.0,
                    help="Safety timeout in seconds for --until-pickup")
+    p.add_argument("--place-pick-timeout", type=float, default=300.0,
+                   help="--task place: stop as failure when no visual pickup within this many seconds")
+    p.add_argument("--place-total-timeout", type=float, default=480.0,
+                   help="--task place: stop as failure when the whole pick and place takes longer than this")
+    p.add_argument("--after-release-steps", type=int, default=16,
+                   help="--task place: stop this many actions after the gripper opens following a visual pickup")
+    p.add_argument("--seed", type=int, default=1, help="Sampling seed passed to Cosmos get_action (PolicyConfig.seed)")
     p.add_argument("--open-loop-steps", type=int, default=1, help="Actions to execute before observing/predicting again (1..16)")
     p.add_argument("--motion-scale", type=float, default=1.0,
                    help="Scale XYZ action deltas before applying the same action to the virtual translator")

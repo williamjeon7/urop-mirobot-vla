@@ -131,7 +131,10 @@ def return_to_initial(client, log=print, sleep=time.sleep):
     if state.lower() != "idle":
         raise RuntimeError(f"로봇이 Idle 이 아니라 초기 위치로 보내지 않았습니다 ({state}).")
     current = list(observation["cart6"])
-    lifted = tuple(current[:2]) + (max(current[2], INITIAL_POSE[2]),) + tuple(current[3:])
+    # 11/23: 정책이 브리지 X 하한(133.7) 근처에 두면 측정값이 133.64 처럼 하한 바로 밖으로 읽혀 위로 올리기가 거부됐다.
+    # 올리는 목표의 X 만 하한 0.3 mm 안쪽으로 (움직임 0.4 mm 이하)
+    lift_x = max(current[0], 134.0) if current[0] < 134.0 else current[0]
+    lifted = (lift_x, current[1]) + (max(current[2], INITIAL_POSE[2]),) + tuple(current[3:])
     for goal in (lifted, INITIAL_POSE):  # up first, so the gripper never sweeps low over the blocks
         settled = move(client, current, goal, DIRECT_SEGMENT_MM, settle=False,
                        log=lambda c: log(f"복귀: {c}"), sleep=sleep,

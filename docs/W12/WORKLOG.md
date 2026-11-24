@@ -9,6 +9,8 @@
 | [PLACE_OPT.md](PLACE_OPT.md) | 놓기 모델 체크포인트 1000 · 2000 · 3000 실행 설정 밤샘 최적화 (11/22–23) |
 | [ROBOT_REMOTE.md](ROBOT_REMOTE.md) | 로봇 노트북 원격 접속 — OASYS 역터널(`ssh robot`), 예약 작업, 11/16 sshd 사라진 일 |
 | [TRAIN_FROM_W11.md](TRAIN_FROM_W11.md) | W11 b32 체크포인트에서 이어 학습하는 A(T31–T51 만) · B(T1–T51 섞기)와 섞는 방식, 실행 순서 |
+| [TRAIN_PLACE.md](TRAIN_PLACE.md) | 석환의 첫 놓기 학습 — 데이터, 학습 설정, 저장 위치, 실행 기록, 추론 결과 |
+| [PLACE_EVAL_sh(11-23).md](PLACE_EVAL_sh(11-23).md) | 석환 놓기 모델 1(LIBERO 출발) · 2(W11 출발)를 노랑을 섞은 같은 조건 12가지에서 번갈아 돌린 실물 평가 |
 
 ---
 
@@ -116,3 +118,30 @@
 - **결과** — 성공 ck1000 0/9, **ck2000 4/13**, ck3000 2/13. 고른 설정은 ck2000 · chunk 8 · denoising 10 · 배율 1.5 · z ×1.0 · seed 2. 놓은 경우는 모두 1.5 cm 안이고 실패는 대부분 집기에서 났다. 최종 반복 단계는 `place_opt.py` seed 중복 오류로 돌지 않음
 - **문서** — [PLACE_OPT.md](PLACE_OPT.md)
 
+## 11/20 14. 석환 place 학습 시작 (LIBERO, 민수와 따로 저장)
+
+- **왜** — 11/19 미팅에서 석환과 민수가 놓기 60개로 각자 학습하고 추론하기로 했다. 3주차(11/30) 목표는 독립 평가 15회 중 12회다
+- **한 것** — 시작 가중치는 LIBERO 로 정했다(사용자, W11 b32 체크포인트 · W12 B 와 비교한 뒤). T5 는 민수가 18:24 에 CPU 로 만든 것을 확인해서(기존 pick 문장 재계산 차이 9.8e-4) 다시 돌리지 않고 복사했다. 민수 것과 섞이지 않게 데이터는 `data/hdf5_w12_place_seokhwan/`(공용 HDF5 링크), 출력은 `outputs/seokhwan/` 로 나눴다(사용자). 공용 폴더의 민수 파일은 그대로 둔다(사용자). `train_place.sh` 에 이 둘과 `PREP_ONLY` 를 넣었다(`5a76cfb3`)
+- **결과** — 준비 확인에서 로더 검사(60개, 35,264칸, two_view)와 설정 풀기가 통과했다. 사용자가 21:55 에 tmux 로 학습을 시작했다(GPU 2, 3, 유효 batch 32, 3,000 update). 놓기 추론(지시문 · 끝 조건 · 성공 판정)과 평가 배치는 정하는 중이다
+- **문서** — [TRAIN_PLACE.md](TRAIN_PLACE.md), [../../explain/학습과_추론.md](../../explain/학습과_추론.md) 7 · 8절
+
+## 11/21 15. 석환 place 학습 1 끝, 학습 2 준비 (W11 출발과 비교)
+
+- **왜**: LIBERO 에서 바로 놓기를 배운 모델과, 집기 90개(W11 T1–T30)를 먼저 배운 W11 b32 가중치에서 놓기를 배운 모델의 차이를 보려 한다(사용자)
+- **한 것**: 학습 1 은 11/21 15:57 에 3,000 update 를 마쳤다(약 18시간, [TRAIN_PLACE.md](TRAIN_PLACE.md) 5절). 학습 2 스크립트 `train_place_from_w11.sh` 를 만들었다. 처음에는 집기 90개 + 놓기 60개 섞기로 읽었는데(`21db1778`), 비교가 목적이라 기본을 놓기 60개만으로 바꿨다(`d83cc268`). 학습 1 과 다른 것은 출발 가중치뿐이다. 데이터 폴더는 `data/hdf5_w12_place_from_w11_seokhwan/` 으로 따로 둔다. 검사 결과 파일이 `--data-dir` 에 덮어쓰이기 때문이다
+- **결과**: 준비 확인(`PREP_ONLY`)에서 로더 검사(60개, 35,264칸, two_view)와 설정 풀기가 통과했다. 학습 1 과 실행 줄을 맞대 보니 다른 곳은 출발 가중치, job 이름, 데이터 폴더 경로뿐이었다. 폴더 안의 HDF5 링크, T5, 통계는 같다. 섞기 폴더 `data/hdf5_w12_pickplace_seokhwan/`(150개)도 만들어 두었지만 이 비교에는 쓰지 않는다. 디스크 여유가 29 GB 라 학습 2 저장분(약 33 GB)이 들어가지 않아 16 에서 공간을 비웠다
+- **문서**: `docs/W12/train_place_from_w11.sh` 머리 주석
+
+## 11/21 16. 디스크 확보: 옛 시험 출력 5개 지움
+
+- **왜**: `/mnt/hdd` 여유가 29 GB 였다. 학습 2 는 체크포인트 세 번 저장에 약 33 GB 가 든다(가중치 3.7 + optimizer 7.3 GB, 학습 1 실측)
+- **한 것**: 사용자가 고른 `outputs/cosmos_policy/w9_mirobot/` 의 폴더 5개를 지웠다. W9 smoke 3개(`d405_libero_smoke_6c4623034ffc` · `_bc9d9b477571` · `_ec2193bbcca9`, 10/30, update 1번 체크포인트, 7.4 GB씩)와 W9 GPU 시간 측정 2개(`w9_mix_timing20_2gpu` 11 GB, `w9_mix_timing20_4gpu` 7.4 GB, 11/02, update 20번)다. 옆의 `w9_mix_timing20_{2gpu,4gpu}.log` 는 남겼다. smoke 3개는 옆에 로그가 없었다. 지우기 전에 크기와 파일 목록을, 지운 뒤에 `df` 를 기록했다
+- **결과**: 여유가 29 GB 에서 69 GB 가 됐다(지운 양 43,105,902,729 바이트). 지우기 전 참조를 찾아보니 `docs/W9/FINETUNE.md` 85 · 103줄이 시간 측정 job 이름과 잰 값을 적고 있다. 그 값은 남긴 로그에서 나온 것이라 그대로 둔다. `docs/W9/data/hdf5/` 의 `training_smoke.json` · `training_smoke_batch_only.json` · `independent_validation.json` 은 smoke id 를 쓰지만, 가리키는 곳은 `docs/W9/data/hdf5/training_smoke_runs/<id>/`(rank 별 json, 남아 있음)이다. 지운 체크포인트를 쓰는 문서나 코드는 없었다. 지운 폴더를 쓰던 프로세스도 없었다
+- **문서**: [data/deleted_outputs_2026-11-21.txt](data/deleted_outputs_2026-11-21.txt) (지우기 전 크기 · 파일 목록, 지우기 전후 `df`)
+
+## 11/23 17. 놓기 모델 1 · 2 실물 평가 준비
+
+- **왜**: 학습 2 가 11/22 09:28 에 끝났다. LIBERO 에서 바로 놓기를 배운 모델 1 과 W11 가중치에서 출발한 모델 2 를 실물에서 비교한다(사용자)
+- **한 것**: 실행 스크립트 `place_infer.sh` 를 만들었다(`1cb84023`). 두 모델은 체크포인트와 데이터 폴더만 다르고 실행 설정은 W11 b32 실물 평가와 같다. 데이터 폴더 두 곳에 실행에 필요한 `build_summary.json`(공용 폴더 링크, two_view) 과 `external_color_profile.json`(W11 과 같은 파일)을 넣었다. 없으면 실행 코드가 손목만 쓰는 모드로 잘못 돈다. 두 3000 체크포인트를 실행용 `.pt` 로 미리 합쳤다(3.9 GB 씩, 디스크 여유 19 GB). 평가 설계는 사용자가 정했다: 뺀 색 3 × 남은 색 2 × 처음 배치 2 = 모델마다 12회, 노랑은 뺀 색 자리. 같은 조건에서 두 모델을 이어 돌린다(늘 모델 1 → 2)
+- **결과**: 아직 돌리지 않았다. 처음 배치 A · B 와 성공 기준이 남았다. 실행은 `server/run_policy.py` 의 `--task place` 에 기댄다. 이 코드는 주말 자동 평가 세션(`docs/W12/place_opt/`)이 고친 것이고 아직 커밋되지 않았다
+- **문서**: [PLACE_EVAL_sh(11-23).md](PLACE_EVAL_sh(11-23).md)

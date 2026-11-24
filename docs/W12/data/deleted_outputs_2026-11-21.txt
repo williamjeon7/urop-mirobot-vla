@@ -1,0 +1,180 @@
+# 2026-11-21 디스크 확보로 지운 outputs 폴더 5개 (사용자 지시). 옆의 .log 파일은 남김.
+# 기록 시각 2026-11-21 23:00:44 · 서버 OASYS · 저장소 맨 위 ~/UROP
+
+## 지우기 전 df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        3.6T  3.4T   29G 100% /mnt/hdd
+
+## outputs/cosmos_policy/w9_mirobot/d405_libero_smoke_6c4623034ffc
+크기 7.4G (7839107250 바이트) · 파일 35개 · 폴더 수정 시각 2026-10-30 13:38:50
+옆 로그: 없음
+바이트 · 수정 시각 · 경로
+979290375	2026-10-30 13:38	checkpoints/iter_000000001/model/__0_0.distcp
+979100879	2026-10-30 13:38	checkpoints/iter_000000001/model/__1_0.distcp
+979100879	2026-10-30 13:38	checkpoints/iter_000000001/model/__2_0.distcp
+979100879	2026-10-30 13:38	checkpoints/iter_000000001/model/__3_0.distcp
+496294	2026-10-30 13:38	checkpoints/iter_000000001/model/.metadata
+0	2026-10-30 13:38	checkpoints/iter_000000001/optim/__1_0.distcp
+0	2026-10-30 13:38	checkpoints/iter_000000001/optim/__2_0.distcp
+0	2026-10-30 13:38	checkpoints/iter_000000001/optim/__3_0.distcp
+85791	2026-10-30 13:38	config.pkl
+17578	2026-10-30 13:38	config.yaml
+214	2026-10-30 13:38	job_env.yaml
+4157	2026-10-30 13:38	launch_info.yaml
+9	2026-10-30 13:38	wandb_id.txt
+5437	2026-10-30 13:38	wandb/run-20261030_133837-dw2vpylp/files/requirements.txt
+3960	2026-10-30 13:38	wandb/run-20261030_133837-dw2vpylp/files/wandb-metadata.json
+3920157623	2026-10-30 13:39	checkpoints/iter_000000001/optim/__0_0.distcp
+1621530	2026-10-30 13:39	checkpoints/iter_000000001/optim/.metadata
+6937	2026-10-30 13:39	checkpoints/iter_000000001/scheduler/__0_0.distcp
+0	2026-10-30 13:39	checkpoints/iter_000000001/scheduler/__1_0.distcp
+0	2026-10-30 13:39	checkpoints/iter_000000001/scheduler/__2_0.distcp
+0	2026-10-30 13:39	checkpoints/iter_000000001/scheduler/__3_0.distcp
+1470	2026-10-30 13:39	checkpoints/iter_000000001/scheduler/.metadata
+1261	2026-10-30 13:39	checkpoints/iter_000000001/trainer/__0_0.distcp
+0	2026-10-30 13:39	checkpoints/iter_000000001/trainer/__1_0.distcp
+0	2026-10-30 13:39	checkpoints/iter_000000001/trainer/__2_0.distcp
+0	2026-10-30 13:39	checkpoints/iter_000000001/trainer/__3_0.distcp
+660	2026-10-30 13:39	checkpoints/iter_000000001/trainer/.metadata
+15	2026-10-30 13:39	checkpoints/latest_checkpoint.txt
+28317	2026-10-30 13:39	wandb/run-20261030_133837-dw2vpylp/files/config.yaml
+878	2026-10-30 13:39	wandb/run-20261030_133837-dw2vpylp/files/output.log
+214	2026-10-30 13:39	wandb/run-20261030_133837-dw2vpylp/files/wandb-summary.json
+1299	2026-10-30 13:39	wandb/run-20261030_133837-dw2vpylp/logs/debug-internal.log
+37567	2026-10-30 13:39	wandb/run-20261030_133837-dw2vpylp/logs/debug.log
+24440	2026-10-30 13:39	wandb/run-20261030_133837-dw2vpylp/run-dw2vpylp.wandb
+18395	2026-10-30 13:39	wandb/run-20261030_133844-dw2vpylp/logs/debug.log
+
+## outputs/cosmos_policy/w9_mirobot/d405_libero_smoke_bc9d9b477571
+크기 7.4G (7838987566 바이트) · 파일 26개 · 폴더 수정 시각 2026-10-30 13:49:54
+옆 로그: 없음
+바이트 · 수정 시각 · 경로
+979290375	2026-10-30 13:49	checkpoints/iter_000000001/model/__0_0.distcp
+979100879	2026-10-30 13:49	checkpoints/iter_000000001/model/__1_0.distcp
+979100879	2026-10-30 13:49	checkpoints/iter_000000001/model/__2_0.distcp
+979100879	2026-10-30 13:49	checkpoints/iter_000000001/model/__3_0.distcp
+496294	2026-10-30 13:49	checkpoints/iter_000000001/model/.metadata
+0	2026-10-30 13:49	checkpoints/iter_000000001/optim/__1_0.distcp
+0	2026-10-30 13:49	checkpoints/iter_000000001/optim/__2_0.distcp
+0	2026-10-30 13:49	checkpoints/iter_000000001/optim/__3_0.distcp
+86089	2026-10-30 13:49	config.pkl
+17789	2026-10-30 13:49	config.yaml
+214	2026-10-30 13:49	job_env.yaml
+4663	2026-10-30 13:49	launch_info.yaml
+9	2026-10-30 13:49	wandb_id.txt
+3920157623	2026-10-30 13:50	checkpoints/iter_000000001/optim/__0_0.distcp
+1621530	2026-10-30 13:50	checkpoints/iter_000000001/optim/.metadata
+6937	2026-10-30 13:50	checkpoints/iter_000000001/scheduler/__0_0.distcp
+0	2026-10-30 13:50	checkpoints/iter_000000001/scheduler/__1_0.distcp
+0	2026-10-30 13:50	checkpoints/iter_000000001/scheduler/__2_0.distcp
+0	2026-10-30 13:50	checkpoints/iter_000000001/scheduler/__3_0.distcp
+1470	2026-10-30 13:50	checkpoints/iter_000000001/scheduler/.metadata
+1261	2026-10-30 13:50	checkpoints/iter_000000001/trainer/__0_0.distcp
+0	2026-10-30 13:50	checkpoints/iter_000000001/trainer/__1_0.distcp
+0	2026-10-30 13:50	checkpoints/iter_000000001/trainer/__2_0.distcp
+0	2026-10-30 13:50	checkpoints/iter_000000001/trainer/__3_0.distcp
+660	2026-10-30 13:50	checkpoints/iter_000000001/trainer/.metadata
+15	2026-10-30 13:50	checkpoints/latest_checkpoint.txt
+
+## outputs/cosmos_policy/w9_mirobot/d405_libero_smoke_ec2193bbcca9
+크기 7.4G (7838987566 바이트) · 파일 26개 · 폴더 수정 시각 2026-10-30 13:47:01
+옆 로그: 없음
+바이트 · 수정 시각 · 경로
+86089	2026-10-30 13:46	config.pkl
+17789	2026-10-30 13:46	config.yaml
+214	2026-10-30 13:46	job_env.yaml
+4663	2026-10-30 13:46	launch_info.yaml
+9	2026-10-30 13:46	wandb_id.txt
+979290375	2026-10-30 13:47	checkpoints/iter_000000001/model/__0_0.distcp
+979100879	2026-10-30 13:47	checkpoints/iter_000000001/model/__1_0.distcp
+979100879	2026-10-30 13:47	checkpoints/iter_000000001/model/__2_0.distcp
+979100879	2026-10-30 13:47	checkpoints/iter_000000001/model/__3_0.distcp
+496294	2026-10-30 13:47	checkpoints/iter_000000001/model/.metadata
+3920157623	2026-10-30 13:47	checkpoints/iter_000000001/optim/__0_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/optim/__1_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/optim/__2_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/optim/__3_0.distcp
+1621530	2026-10-30 13:47	checkpoints/iter_000000001/optim/.metadata
+6937	2026-10-30 13:47	checkpoints/iter_000000001/scheduler/__0_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/scheduler/__1_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/scheduler/__2_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/scheduler/__3_0.distcp
+1470	2026-10-30 13:47	checkpoints/iter_000000001/scheduler/.metadata
+1261	2026-10-30 13:47	checkpoints/iter_000000001/trainer/__0_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/trainer/__1_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/trainer/__2_0.distcp
+0	2026-10-30 13:47	checkpoints/iter_000000001/trainer/__3_0.distcp
+660	2026-10-30 13:47	checkpoints/iter_000000001/trainer/.metadata
+15	2026-10-30 13:47	checkpoints/latest_checkpoint.txt
+
+## outputs/cosmos_policy/w9_mirobot/w9_mix_timing20_2gpu
+크기 11G (11749835045 바이트) · 파일 18개 · 폴더 수정 시각 2026-11-02 10:28:20
+옆 로그: w9_mix_timing20_2gpu.log 남김 (74200 바이트)
+바이트 · 수정 시각 · 경로
+85113	2026-11-02 10:25	config.pkl
+204	2026-11-02 10:25	job_env.yaml
+3749	2026-11-02 10:25	launch_info.yaml
+17393	2026-11-02 10:26	config.yaml
+9	2026-11-02 10:26	wandb_id.txt
+1957497095	2026-11-02 10:28	checkpoints/iter_000000020/model/__0_0.distcp
+1957307599	2026-11-02 10:28	checkpoints/iter_000000020/model/__1_0.distcp
+307019	2026-11-02 10:28	checkpoints/iter_000000020/model/.metadata
+0	2026-11-02 10:28	checkpoints/iter_000000020/optim/__1_0.distcp
+7832984503	2026-11-02 10:29	checkpoints/iter_000000020/optim/__0_0.distcp
+1622002	2026-11-02 10:29	checkpoints/iter_000000020/optim/.metadata
+6937	2026-11-02 10:29	checkpoints/iter_000000020/scheduler/__0_0.distcp
+0	2026-11-02 10:29	checkpoints/iter_000000020/scheduler/__1_0.distcp
+1478	2026-11-02 10:29	checkpoints/iter_000000020/scheduler/.metadata
+1261	2026-11-02 10:29	checkpoints/iter_000000020/trainer/__0_0.distcp
+0	2026-11-02 10:29	checkpoints/iter_000000020/trainer/__1_0.distcp
+668	2026-11-02 10:29	checkpoints/iter_000000020/trainer/.metadata
+15	2026-11-02 10:29	checkpoints/latest_checkpoint.txt
+
+## outputs/cosmos_policy/w9_mirobot/w9_mix_timing20_4gpu
+크기 7.4G (7838985302 바이트) · 파일 26개 · 폴더 수정 시각 2026-11-02 10:45:04
+옆 로그: w9_mix_timing20_4gpu.log 남김 (101723 바이트)
+바이트 · 수정 시각 · 경로
+85113	2026-11-02 10:39	config.pkl
+17393	2026-11-02 10:39	config.yaml
+204	2026-11-02 10:39	job_env.yaml
+3749	2026-11-02 10:39	launch_info.yaml
+9	2026-11-02 10:39	wandb_id.txt
+979290375	2026-11-02 10:45	checkpoints/iter_000000020/model/__0_0.distcp
+979100879	2026-11-02 10:45	checkpoints/iter_000000020/model/__1_0.distcp
+979100879	2026-11-02 10:45	checkpoints/iter_000000020/model/__2_0.distcp
+979100879	2026-11-02 10:45	checkpoints/iter_000000020/model/__3_0.distcp
+496302	2026-11-02 10:45	checkpoints/iter_000000020/model/.metadata
+3920157623	2026-11-02 10:45	checkpoints/iter_000000020/optim/__0_0.distcp
+0	2026-11-02 10:45	checkpoints/iter_000000020/optim/__1_0.distcp
+0	2026-11-02 10:45	checkpoints/iter_000000020/optim/__2_0.distcp
+0	2026-11-02 10:45	checkpoints/iter_000000020/optim/__3_0.distcp
+1621538	2026-11-02 10:46	checkpoints/iter_000000020/optim/.metadata
+6937	2026-11-02 10:46	checkpoints/iter_000000020/scheduler/__0_0.distcp
+0	2026-11-02 10:46	checkpoints/iter_000000020/scheduler/__1_0.distcp
+0	2026-11-02 10:46	checkpoints/iter_000000020/scheduler/__2_0.distcp
+0	2026-11-02 10:46	checkpoints/iter_000000020/scheduler/__3_0.distcp
+1478	2026-11-02 10:46	checkpoints/iter_000000020/scheduler/.metadata
+1261	2026-11-02 10:46	checkpoints/iter_000000020/trainer/__0_0.distcp
+0	2026-11-02 10:46	checkpoints/iter_000000020/trainer/__1_0.distcp
+0	2026-11-02 10:46	checkpoints/iter_000000020/trainer/__2_0.distcp
+0	2026-11-02 10:46	checkpoints/iter_000000020/trainer/__3_0.distcp
+668	2026-11-02 10:46	checkpoints/iter_000000020/trainer/.metadata
+15	2026-11-02 10:46	checkpoints/latest_checkpoint.txt
+
+## 지운 뒤 df (2026-11-21 23:03:00)
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda        3.6T  3.4T   69G  99% /mnt/hdd
+
+## 지운 뒤 outputs/cosmos_policy/w9_mirobot
+w11_t01_t30_two_view_b16_3000
+w11_t01_t30_two_view_b16_3000.log
+w11_t01_t30_two_view_b32_3000
+w11_t01_t30_two_view_b32_3000.log
+w12_from_w11b32_t01_t51_b32_3000
+w12_from_w11b32_t01_t51_b32_3000.log
+w12_from_w11b32_t31_t51_b32_3000
+w12_from_w11b32_t31_t51_b32_3000.log
+w9_mix_p90m10_2000
+w9_mix_p90m10_2000.log
+w9_mix_timing20_2gpu.log
+w9_mix_timing20_4gpu.log

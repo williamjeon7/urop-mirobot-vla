@@ -70,7 +70,7 @@ ssh robot "Get-Content C:\mirobot-vla\Mirobot_data\W11\collect_wide_log.jsonl -T
 | --- | --- |
 | `Connection closed by 127.0.0.1 port 22122` | 터널은 있고 노트북 sshd 가 없다/꺼졌다. `ensure_sshd.log` 에 `sshd service missing` 이면 4절처럼 다시 등록 (연구실에서) |
 | `Connection refused` (22122) | 터널이 없다. 노트북이 꺼졌거나 인터넷이 끊겼다. 켜지면 5분 안에 다시 열린다 |
-| `ssh robot` 이 멈춰서 안 끝남 | 노트북 망이 갑자기 끊겨 OASYS 쪽에 죽은 터널이 남은 경우. OASYS sshd 가 알아챌 때까지(최대 약 2시간) 22122 를 잡고 있어 새 터널이 못 붙는다. OASYS 쪽 프로세스는 root 소유라 직접 못 끈다 |
+| `ssh robot` 이 멈춰서 안 끝남 | 노트북 망이 갑자기 끊겨 OASYS 쪽에 죽은 터널이 남은 경우. OASYS sshd 가 알아챌 때까지(최대 약 2시간) 22122 를 잡고 있어 새 터널이 못 붙는다. 세션의 `[priv]` 프로세스는 root 소유지만, 그 아래 `sshd: <USER>` 프로세스는 우리 계정이라 끝낼 수 있다(11/23 12:24, 노트북에 랜선을 꽂아 Wi-Fi 터널이 죽었을 때). `ss -ltne 'sport = :22122'` 의 `session-<번호>.scope` 를 보고, `/proc/<pid>/cgroup` 이 같은 세션인 `sshd: <USER>`(셸 없이 포트만 전달해 `@notty` 가 붙지 않는다)에 `kill -TERM`. 포트가 곧바로 풀리고 노트북 터널이 10초 안에 다시 붙었다. 브리지가 꺼져 있으면 `ssh robot "Start-ScheduledTask -TaskName MirobotBridge"` |
 | 브리지가 `WriteFile failed (PermissionError(13 …))` | 로봇 USB(COM6)가 다시 연결돼 브리지가 끊긴 포트를 잡고 있다(11/17 09:26, 로봇 전원을 껐다 켬 등). 브리지를 다시 켠다(`Stop-ScheduledTask MirobotBridge`, 브리지 python 종료, `Start-ScheduledTask MirobotBridge`). 전원을 껐다 켰으면 `Alarm` 이라 호밍도 한다 |
 | 노트북 쪽 확인 | 로그인해서 `Get-Content C:\Users\user\AppData\Local\mirobot-tunnel\tunnel-runs.log -Tail 5` (`start` 뒤에 `exit 255` 가 반복되면 OASYS 에 못 붙는 것) |
 

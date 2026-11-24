@@ -52,4 +52,6 @@ def libero_to_mirobot_pose(grip_pos_m, q_wxyz: Quat, ref_flange_m, ref_q_wxyz: Q
 
 def gripper_s(action, open_s: float = 40.0, closed_s: float = 60.0) -> float:
     """action[6] → Mirobot 집게 `M4 S..` 값. 학습 라벨은 −1 열림 / +1 닫힘 (prepare.gripper_track)."""
-    return closed_s if action[6] >= 0.0 else open_s
+    # MIROBOT_GRIPPER_THRESHOLD (W12 PLACE 최적화): 닫힘으로 보는 action[6] 경계. 없으면 학습 라벨 중간값 0.
+    import os
+    return closed_s if action[6] >= float(os.environ.get("MIROBOT_GRIPPER_THRESHOLD", "0")) else open_s
