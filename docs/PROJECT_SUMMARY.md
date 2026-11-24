@@ -116,8 +116,8 @@ W10과 W11은 시행이 끝났을 때 지시한 색을 들고 있으면 집기 �
 | W11 두 카메라 학습 | T1~T30 90개, b16과 b32에 각각 RTX 4090 두 장 | 둘 다 3,000 update 정상 종료. b16은 8시간 50분, b32는 13시간 49분. 마지막 100 update 구간에서 기록한 loss 평균은 0.0800과 0.0874였다. | [학습 시간과 loss](W11/README.md#doc-training-batch16-32) |
 | W11 1차 설정 비교 | O1~O4, b32 배율 2와 디노이징 3, 한 번에 16스텝 실행 | 이 설정에서 5/5를 집었다. 성공 시행의 집기 시간 중앙값은 174초였다. | [설정별 시행](../Mirobot_data/W11/TUNING.md) |
 | W11 실물 집기 기준 평가 | ck3000 두 모델, 독립 배치 15개에서 모델당 45회 | b16 1/45(2%), b32 20/45(44%). b32는 빨강 9/15, 초록 5/15, 파랑 6/15였다. | [90회 기준 평가](../Mirobot_data/W11/EVAL_BASELINE.md) |
-| W12 집기 이어 학습 | W11 b32에서 A는 새 시연 63개, B는 기존 시연을 합쳐 153개 사용. 둘 다 batch 32, 학습률 `1e-5`, 3,000 update 설정 | 11/18 저녁 두 학습을 시작했고 W11 가중치가 들어간 것을 확인했다. 종료, loss, 실물 성공률은 결과 문서에 남아 있지 않다. | [학습 시작 기록](W12/README.md#doc-worklog), [A와 B 결과 문서](W12/README.md#doc-train-ab-result) |
-| W12 실물 놓기 최적화 | 팀원 A 모델, 노랑 방해물, 체크포인트별 실행 설정 변경 | ck1000 0/9, ck2000 4/13(31%), ck3000 2/13(15%). 노랑이 평가 범위 안에 있던 시행에서 ck2000은 4/11(36%)이었다. | [밤샘 최적화 결과](W12/README.md#doc-place-opt) |
+| W12 집기 이어 학습 | W11 batch 32의 ck3000에서 시작. A는 W12 집기 63개만, B는 W11 집기 90개와 W12 집기 63개를 합쳐 153개로 학습했다. | 두 모델의 3,000스텝 체크포인트를 공개했다. 최종 loss와 별도 실물 평가 결과는 기록에 없다. | [학습 설정과 데이터](W12/README.md#doc-train-from-w11) |
+| W12 실물 놓기 최적화 | W12 놓기 60개만으로 학습한 팀원 A 모델. 노랑 방해물을 두고 체크포인트별 실행 설정을 비교했다. | ck1000 0/9, ck2000 4/13(31%), ck3000 2/13(15%). 노랑이 평가 범위 안에 있던 시행에서 ck2000은 4/11(36%)이었다. | [밤샘 최적화 결과](W12/README.md#doc-place-opt) |
 
 W11 기준 평가에서 b16은 33회에서 그리퍼를 한 번도 닫지 못했다. b32는 목표 근처에서 닫고도 놓치는 경우가 많았고, 블록 4 cm 안에서 놓친 15회는 Y 방향으로 평균 +7 mm 치우쳤다. 외부 카메라 화면이 학습 때와 어긋난 것도 확인했다. 카메라 정렬과 위치 배율이 이 치우침에 얼마나 영향을 줬는지는 실물에서 다시 비교할 계획이다. [기준 평가의 실패 분석](../Mirobot_data/W11/EVAL_BASELINE.md), [2차 최적화 기록](../Mirobot_data/W11/OPTIMIZATION.md)
 
@@ -148,8 +148,9 @@ W12 놓기 시험은 손목 영상에서 목표 위치 3 cm 안, 외부 영상�
 | W9 혼합 모델 | `w9_mix_p90m10_2000`, `iter_000002000`의 실행용 `model_consolidated.pt` 확인 | [체크포인트 합치기](W10/README.md#doc-policy-run) |
 | W10 손목 집기 | `w10_mirobot_l01_l30_follow_4000`, 1,000, 2,000, 3,000, 4,000 update 저장. 실물 평가에는 ck4000 사용 | [저장 확인](W10/README.md#doc-training-result) |
 | W11 두 카메라 집기 | `w11_t01_t30_two_view_b16_3000`, `w11_t01_t30_two_view_b32_3000`. 각 1,000, 2,000, 3,000 update 저장. 기준 평가는 양쪽 ck3000 사용 | [저장 확인](W11/README.md#doc-training-batch16-32), [기준 평가](../Mirobot_data/W11/EVAL_BASELINE.md) |
-| W12 이어 학습 A와 B | A `w12_from_w11b32_t31_t51_b32_3000`, B `w12_from_w11b32_t01_t51_b32_3000`. W11 b32 ck3000에서 시작. 1,000, 2,000, 3,000 update 저장 설정 | [작업 이름과 설정](W12/README.md#doc-train-from-w11) |
-| W12 팀원 A 놓기 | `place_t01_t20_b32_lr3e-5_3000`, batch 32와 학습률 `3e-5`. ck1000, ck2000, ck3000을 실물 시험에 사용 | [놓기 모델과 실물 시험](W12/README.md#doc-place-opt) |
+| W12 집기 A | `w12_from_w11b32_t31_t51_b32_3000` | [3,000스텝 체크포인트](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/w12_from_w11b32_t31_t51_b32_3000/iter_000003000) |
+| W12 집기 B | `w12_from_w11b32_t01_t51_b32_3000` | [3,000스텝 체크포인트](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/w12_from_w11b32_t01_t51_b32_3000/iter_000003000) |
+| W12 팀원 A 놓기 | `place_t01_t20_b32_lr3e-5_3000`, batch 32와 학습률 `3e-5`. ck1000, ck2000, ck3000을 실물 시험에 사용 | [체크포인트 3개](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/place_t01_t20_b32_lr3e-5_3000), [실물 시험](W12/README.md#doc-place-opt) |
 
 Hugging Face에서는 주차별 학습 HDF5와 체크포인트의 구성과 내려받는 방법을 안내한다. [데이터 카드](https://huggingface.co/datasets/MinsuKim-AI/mirobot-vla-training-data), [모델 카드](https://huggingface.co/MinsuKim-AI/mirobot-vla-models)
 
