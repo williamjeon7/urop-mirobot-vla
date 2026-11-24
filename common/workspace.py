@@ -3,7 +3,7 @@
 자세는 `common/rotation.py` 가 맡는다. 여기는 **위치**만 — 단위, 원점, 스케일, 그리고 어느 점끼리 맞추나.
 
 * **축** — 두 로봇의 월드 축은 같다. `X↔x`(앞), `Y↔y`(로봇 기준 왼쪽), `Z↔z`(위), 부호도 같다
-  (`docs/W3/LIBERO_AXES.md` 4절). 그래서 축을 바꾸거나 돌리지 않고 **변위를 그대로** 옮긴다
+  (`docs/W3/README.md#doc-libero-axes` 4절). 그래서 축을 바꾸거나 돌리지 않고 **변위를 그대로** 옮긴다
 * **원점** — 서로 다르다. Mirobot 은 베이스 기준, LIBERO 는 월드 기준이다. 두 기준점을 짝지어 두고
   **기준점으로부터의 변위**만 옮긴다 — 기본 짝은 "Mirobot 홈 ↔ Panda 시작 자세".
   Mirobot 쪽 짝은 바꿀 수 있다 (`MAPPINGS`, 10/1) — 홈은 이미 수평 199mm 라 바깥쪽 여유가 작다
@@ -24,7 +24,7 @@ import re
 
 Vec3 = tuple[float, float, float]
 
-# 9/13 실측 홈 — `$H` 뒤 `?` 보고. 이때 RxRyRz = (0, 0, 0) 이다 (docs/W2/CHECKLIST.md 4절)
+# 9/13 실측 홈 — `$H` 뒤 `?` 보고. 이때 RxRyRz = (0, 0, 0) 이다 (docs/W2/README.md#doc-checklist 4절)
 MIROBOT_HOME_MM: Vec3 = (198.67, 0.0, 230.72)
 
 # Physical coordinate survey on 2026-11-06, with 10 mm margin inside tested edges.
@@ -34,7 +34,7 @@ MIROBOT_CARTESIAN_LIMITS_MM: tuple[tuple[float, float], ...] = (
     (66.0, 275.0),
 )
 
-# Measured reach edges on 2026-11-10 (docs/W11/REACH_LIMIT.md): the last position the robot reached
+# Measured reach edges on 2026-11-10 (docs/W11/README.md#doc-reach-limit): the last position the robot reached
 # before E118 "outside the workspace". No margin. Used only when a run asks for the full reach
 # (bridge --full-reach, run_policy --reach-by-height); the box above stays the default.
 # X 277.2 and Y ±226.5 were only the radius limit at the heights they were measured, so the outer
@@ -78,7 +78,7 @@ def mirobot_to_libero_xyz_m(p_mirobot_mm, ref_libero_m, ref_mirobot_mm: Vec3 = M
     return tuple(q + (p - r) / 1000.0 / scale for p, q, r in zip(p_mirobot_mm, ref_libero_m, ref_mirobot_mm))  # type: ignore[return-value]
 
 
-# ── 플랜지 ↔ 파지점 (docs/W3/CONTROL.md 2절) ───────────────────
+# ── 플랜지 ↔ 파지점 (docs/W3/README.md#doc-control 2절) ───────────────────
 # Panda 의 proprio `eef_pos` 는 파지점이고 플랜지는 그보다 공구 축(z)으로 97mm 위다.
 # 컨트롤러가 움직이는 점도 파지점이라, 플랜지 목표를 줄 때는 파지점 목표로 바꿔서 넣어야 한다.
 PANDA_FLANGE_TO_GRIP_M = 0.097  # robosuite/models/assets/grippers/panda_gripper.xml:20-21
@@ -105,7 +105,7 @@ def grip_to_flange(p_grip, q_wxyz, offset_m: float = PANDA_FLANGE_TO_GRIP_M) -> 
 # 그래서 플랜지 → 파지점은 거리 하나가 아니라 **공구 좌표의 벡터**다. Mirobot 자세 규약으로 적는다 —
 # A0 B0 C0 이면 공구 좌표가 월드 축과 같아서 +x 앞, +y 왼쪽, +z 위다. 파지점 = 플랜지 + R(자세)·벡터.
 #   앞 15mm  — 10/11 실물. 블록을 플랜지 바로 아래로 보냈더니 집게가 종이 좌표로 13~15mm 앞에서 닫혀 놓쳤다
-#   아래 55mm — 9/21 자로 잰 값, ±5mm (docs/W3/CHECKLIST.md 8절)
+#   아래 55mm — 9/21 자로 잰 값, ±5mm (docs/W3/README.md#doc-checklist 8절)
 # 둘 다 **왕복 검증으로는 안 보인다** — 나갈 때와 들어올 때 같은 값을 써서 상쇄된다(`F` 와 같은 구조). 외부 측정으로만 줄인다.
 MIROBOT_TOOL_MM: Vec3 = (15.0, 0.0, -55.0)
 
@@ -154,7 +154,7 @@ def tool_of(text: str) -> Vec3:
 
 
 # ── 어느 점끼리 맞추나 ────────────────────────────────────────
-# 9/21 까지는 플랜지끼리 맞췄다 — Mirobot 의 플랜지→파지점 길이를 몰라서였다 (docs/W3/CONTROL.md 2-1절).
+# 9/21 까지는 플랜지끼리 맞췄다 — Mirobot 의 플랜지→파지점 길이를 몰라서였다 (docs/W3/README.md#doc-control 2-1절).
 # 9/30 회신으로 **파지점끼리** 로 바꿨다. 새 G-code 는 머리말에 `; point grip` 을 적고,
 # 표시가 없는 파일(9/17~9/28 궤적)은 플랜지로 만든 것이므로 플랜지로 읽는다.
 POINTS = ("grip", "flange")
@@ -177,10 +177,10 @@ def read_point_marker(text: str) -> str | None:
 # ── 짝과 배율 ────────────────────────────────────────────────
 # Mirobot 쪽 짝을 홈(수평 199mm)에 두면 바깥쪽 여유가 경고선(280mm)까지 81mm 뿐이다. LIBERO 정책은 시작점에서
 # 바깥으로 300~400mm 를 움직여서, 그대로면 배율을 0.23 까지 줄여야 들어간다. 짝을 베이스 쪽으로 당기면 배율을
-# 키울 수 있다 — X 120 이면 0.44 (10/1, LIBERO-Spatial 정책 10개 에피소드 기준, docs/W5/PIPELINE.md 4-4).
+# 키울 수 있다 — X 120 이면 0.44 (10/1, LIBERO-Spatial 정책 10개 에피소드 기준, docs/W5/README.md#doc-pipeline 4-4).
 # **"candidate" 는 10/5 에 내려놓았다** — 시작 자세 `G0 X123.15 Y0.01 Z230.63 …` 가 실물에서 `Soft limit:Y`(어깨 J2)로 거부됐다.
 # 새 방식은 **짝은 홈 그대로, 시뮬 Panda 의 시작 자세를 거기에 맞추고, 배율은 세로 정렬 `(230.72 − Zt) / 264.1` 로** 정한다
-# (docs/W5/TABLE_ALIGNMENT.md). `Zt` 가 오면 그 배율로 항목을 새로 둔다. 기록으로 남겨 두고 쓰지 않는다.
+# (docs/W5/README.md#doc-table-alignment). `Zt` 가 오면 그 배율로 항목을 새로 둔다. 기록으로 남겨 두고 쓰지 않는다.
 MAPPINGS: dict[str, tuple[Vec3 | None, float]] = {
     "home": (None, 1.0),                                          # 9/30 까지 — 그 점의 홈, 배율 1
     "candidate": ((120.0, 0.0, MIROBOT_HOME_GRIP_MM[2]), 0.44),   # 파지점 기준. 높이는 홈 파지점과 같다

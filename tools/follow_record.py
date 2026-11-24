@@ -3,7 +3,7 @@
 
 배경 — Mirobot 쪽 카메라는 손목 하나라 외부 영상은 시뮬 Panda 것을 쓴다. 시뮬과 실물은 같은 속도로 움직이지 않으므로,
 녹화가 끝난 뒤 시뮬 Panda 가 실물 자세 기록을 0.05 s 격자로 따라가며 외부 영상과 action 라벨을 새로 만든다 ((나) 방식, 10/28).
-설계·결정·결과는 `docs/W9/FOLLOW.md`. 손목 프레임은 여기서 다루지 않는다 — 나중에 칸 시각 `t` 로 골라 붙인다.
+설계·결정·결과는 `docs/W9/README.md#doc-follow`. 손목 프레임은 여기서 다루지 않는다 — 나중에 칸 시각 `t` 로 골라 붙인다.
 
     # 가짜 실물 기록 — W6 시뮬 pick up 을 10/5 실측대로 느리고 고르지 않게 (영상 없이 시험할 때)
     cosmos-policy/.venv/bin/python -m tools.follow_record --fake docs/W6/poses/pickup-red-s2.jsonl \\

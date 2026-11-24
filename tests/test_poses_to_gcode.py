@@ -10,7 +10,7 @@ import pytest
 from common.workspace import MIROBOT_HOME_MM
 from tools.poses_to_gcode import add_arguments, convert, read_poses
 
-# LIBERO 빈 탁상 Panda 시작 위치 (docs/W5/TABLE_ALIGNMENT.md 2절). 자세는 공구 축이 정확히 아래 —
+# LIBERO 빈 탁상 Panda 시작 위치 (docs/W5/README.md#doc-table-alignment 2절). 자세는 공구 축이 정확히 아래 —
 # Mirobot A0 B0 C0 를 LIBERO 규약으로 옮긴 F (x축 180°, wxyz (0,1,0,0)). 실제 시작은 3.3° 기울어 있어
 # 파지점끼리 맞추면 플랜지가 수평으로 몇 mm 비켜난다 — 여기서는 그 효과를 빼고 짝과 배율만 본다
 START_POS = [-0.2084646605658239, 0.0, 1.1732794757296405]

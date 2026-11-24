@@ -2,7 +2,7 @@
 """W9 4-4 되돌려 보기 — LIBERO 형식 HDF5 에피소드를 mp4 로 꺼낸다. (conda `libero` 또는 `.venv`)
 
 배경 — `pickup_to_hdf5` 는 렌더링한 프레임을 바로 HDF5 에 넣어 사람이 볼 영상이 따로 없다. 학습에 들어가는
-바로 그 프레임을 눈으로 확인하려고 만들었다. 설명은 `docs/W9/DATASET_HDF5.md`.
+바로 그 프레임을 눈으로 확인하려고 만들었다. 설명은 `docs/W9/README.md#doc-dataset-hdf5`.
 
     python -m tools.hdf5_to_mp4 data/hdf5/panda_sim/*.hdf5 --random 2 --out docs/W9/hdf5_check
     python -m tools.hdf5_to_mp4 <파일> --demos 0 5 --out <폴더>

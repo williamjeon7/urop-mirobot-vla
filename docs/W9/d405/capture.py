@@ -107,7 +107,7 @@ def main():
     p.add_argument('--no-homing', action='store_true', help=argparse.SUPPRESS)  # old commands; now the default
     p.add_argument('--auto', action='store_true',
                    help='With --teleop: measure the blocks at the initial pose and press the W10 human key '
-                        'sequence automatically (docs/W11/AUTO_COLLECT.md). Without --execute: plan only, '
+                        'sequence automatically (docs/W11/README.md#doc-auto-collect). Without --execute: plan only, '
                         'the robot is only queried with ?')
     p.add_argument('--wide', action='store_true',
                    help='--auto: also pick blocks beyond the 277 mm reach of the initial height. Such a target is '

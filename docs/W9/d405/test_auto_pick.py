@@ -1,7 +1,7 @@
 """Hardware-free checks for the W11 automatic pick (auto_pick.py): plan, virtual keys, full teleop run.
 
 배경: 로봇 없이 자동 수집 경로가 사람 시연과 같은 명령 순서·같은 기록 형식으로 나오는지 확인한다
-(docs/W11/AUTO_COLLECT.md 2단계). 실제 robot/inverse_kinematics.py 와 teleop.run 을 가짜 Mirobot 에 연결한다.
+(docs/W11/README.md#doc-auto-collect 2단계). 실제 robot/inverse_kinematics.py 와 teleop.run 을 가짜 Mirobot 에 연결한다.
 
     docs/W9/.venv/Scripts/python.exe -m unittest docs.W9.d405.test_auto_pick -v
 """

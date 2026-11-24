@@ -4,7 +4,7 @@
     python -m tools.libero_to_mirobot_gcode                               # data/compound/ 의 최신 기록
     python -m tools.libero_to_mirobot_gcode --log data/compound/<파일>.jsonl --scale 0.8
 
-변환 (docs/W3/LIBERO_AXES.md 4절)
+변환 (docs/W3/README.md#doc-libero-axes 4절)
   자세  q_mirobot = q_libero ⊗ F⁻¹, F = x축 180° (9/17 확정) → extrinsic XYZ 오일러(도) → G0 의 A B C
   위치  **파지점 ↔ 파지점** (9/30 교수님 회신). Panda 시작 ↔ Mirobot 홈을 짝지어 파지점의 변위만 옮기고,
         G0 에는 Mirobot 플랜지로 올려 적는다 (common/workspace.py). `--point flange` 는 9/28 까지의 방식

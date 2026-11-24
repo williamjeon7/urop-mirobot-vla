@@ -2,7 +2,7 @@
 
 2026-11-04–05에 실물 Mirobot으로 찍은 **집기(pick-up) 시연 녹화**다. 빨강·초록·파랑 블록 세 개를 놓은 배치 30개(L01–L30)에서 색마다 한 번씩 집어 **30배치 × 3색 = 90개**를 찍었다. 정렬 기준을 통과하지 못한 5개는 `trash`로 옮기고 같은 배치·같은 이름으로 다시 찍었다 ([다시 찍은 녹화](#다시-찍은-녹화)).
 
-수집 방법과 명령은 [Mirobot_data/README.md](../README.md), 정렬 기준은 [docs/W10/HDF5_ALIGNMENT.md](../../docs/W10/README.md#doc-hdf5-alignment)에 있다.
+수집 방법과 명령은 [Mirobot_data/README.md](../README.md), 정렬 기준은 [docs/W10/README.md#doc-hdf5-alignment](../../docs/W10/README.md#doc-hdf5-alignment)에 있다.
 
 정책 실행 영상과 로그는 이 폴더 아래 `I1/I1.mp4`, `I2/I2.mp4`, ...에 저장한다.
 `I` 폴더는 모델 실행 결과이며, 아래 `L01`–`L30` 학습 시연과 별도다.

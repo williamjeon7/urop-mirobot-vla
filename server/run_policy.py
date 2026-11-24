@@ -5,7 +5,7 @@ colour profile from --data-dir/external_color_profile.json and needs a bridge st
 
 Without --execute this predicts one chunk and writes a G-code preview only.
 --offline-smoke uses a recorded observation without connecting to hardware.
-See docs/W10/DEPLOY_MIROBOT.md for the three-terminal procedure.
+See docs/W10/README.md#doc-deploy-mirobot for the three-terminal procedure.
 """
 from __future__ import annotations
 
@@ -822,7 +822,7 @@ def main():
     p.add_argument("--max-radius", type=float, default=280.0)
     p.add_argument("--reach-by-height", action="store_true",
                    help="Clamp the horizontal radius to the measured reach at the target height "
-                        "(docs/W11/REACH_LIMIT.md) instead of one radius; use with a --full-reach bridge")
+                        "(docs/W11/README.md#doc-reach-limit) instead of one radius; use with a --full-reach bridge")
     p.add_argument("--limit-margin-mm", type=float, default=math.inf,
                    help="(kept for old commands; targets are always clamped inside the limits)")
     p.add_argument("--max-angle", type=float, default=30.0)

@@ -1,4 +1,4 @@
-"""실물 녹화 폴더 점검 — 학습 HDF5 로 바꿀 수 있는 녹화를 고른다 (W10, docs/W10/DATA_CHECK.md).
+"""실물 녹화 폴더 점검 — 학습 HDF5 로 바꿀 수 있는 녹화를 고른다 (W10, docs/W10/README.md#doc-data-check).
 
 `Mirobot_data/<주차>/L<배치>_<색>` 폴더마다 다음을 보고, 표와 JSON 으로 남긴다. 로봇·GPU 를 쓰지 않는다.
 

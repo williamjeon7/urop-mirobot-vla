@@ -1,6 +1,6 @@
 """W10 사람 시연 90개(L01–L30 × 3색)의 녹화 구간 명령을 읽어 자동 수집의 목표 위치·닫는 Z·키 간격 근거를 잰다.
 
-배경: W11 데이터 수집 자동화(docs/W11/AUTO_COLLECT.md)는 사람과 같은 키 입력을 흉내 낸다. 사람이 어디서, 어떤 순서와
+배경: W11 데이터 수집 자동화(docs/W11/README.md#doc-auto-collect)는 사람과 같은 키 입력을 흉내 낸다. 사람이 어디서, 어떤 순서와
 간격으로 눌렀는지를 로봇·카메라 없이 robot.jsonl 과 layout.json 만으로 확인한다.
 
     docs/W9/.venv/Scripts/python.exe docs/W11/w10_demo_stats.py          # 요약 출력 + docs/W11/data/w10_demo_stats.csv

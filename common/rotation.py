@@ -1,6 +1,6 @@
 """회전 표현 변환 — Mirobot 오일러각 ↔ 쿼터니언 ↔ axis-angle.
 
-규약과 근거는 `docs/W3/ROTATION.md` 에 있다. 요약만 옮기면:
+규약과 근거는 `docs/W3/README.md#doc-rotation` 에 있다. 요약만 옮기면:
 
 * Mirobot `RxRyRz` 는 **extrinsic XYZ**, 단위는 **도** — `R = Rz·Ry·Rx` (4절)
 * 이 모듈 안에서 쿼터니언은 **언제나 `wxyz`** 다. `xyzw` 는 LIBERO 로 나갈 때만 쓰고
@@ -208,7 +208,7 @@ def quat_error_axis_angle(q_current: Quat, q_target: Quat) -> tuple[float, float
 # Mirobot 은 top-down 을 (0,0,0) 으로, LIBERO 는 x축 180° 로 적는다.
 #
 # **확정 (9/17)** — LIBERO 회전 축 시험에서 Ry·Rz 부호가 오른쪽 곱으로만 맞았고, Mirobot 실물에서
-# Y+ = 로봇 기준 왼쪽, 그리퍼 조 좌우(Panda 와 같음)를 확인해 공구 축 90° 도 붙지 않는다 (docs/W3/CHECKLIST.md 8절).
+# Y+ = 로봇 기준 왼쪽, 그리퍼 조 좌우(Panda 와 같음)를 확인해 공구 축 90° 도 붙지 않는다 (docs/W3/README.md#doc-checklist 8절).
 # 실물에서 A15·B15·C20 이 LIBERO 의 Δrx+·Δry+·Δrz+ 와 같은 쪽으로 기울고 돈 것도 눈으로 봤다.
 FRAME_F: Quat = quat_from_axis_deg("x", 180.0)
 

@@ -1,6 +1,6 @@
 # 로봇 노트북에 OASYS 역터널 예약 작업 두 개를 만든다 (11/16 OASYS 에서 ssh robot 으로 실행한 것과 같은 내용).
 # config/connection.local.json 을 작성한 뒤, 로봇 계정의 관리자 PowerShell 에서 실행한다.
-# 설명: docs/W12/ROBOT_REMOTE.md
+# 설명: docs/W12/README.md#doc-robot-remote
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $ErrorActionPreference = 'Stop'
 $tdir = (Join-Path $env:LOCALAPPDATA 'mirobot-tunnel')

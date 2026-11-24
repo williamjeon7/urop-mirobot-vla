@@ -15,7 +15,7 @@ Mirobot G-code 로 바꾸는 것은 다음 단계에서 한다.
 위치는 두 가지를 기록한다.
   eef_pos     파지점(grip_site) — LIBERO proprio 그대로
   flange_pos  robot0_right_hand — 파지점에서 공구 축으로 9.7cm 위. Mirobot 이 보고하는 점과 같은 종류라 변환에 쓴다
-              (docs/W3/LIBERO_AXES.md 0·4절)
+              (docs/W3/README.md#doc-libero-axes 0·4절)
 자세는 둘이 같다 — robosuite 의 eef_quat 이 right_hand 바디 자세다 (single_arm.py:309).
 """
 

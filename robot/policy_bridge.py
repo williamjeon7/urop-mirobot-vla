@@ -474,7 +474,7 @@ class RobotIO:
                 return result.copy()
             except Exception as exc:
                 # E118 "outside the workspace": the robot refused the move and stays Idle where it was
-                # (no alarm, docs/W11/REACH_LIMIT.md), so this command fails but the bridge is not locked.
+                # (no alarm, docs/W11/README.md#doc-reach-limit), so this command fails but the bridge is not locked.
                 if "E118" not in str(exc):
                     self.fault = str(exc)
                 raise
@@ -482,7 +482,7 @@ class RobotIO:
 
 class PolicyBridge:
     def __init__(self, robot, camera, *, max_frame_age_s=.5, max_skew_s=.15, external=None):
-        # external: fixed external D405 for W11 two-camera policies (docs/W11/MOTION_SCALE.md 4절); None = wrist only.
+        # external: fixed external D405 for W11 two-camera policies (docs/W11/README.md#doc-motion-scale 4절); None = wrist only.
         self.robot, self.camera, self.external = robot, camera, external
         self.max_frame_age_s = positive(max_frame_age_s, "max_frame_age_s")
         self.max_skew_s = positive(max_skew_s, "max_skew_s")
@@ -653,7 +653,7 @@ def main():
     parser.add_argument("--closed-s", type=float, default=60)
     parser.add_argument("--gripper-seconds", type=float, default=1)
     parser.add_argument("--full-reach", action="store_true",
-                        help="Use the measured reach edges (common/workspace.MIROBOT_REACH_EDGES_MM, docs/W11/REACH_LIMIT.md) "
+                        help="Use the measured reach edges (common/workspace.MIROBOT_REACH_EDGES_MM, docs/W11/README.md#doc-reach-limit) "
                              "as the X/Y/Z box and report them, with --max-radius-mm raised to 301; pair with run_policy "
                              "--reach-by-height so targets are clamped there instead of being refused by the robot")
     args = parser.parse_args()

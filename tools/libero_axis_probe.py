@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """W3 ③ LIBERO 축 확인 — 액션 한 성분만 넣고 eef 가 어디로 가는지 본다. (서버 cosmos-policy .venv 전용)
 
-docs/W3/CHECKLIST.md ③ 의 위치 축·회전 축 표를 채우기 위한 프로브.
+docs/W3/README.md#doc-checklist ③ 의 위치 축·회전 축 표를 채우기 위한 프로브.
 영상으로는 방향을, 숫자로는 어느 축이 얼마나 변했는지를 본다.
 
     cd ~/UROP && source cosmos-policy/.venv/bin/activate

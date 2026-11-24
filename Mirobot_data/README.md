@@ -3,7 +3,7 @@
 2026-11-04부터 새로 수집하는 실물 녹화를 주차 문서(`docs/W*`)와 분리해 여기에 모은다. 이전 녹화(`docs/W9/data/raw/layoutblue1–10` 등)는 옮기지 않는다.
 
 W10은 사람이 키보드로 조작해 찍었다. **W11(11/10)부터는 자동으로 찍는다** — 프로그램이 첫 손목 사진으로 블록을 재고, 사람이 누르던 것과 같은 키를 대신 누른다 (4번).
-자동 수집의 설계·결정·시험 기록은 [docs/W11/AUTO_COLLECT.md](../docs/W11/README.md#doc-auto-collect).
+자동 수집의 설계·결정·시험 기록은 [docs/W11/README.md#doc-auto-collect](../docs/W11/README.md#doc-auto-collect).
 **D405 두 대(손목 + 외부 고정)로 찍을 때(11/10부터, `T<번호>_<색>`)는 [W11/multicamera_dataset.md](W11/multicamera_dataset.md).**
 
 모든 명령은 노트북 PowerShell의 `C:\mirobot-vla`에서 실행한다.

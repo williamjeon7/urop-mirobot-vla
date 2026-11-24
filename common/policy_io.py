@@ -1,4 +1,4 @@
-"""정책 action → Mirobot 목표 자세 (W10, docs/W10/POLICY_RUN.md).
+"""정책 action → Mirobot 목표 자세 (W10, docs/W10/README.md#doc-policy-run).
 
 학습 데이터를 만든 변환을 거꾸로 돌린다. 실행 루프와 오프라인 검사가 이 계산을 같이 쓴다.
 

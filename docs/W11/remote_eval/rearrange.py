@@ -33,7 +33,7 @@ OK_CM, YAW_OK_DEG, CLEAR_CM = 1.5, float(os.environ.get("YAW_OK_DEG", "10")), 6.
 C_SIGN = float(os.environ.get("C_SIGN", "1"))  # measured turn → wrist C; checked on the robot 11/13
 OPEN_S, CLOSED_S, GRIP_S = 40, 60, 1.0
 TOP = INITIAL_POSE[2]
-TURN_Z = 150.72  # widest reach (docs/W11/REACH_LIMIT.md), above the 2 cm blocks
+TURN_Z = 150.72  # widest reach (docs/W11/README.md#doc-reach-limit), above the 2 cm blocks
 # WIDE=1 (11/15): 블록을 둘 수 있는 최대 범위까지 옮긴다 (Mirobot_data/W11/WORKSPACE_RANGE.md).
 # 옆으로는 Z 150.72 에서만 움직이고(반경 301 mm), 잡는 높이 한계는 실측 284 mm 에서 4 mm 안쪽을 쓴다.
 # 284 mm 를 넘으면 로봇이 A102 Soft limit 으로 거부하고 브리지가 fault 로 잠긴다.

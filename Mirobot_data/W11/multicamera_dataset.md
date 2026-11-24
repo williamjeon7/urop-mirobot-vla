@@ -4,7 +4,7 @@
 프로그램이 녹화 직전 손목 사진으로 블록을 재고, 사람이 W10에서 누르던 것과 같은 키를 대신 누른다. 사람은 블록을 놓고, 측정 결과를 보고 `Enter`만 누른다. 좌표는 입력하지 않는다.
 
 이 문서만 보고 수집할 수 있게 [Mirobot_data/README.md](../README.md)의 필요한 내용을 모두 옮겨 적었다. 카메라 한 대 수집(`L<번호>`, W10·W11 초반)은 README를 본다.
-자동 녹화의 설계·결정·시험 기록은 [docs/W11/AUTO_COLLECT.md](../../docs/W11/README.md#doc-auto-collect).
+자동 녹화의 설계·결정·시험 기록은 [docs/W11/README.md#doc-auto-collect](../../docs/W11/README.md#doc-auto-collect).
 
 모든 명령은 노트북 PowerShell의 `C:\mirobot-vla`에서 실행한다.
 
@@ -109,7 +109,7 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.home_robot --port COM6
 1. 블록 세 개를 반듯하게(회전 없이) 놓는다. 시작 자세의 손목 화면에 셋 다 보여야 하고, 시행마다 위치를 바꾼다. 색마다 왼쪽·가운데·오른쪽, 가까운 쪽·먼 쪽을 고르게 돌린다 (색을 자리로 외우는 지름길을 막기 위해).
 2. 좌표를 재거나 적거나 입력하지 않는다. 프로그램이 녹화마다 시작 자세의 손목 사진으로 잰다. 대신 아래를 지킨다.
    - 블록은 매트 세로 18–27 cm, 가로 −10~+14 cm 안에 둔다. 자동 측정과 경로 식을 W10에서 확인한 범위다. 밖이면 경고가 나온다
-   - 먼 쪽 양 끝은 팔이 닿지 않는다: 세로 26이면 가로 −10~+11, 세로 25면 −12~+13까지만 된다. 자동 경로는 맨 위 높이(Z 230.72)에서 먼저 옆으로 가는데, 그 높이에서는 베이스 축에서 수평 277 mm 넘게 못 간다(11/10 실측 [docs/W11/REACH_LIMIT.md](../../docs/W11/README.md#doc-reach-limit), T9 초록 (13, 26)에서 팔이 멈췄다). 넘으면 측정 단계에서 `beyond the 277 mm` 오류로 실행을 막는다
+   - 먼 쪽 양 끝은 팔이 닿지 않는다: 세로 26이면 가로 −10~+11, 세로 25면 −12~+13까지만 된다. 자동 경로는 맨 위 높이(Z 230.72)에서 먼저 옆으로 가는데, 그 높이에서는 베이스 축에서 수평 277 mm 넘게 못 간다(11/10 실측 [docs/W11/README.md#doc-reach-limit](../../docs/W11/README.md#doc-reach-limit), T9 초록 (13, 26)에서 팔이 멈췄다). 넘으면 측정 단계에서 `beyond the 277 mm` 오류로 실행을 막는다
    - 블록이 10° 넘게 돌아가 있으면 경고가 나온다. 자동 경로는 손목을 돌리지 않는다
    - 케이블이나 블록과 같은 색 물건을 손목 카메라 시야에 두지 않는다. 시야 아래쪽 케이블이 초록으로 잡혀 측정이 멈춘 적이 있다
    - 외부 카메라 시야에서 블록이 로봇 팔이나 케이블에 가려지지 않게 놓는다
@@ -294,8 +294,8 @@ docs/W9/.venv/Scripts/python.exe tools/send_to_oasys.py Mirobot_data/W11/T1_red 
 
 ## 학습 데이터로 쓸 때
 
-- 11/11 서버에서 두 카메라 내보내기를 넣었다. `build_real_dataset.py --views two_view` 를 주면 `agentview_rgb` = 외부 카메라(색 보정 → ROI 400, x 140–540 · y 40–440 → 256×256), `eye_in_hand_rgb` = 손목(가운데 480×480 → 256×256). 정렬 대응표 `external_frame_indices` 를 쓴다. 옵션을 빼면 예전처럼 손목 전용(외부 자리에 손목 영상 복사)이다. 절차·결과: [../../docs/W11/HDF5_CONVERT.md](../../docs/W11/README.md#doc-hdf5-convert)
-- 외부 카메라 화면에서 블록은 원본 약 16×19 px, ROI 400 으로 줄이면 약 10×12 px 다 (11/11 측정, 처음 어림한 15–20 px 보다 크다). 자르기 비교: [../../docs/W11/EXTERNAL_CROP.md](../../docs/W11/README.md#doc-external-crop)
+- 11/11 서버에서 두 카메라 내보내기를 넣었다. `build_real_dataset.py --views two_view` 를 주면 `agentview_rgb` = 외부 카메라(색 보정 → ROI 400, x 140–540 · y 40–440 → 256×256), `eye_in_hand_rgb` = 손목(가운데 480×480 → 256×256). 정렬 대응표 `external_frame_indices` 를 쓴다. 옵션을 빼면 예전처럼 손목 전용(외부 자리에 손목 영상 복사)이다. 절차·결과: [../../docs/W11/README.md#doc-hdf5-convert](../../docs/W11/README.md#doc-hdf5-convert)
+- 외부 카메라 화면에서 블록은 원본 약 16×19 px, ROI 400 으로 줄이면 약 10×12 px 다 (11/11 측정, 처음 어림한 15–20 px 보다 크다). 자르기 비교: [../../docs/W11/README.md#doc-external-crop](../../docs/W11/README.md#doc-external-crop)
 
 ## 문제가 생기면
 
@@ -358,7 +358,7 @@ docs/W9/.venv/Scripts/python.exe tools/send_to_oasys.py Mirobot_data/W11/T1_red 
 
 - 녹화 하나 176–254장 (초당 15장, 약 12–17초). 30개 모두 정상 종료(`complete: true`, `termination_status: normal`).
 - 두 카메라 차이는 녹화마다 0–1장이다. 같은 스위치로 켜고 끄지만 프레임을 받는 순간이 카메라마다 조금 달라서 생긴다. 정렬은 번호가 아니라 `t_s`로 맞추므로 문제없다.
-- T9 세 녹화는 모두 초록을 (10.9, 23.9)로 옮긴 뒤 찍은 것이다. 처음 놓은 (13, 26)은 팔이 닿지 않아 초록 녹화가 도중에 끝났고, 그 녹화는 남기지 않았다 (위 "블록 배치"의 도달 범위, [docs/W11/REACH_LIMIT.md](../../docs/W11/README.md#doc-reach-limit)).
+- T9 세 녹화는 모두 초록을 (10.9, 23.9)로 옮긴 뒤 찍은 것이다. 처음 놓은 (13, 26)은 팔이 닿지 않아 초록 녹화가 도중에 끝났고, 그 녹화는 남기지 않았다 (위 "블록 배치"의 도달 범위, [docs/W11/README.md#doc-reach-limit](../../docs/W11/README.md#doc-reach-limit)).
 - 정렬과 성공 판정은 11/11에 T1–T30 전체를 했다 (아래 "판정·정렬: T1–T30").
 
 ## 녹화 현황: T1–T30 블록 위치 (2026-11-10, T11–T30은 11/11)
@@ -415,4 +415,4 @@ T17 초록, T27 빨강, T28 초록은 미리 정한 좌표보다 세로 5 cm 먼
 - 정렬: 90개 모두 `prepare --max-frame-ms 70` 통과. 25,511칸 (녹화 하나 230–340칸). 최대 프레임 오차 손목 56.5 ms, 외부 47.2 ms. 로봇 기록 최대 간격 124 ms (기준 150 ms).
 - `python -m tools.inventory_recordings Mirobot_data/W11`: ready 90개 (색마다 30개). L31–L36은 판정·정렬하지 않아 ready가 아니다.
 - 11/11 OASYS로 전송 시작 (7번 `send_to_oasys.py`). 90개 17.65 GB, Wi‑Fi에서 잰 속도 초당 2.8 MB, 약 2시간.
-- 서버에서 HDF5를 만들기 전에 서버 저장소를 이 문서가 들어간 커밋 이후로 받는다 (`git pull --ff-only`). 11/11 서버 저장소(`afcd4270`)에는 카메라 폴더(`wrist_camera/`)를 읽는 코드가 없다. 그다음 `cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --views two_view --out data/hdf5_w11`. `--views two_view` 를 빼면 손목 전용이 나온다. 11/11 서버에서 90개를 손목 + 외부 두 카메라로 만들었다. `data/hdf5_w11/`, 결과는 [../../docs/W11/HDF5_CONVERT.md](../../docs/W11/README.md#doc-hdf5-convert) 4절.
+- 서버에서 HDF5를 만들기 전에 서버 저장소를 이 문서가 들어간 커밋 이후로 받는다 (`git pull --ff-only`). 11/11 서버 저장소(`afcd4270`)에는 카메라 폴더(`wrist_camera/`)를 읽는 코드가 없다. 그다음 `cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --views two_view --out data/hdf5_w11`. `--views two_view` 를 빼면 손목 전용이 나온다. 11/11 서버에서 90개를 손목 + 외부 두 카메라로 만들었다. `data/hdf5_w11/`, 결과는 [../../docs/W11/README.md#doc-hdf5-convert](../../docs/W11/README.md#doc-hdf5-convert) 4절.

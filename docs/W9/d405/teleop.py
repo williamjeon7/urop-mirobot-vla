@@ -30,7 +30,7 @@ class TeleopSession:
                  far_return=None):
         # far_return: dict(beyond_mm, z_mm) for capture.py --wide (auto_pick.FAR_RETURN). When the arm is
         # farther than beyond_mm from the base axis, return_to_initial() first goes to z_mm and pulls X then Y
-        # in there: rising straight to the initial height is refused out there (docs/W11/REACH_LIMIT.md).
+        # in there: rising straight to the initial height is refused out there (docs/W11/README.md#doc-reach-limit).
         self.far_return = far_return
         self.out, self.clock_ns, self.stop = out, clock_ns, stop
         self.initial_s = initial_s

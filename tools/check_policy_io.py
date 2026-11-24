@@ -1,4 +1,4 @@
-"""정책 실행 입출력 오프라인 검사 — 녹화 에피소드로, 로봇·GPU 없이 (W10, docs/W10/POLICY_RUN.md 2절).
+"""정책 실행 입출력 오프라인 검사 — 녹화 에피소드로, 로봇·GPU 없이 (W10, docs/W10/README.md#doc-policy-run 2절).
 
 실행 루프가 쓸 계산(`tools/policy_obs.py`, `common/policy_io.py`)이 학습 데이터와 맞는지 잰다.
 

@@ -6,7 +6,7 @@
 
 policy 가 내는 action 은 "여기로 가라" 가 아니라 **Panda OSC 에 주는 변화량**이라, 같은 값이라도 실제로
 얼마나 가는지는 컨트롤러의 강성·감쇠와 현재 속도가 정한다. 그래서 곱하기로는 좌표로 못 바꾼다.
-**시뮬 Panda 를 옆에서 같이 돌려 그 답을 얻는다** (`docs/W5/ACTION_MEANING.md` 1-9).
+**시뮬 Panda 를 옆에서 같이 돌려 그 답을 얻는다** (`docs/W5/README.md#doc-action-meaning` 1-9).
 
     action ──▶ 시뮬 Panda (robosuite OSC) ──▶ 손 좌표 JSONL ──▶ tools/poses_to_gcode.py ──▶ Mirobot G-code
                ───────── 이 파일 ─────────     (넘겨주는 형식)
@@ -16,7 +16,7 @@ policy 가 내는 action 은 "여기로 가라" 가 아니라 **Panda OSC 에 �
 그때 이 파일은 같은 action 이 같은 좌표를 내는지 보는 **재현 확인**이 된다.
 
 남는 것
-  <--out>   손 좌표 JSONL (기본 data/poses/<날짜>-<시각>.jsonl). 형식은 `docs/W6/DIVISION.md` 3장
+  <--out>   손 좌표 JSONL (기본 data/poses/<날짜>-<시각>.jsonl). 형식은 `docs/W6/README.md#doc-division` 3장
 """
 
 from __future__ import annotations
@@ -297,7 +297,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
 
 
 def simulate(args) -> tuple[dict, list[dict]]:
-    """action 을 시뮬 Panda 에 넣는다. (meta, 스텝별 행) — 형식은 `docs/W6/DIVISION.md` 3장."""
+    """action 을 시뮬 Panda 에 넣는다. (meta, 스텝별 행) — 형식은 `docs/W6/README.md#doc-division` 3장."""
     src_meta, actions = read_actions(args.log, args.episode)
     if src_meta.get("scenario", "none") != "none":
         raise SystemExit("scenario가 none이 아닌 기록은 초기 이웃 배치 복원이 필요하다. "

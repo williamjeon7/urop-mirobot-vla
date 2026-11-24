@@ -3,7 +3,7 @@
 Phases follow W5 custom_task_validation task B (milk): approach -> lower ->
 grasp -> lift, then hold the block in the air while the BDDL goal (Up) is checked.
 `--mode reach` stops above the block instead (Mirobot check steps 1-2, W6 CHECKLIST 0).
-Nothing is saved unless `--log` is given. The log is a Panda pose file (docs/W6/DIVISION.md 3):
+Nothing is saved unless `--log` is given. The log is a Panda pose file (docs/W6/README.md#doc-division 3):
 tools/poses_to_gcode.py turns it into Mirobot G-code, tools/action_to_poses.py replays its actions.
 """
 
@@ -41,7 +41,7 @@ LIFT_HEIGHT_M = 0.15       # Up needs block z >= 1.0 m; the block rests near 0.9
 GRASP_ABOVE_CENTRE_M = 0.015
 VERIFY_STEPS = 30
 # Reach mode hovers so the Mirobot fingertips stay 30 mm above its table (W5 CHECKLIST 9).
-# Vertical alignment (docs/W5/TABLE_ALIGNMENT.md 4): fingertip height on Mirobot =
+# Vertical alignment (docs/W5/README.md#doc-table-alignment 4): fingertip height on Mirobot =
 # s * (Panda grip z - touch point), touch point 0.9092 m, s 0.663.
 PANDA_TOUCH_Z_M = 0.9092
 MIROBOT_SCALE = 0.663
@@ -226,7 +226,7 @@ def reach_success(result):
 
 
 def write_log(path, env, args, result, record, start_pos, start_quat_xyzw, blocks_start):
-    """Panda pose JSONL (docs/W6/DIVISION.md 3): a meta line, then one line per step."""
+    """Panda pose JSONL (docs/W6/README.md#doc-division 3): a meta line, then one line per step."""
     path.parent.mkdir(parents=True, exist_ok=True)
     spec = env.rgb_task
     meta = {

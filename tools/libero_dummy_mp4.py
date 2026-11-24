@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """W3 ① LIBERO 시뮬 동작 확인 — dummy action 몇 스텝을 MP4 로. (서버 cosmos-policy .venv 전용)
 
-docs/W3/CHECKLIST.md 2절의 마지막 산출물. 환경이 만들어지고 렌더링되는지만 본다.
+docs/W3/README.md#doc-checklist 2절의 마지막 산출물. 환경이 만들어지고 렌더링되는지만 본다.
 환경 생성·초기 상태·dummy action 은 cosmos-policy 의 run_libero_eval.py / libero_utils.py 와 같게 했다.
 libero_utils 는 import 하지 않는다 (robot_utils 를 거쳐 torch·wandb 까지 끌려온다).
 

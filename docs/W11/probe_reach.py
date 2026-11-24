@@ -1,10 +1,10 @@
 """Measure the Mirobot's limits (X·Y·Z axes, horizontal radius per height, A·B·C angles) and film both D405.
 
 배경: 11/10 T9 초록 (매트 13, 26)에서 자동 경로가 맨 위 높이 Z 230.72 에서 옆으로 가다 로봇이 다음 명령을
-거부했다(E118 The given location is outside the workspace). 11/06 끝점 탐색(docs/W10/DEPLOY_MIROBOT.md 6절:
+거부했다(E118 The given location is outside the workspace). 11/06 끝점 탐색(docs/W10/README.md#doc-deploy-mirobot 6절:
 홈에서 축 하나씩 — Z 66–280, X 140–270 (Y 0), Y ±180 (X 200))은 정한 값까지만 가 봤고, 높이별 수평 반경은
 재지 않았다. 같은 방식(홈에서 축 하나씩)으로 로봇이 거부할 때까지 가고, 높이별 반경과 자세각을 더 잰다.
-결과: docs/W11/REACH_LIMIT.md
+결과: docs/W11/README.md#doc-reach-limit
 
 방법: 선 하나마다 시작점에서 2 mm(각도는 2°)씩 나가며 G0 을 보낸다. 로봇이 거부(Error)하면 마지막 성공 위치부터
 0.5 mm(0.5°)씩 다시 재 한계를 정한다. 각 이동은 Idle·목표 1 mm/1° 안을 확인한다. Alarm·응답 없음이면 모두 멈춘다.
