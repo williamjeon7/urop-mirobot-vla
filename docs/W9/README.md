@@ -656,7 +656,7 @@ W5 7-2에서 넘어온 두 조건이다. **(1) 기록마다 시각, (2) 20 Hz �
 
 색 보정부터 자동 번호 촬영·데이터 변환까지 한 번에 진행하려면 [통합 수집 가이드](#doc-mirobot-data-collection)를 따릅니다. 아래는 직접 출력 이름을 지정하는 상세 예시입니다. 정상 촬영 종료 시 MP4가 자동 생성되므로 `preview` 명령은 MP4가 없을 때만 실행합니다.
 
-현재 `classic_mini.json`은 실촬영 검증을 마친 affine v2 프로필입니다. 아래 18패치 추정·6패치 holdout 설명은 기본 matrix v1 모드에 해당합니다. 새 affine 프로필 생성은 `fit --model affine`을 사용하며, 24회 leave-one-patch-out 교차검증 후 전체 24패치로 추정합니다. 현재 수치와 재촬영 방법은 통합 가이드 3절을 따르고, 같은 카메라(시리얼 `262422272124`)라면 기존 프로필을 다시 만들 필요는 없습니다. **다른 D405에서는 이 프로필이 거부되므로** 2~4절로 그 카메라 전용 프로필을 새로 만듭니다(예: 팀원 A 노트북, [부록 C](#doc-colorchecker-mini--%EB%B6%80%EB%A1%9D-c-team-a-notebook--%EC%B9%B4%EB%A9%94%EB%9D%BC-%EC%B4%AC%EC%98%81-%EC%A0%84%EC%9A%A9)).
+현재 `classic_mini.json`은 실촬영 검증을 마친 affine v2 프로필입니다. 아래 18패치 추정·6패치 holdout 설명은 기본 matrix v1 모드에 해당합니다. 새 affine 프로필 생성은 `fit --model affine`을 사용하며, 24회 leave-one-patch-out 교차검증 후 전체 24패치로 추정합니다. 현재 수치와 재촬영 방법은 통합 가이드 3절을 따르고, 같은 카메라(시리얼 `262422272124`)라면 기존 프로필을 다시 만들 필요는 없습니다. **다른 D405에서는 이 프로필이 거부되므로** 2~4절로 그 카메라 전용 프로필을 새로 만듭니다(예: 민수 노트북, [부록 C](#doc-colorchecker-mini--%EB%B6%80%EB%A1%9D-c-team-a-notebook--%EC%B9%B4%EB%A9%94%EB%9D%BC-%EC%B4%AC%EC%98%81-%EC%A0%84%EC%9A%A9)).
 
 **사용할 순서: 색상표 촬영 → 네 모서리 선택 → 보정 확인 → 같은 설정으로 키보드 조작·학습 영상 수집.**
 여기서 말하는 색상표는 가지고 계신 **Calibrite ColorChecker Classic Mini, 24패치**입니다. OpenCV `applyColorMap`이나 깊이 영상의 가짜 색상은 사용하지 않습니다.
@@ -683,7 +683,7 @@ Mini는 표준 Classic 24패치 배열의 소형 제품입니다. 기준값은 �
 
 이 문서의 1~6절은 D405가 연결된 **Windows 노트북에서 실행**합니다. 1~4절(색 보정)은 카메라만 있으면 되고, 5~6절(조작 녹화)은 D405와 Mirobot이 **같은 노트북**에 연결돼 있어야 합니다. 노트북의 시작 메뉴에서 PowerShell을 여세요. VS Code Remote의 <SERVER_HOST> 터미널은 서버 작업용입니다.
 
-로컬 저장소는 `C:\mirobot-vla`라고 가정하며, 다르면 실제 경로로 바꿉니다. 팀원 A 노트북은 `C:\mirobot-vla`가 실제 저장소로 연결돼 있어 그대로 씁니다([부록 C](#doc-colorchecker-mini--%EB%B6%80%EB%A1%9D-c-team-a-notebook--%EC%B9%B4%EB%A9%94%EB%9D%BC-%EC%B4%AC%EC%98%81-%EC%A0%84%EC%9A%A9)).
+로컬 저장소는 `C:\mirobot-vla`라고 가정하며, 다르면 실제 경로로 바꿉니다. 민수 노트북은 `C:\mirobot-vla`가 실제 저장소로 연결돼 있어 그대로 씁니다([부록 C](#doc-colorchecker-mini--%EB%B6%80%EB%A1%9D-c-team-a-notebook--%EC%B9%B4%EB%A9%94%EB%9D%BC-%EC%B4%AC%EC%98%81-%EC%A0%84%EC%9A%A9)).
 
 최초 1회 설치합니다. `setup.ps1`은 Python 3.10 → 3.12 → 3.11 순서로 설치된 버전을 골라 `docs/W9/.venv`를 만듭니다(3.13 이상은 numpy 1.26.4 미지원).
 
@@ -790,7 +790,7 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.color_calibration apply --image
 
 ### 5. inverse_kinematics.py로 조작하면서 녹화 — [로컬: Windows PowerShell]
 
-D405와 Mirobot USB 시리얼을 **둘 다 같은 Windows 노트북에 연결**합니다. 카메라와 로봇 기록이 한 프로그램의 같은 시계로 맞춰져야 6절 정렬이 됩니다. 카메라 전용 노트북(팀원 A 노트북)에서는 5~6절을 실행하지 않습니다. 실제 로봇 COM 포트를 확인하세요. D405는 RealSense SDK로 열며 COM 포트를 지정하지 않습니다.
+D405와 Mirobot USB 시리얼을 **둘 다 같은 Windows 노트북에 연결**합니다. 카메라와 로봇 기록이 한 프로그램의 같은 시계로 맞춰져야 6절 정렬이 됩니다. 카메라 전용 노트북(민수 노트북)에서는 5~6절을 실행하지 않습니다. 실제 로봇 COM 포트를 확인하세요. D405는 RealSense SDK로 열며 COM 포트를 지정하지 않습니다.
 
 ```powershell
 docs/W9/.venv/Scripts/python.exe -m serial.tools.list_ports -v
@@ -916,7 +916,7 @@ docs/W9/.venv/Scripts/python.exe -c "import pyrealsense2 as rs; rs.context().que
 
 <a name="doc-colorchecker-mini--부록-c-team-a-notebook--카메라-촬영-전용"></a>
 
-### 부록 C. 팀원 A 노트북 — 카메라 촬영 전용
+### 부록 C. 민수 노트북 — 카메라 촬영 전용
 
 2026-11-10 확인. 이 노트북은 **D405 촬영만** 하고, Mirobot은 다른 노트북에서 조종합니다.
 

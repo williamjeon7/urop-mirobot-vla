@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 팀원 B 놓기 모델 실물 추론 한 번 (사람이 블록을 놓고 부른다). **로봇이 움직인다.** 서버 training-server 에서, 노트북 브리지가 켜져 있어야 한다.
+# 석환 놓기 모델 실물 추론 한 번 (사람이 블록을 놓고 부른다). **로봇이 움직인다.** 서버 training-server 에서, 노트북 브리지가 켜져 있어야 한다.
 #   bash docs/W12/place_infer.sh <모델 1|2> <red|green|blue> [기록용 이름표, 예: 회 번호 1 — 실행에는 영향 없음]
 #   모델 1 = 학습 1: LIBERO → 놓기 60개 (w12_place_t01_t20_two_view_b32_3000)
 #   모델 2 = 학습 2: W11 b32(집기 90개) → 놓기 60개 (w12_from_w11b32_place60_b32_3000)
@@ -11,20 +11,20 @@
 # 시간과 따로 도는 규칙: 그리퍼를 닫았다가 집은 것이 보이기 전에 다시 열거나, 닫은 채 40 mm 들었는데 손가락 사이가
 # 비어 있으면 그 자리에서 실패로 끝낸다 (server/run_policy.py --task place, 11/22 주말 평가 세션이 넣음, 옵션 없음).
 # 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 늘 모델 1 → 모델 2. 사이에 블록을 원래 자리로 다시 놓는다.
-# 시행 기록: Mirobot_data/W12/place_infer_team_b/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
-# 한 줄 기록: Mirobot_data/W12/place_infer_team_b/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
+# 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
+# 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
 # 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/PLACE_EVAL_2026-11-23.md 3절에 적는다.
 set -uo pipefail
 M=${1:-}; C=${2:-}; LAYOUT=${3:--}
 case "$M" in
-  1) J=w12_place_t01_t20_two_view_b32_3000; D=data/hdf5_w12_place_team_b;;
-  2) J=w12_from_w11b32_place60_b32_3000;    D=data/hdf5_w12_place_from_w11_team_b;;
+  1) J=w12_place_t01_t20_two_view_b32_3000; D=data/hdf5_w12_place_seokhwan;;
+  2) J=w12_from_w11b32_place60_b32_3000;    D=data/hdf5_w12_place_from_w11_seokhwan;;
   *) echo "사용법: bash docs/W12/place_infer.sh <1|2> <red|green|blue> [배치]"; exit 1;;
 esac
 case "$C" in red|green|blue) ;; *) echo "색은 red, green, blue 중 하나"; exit 1;; esac
 cd "$HOME/UROP" || exit 1
-CKPT=outputs/team_b/cosmos_policy/w9_mirobot/$J/checkpoints/iter_000003000/model_consolidated.pt
-ROOT=Mirobot_data/W12/place_infer_team_b
+CKPT=outputs/seokhwan/cosmos_policy/w9_mirobot/$J/checkpoints/iter_000003000/model_consolidated.pt
+ROOT=Mirobot_data/W12/place_infer_seokhwan
 [ -f "$CKPT" ] || { echo "체크포인트가 없다: $CKPT"; exit 1; }
 for f in build_summary.json external_color_profile.json dataset_statistics.json t5_embeddings.pkl; do
   [ -e "$D/$f" ] || { echo "실행용 파일이 없다: $D/$f"; exit 1; }

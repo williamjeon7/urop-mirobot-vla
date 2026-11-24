@@ -1,5 +1,5 @@
 {
- "note": "11/23 팀원 B 평가용. 녹화마다 손목 사진으로 잰 blocks_mat_cm (가로, 세로) 를 배치별로 평균 [가로, 세로, 녹화 수]. 놓기: 노트북 C:\\mirobot-vla\\Mirobot_data\\W12\\PLACE\\T*_*\\layout.json (60개). W11: 서버 Mirobot_data/W11/T*_*/layout.json (90개).",
+ "note": "11/23 석환 평가용. 녹화마다 손목 사진으로 잰 blocks_mat_cm (가로, 세로) 를 배치별로 평균 [가로, 세로, 녹화 수]. 놓기: 노트북 C:\\mirobot-vla\\Mirobot_data\\W12\\PLACE\\T*_*\\layout.json (60개). W11: 서버 Mirobot_data/W11/T*_*/layout.json (90개).",
  "place_P1_P20": {
   "T10": {
    "red": [

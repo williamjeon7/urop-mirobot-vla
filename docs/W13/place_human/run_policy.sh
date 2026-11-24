@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# W13 사본 (11/23 팀원 B): tools/run_mirobot_policy.sh 와 같고, 마지막 줄만 공용 server/run_policy.py 대신
+# W13 사본 (11/23 석환): tools/run_mirobot_policy.sh 와 같고, 마지막 줄만 공용 server/run_policy.py 대신
 # 이 폴더의 run_policy.py (집기 자동 판정을 끄고 사람이 판단하는 사본)를 부른다.
 # GPU server entry point. Defaults to a command preview; --execute sends motion.
 set -euo pipefail

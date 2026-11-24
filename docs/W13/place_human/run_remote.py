@@ -1,4 +1,4 @@
-"""W13 사본 (11/23 팀원 B): tools/run_mirobot_remote.py 와 같고, 모델을 부르는 스크립트만
+"""W13 사본 (11/23 석환): tools/run_mirobot_remote.py 와 같고, 모델을 부르는 스크립트만
 tools/run_mirobot_policy.sh 대신 이 폴더의 run_policy.sh (집기 자동 판정을 끈 사본)로 바꿨다.
 공용 tools/run_mirobot_local.py 의 인자 처리를 그대로 쓰려고, 이 파일을 실행하면 그 모듈이 부르는
 tools.run_mirobot_remote.run 을 이 프로세스 안에서만 이 파일의 run 으로 바꾼 뒤 main() 을 부른다 (파일은 안 바꾼다).

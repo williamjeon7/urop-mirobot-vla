@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 팀원 B 놓기 학습 2: W11 b32 가중치(집기 T1–T30 90개로 학습)에서 출발해 놓기 60개로 학습한다. tmux 안에서 부른다.
+# 석환 놓기 학습 2: W11 b32 가중치(집기 T1–T30 90개로 학습)에서 출발해 놓기 60개로 학습한다. tmux 안에서 부른다.
 #   bash docs/W12/train_place_from_w11.sh            # 놓기 60개만 (기본, 학습 1 과 비교용)
 #   PICK=1 bash docs/W12/train_place_from_w11.sh     # 집기 90개 + 놓기 60개 섞기 (따로 쓸 때만)
 #
@@ -11,7 +11,7 @@
 #   다른 것  출발 가중치 (LIBERO → W11 b32 iter_000003000), job 이름, 데이터 폴더 이름
 # 데이터 폴더를 학습 1 과 따로 두는 것은 로더 검사 · 설정 검사가 --data-dir 에 결과 파일을 덮어쓰기 때문이다.
 #
-# PICK=1 은 data/hdf5_w12_pickplace_team_b/ 에 W11 집기 90개 + 놓기 60개를 링크하고,
+# PICK=1 은 data/hdf5_w12_pickplace_seokhwan/ 에 W11 집기 90개 + 놓기 60개를 링크하고,
 # T5 는 집기 3문장 + 놓기 3문장을 합친다. 칸 수대로 섞인다 (집기 25,511 : 놓기 35,264, 약 42 : 58).
 #
 # 순서 (앞 단계가 실패하면 멈춘다):
@@ -25,15 +25,15 @@ GPUS=2,3; ACCUM=16; PORT=12342; STEPS=${STEPS:-3000}; PICK=${PICK:-0}
 NEED_GB=${NEED_GB:-36}
 cd "$HOME/UROP" || exit 1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-export IMAGINAIRE_OUTPUT_ROOT=$PWD/outputs/team_b
+export IMAGINAIRE_OUTPUT_ROOT=$PWD/outputs/seokhwan
 PY=cosmos-policy/.venv/bin/python
 INIT=$PWD/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt
 OUT=$IMAGINAIRE_OUTPUT_ROOT/cosmos_policy/w9_mirobot
-RUN1=data/hdf5_w12_place_team_b          # 학습 1 의 팀원 B 놓기 폴더 (T5 원본, 읽기만)
+RUN1=data/hdf5_w12_place_seokhwan          # 학습 1 의 석환 놓기 폴더 (T5 원본, 읽기만)
 if [ "$PICK" = 1 ]; then
-  P=data/hdf5_w12_pickplace_team_b; N=150; JOB=w12_from_w11b32_pick90_place60_b32_${STEPS}
+  P=data/hdf5_w12_pickplace_seokhwan; N=150; JOB=w12_from_w11b32_pick90_place60_b32_${STEPS}
 else
-  P=data/hdf5_w12_place_from_w11_team_b; N=60; JOB=w12_from_w11b32_place60_b32_${STEPS}
+  P=data/hdf5_w12_place_from_w11_seokhwan; N=60; JOB=w12_from_w11b32_place60_b32_${STEPS}
 fi
 
 [ -f "$INIT" ] || { echo "출발 가중치가 없다: $INIT"; exit 1; }

@@ -9,12 +9,12 @@
 - [W12 작업 기록](#doc-worklog)
 - [배율 차이 측정은 1, 실물은 2 인 이유를 밝히고 실물에서 다시 비교](#doc-motion-scale-gap)
 - [PLACE 명령 (<SERVER_HOST> 서버에서 실행, 최적 파라미터)](#doc-place-commands)
-- [팀원 B 놓기 모델 1, 2 노랑 섞기 평가](#doc-place-eval-2026-11-23)
+- [석환 놓기 모델 1, 2 노랑 섞기 평가](#doc-place-eval-2026-11-23)
 - [놓기 모델 실행 설정 최적화 밤샘 자동 실행 (11/22 20:00 11/23 05:06)](#doc-place-opt)
 - [로봇 노트북 원격 접속 <SERVER_HOST> 역터널 (`ssh robot`)](#doc-robot-remote)
 - [W11 에서 이어 학습한 A, B 결과](#doc-train-ab-result)
 - [W11 체크포인트에서 T31부터 이어 학습](#doc-train-from-w11)
-- [팀원 B의 놓기(place) 학습 1 설정과 결과](#doc-train-place)
+- [석환의 놓기(place) 학습 1 설정과 결과](#doc-train-place)
 - [노랑 블록을 섞은 추론 평가 자동화](#doc-yellow-eval)
 - [PLACE 최적화 이어받기](#doc-place-opt-handoff)
 - [PLACE 최적화 파라미터 전체 목록](#doc-place-opt-params)
@@ -35,8 +35,8 @@
 | [PLACE_OPT.md](#doc-place-opt) | 놓기 모델 체크포인트 1000 · 2000 · 3000 실행 설정 밤샘 최적화 (11/22–23) |
 | [ROBOT_REMOTE.md](#doc-robot-remote) | 로봇 노트북 원격 접속 — <SERVER_HOST> 역터널(`ssh robot`), 예약 작업, 11/16 sshd 사라진 일 |
 | [TRAIN_FROM_W11.md](#doc-train-from-w11) | W11 b32 체크포인트에서 이어 학습하는 A(T31–T51 만) · B(T1–T51 섞기)와 섞는 방식, 실행 순서 |
-| [TRAIN_PLACE.md](#doc-train-place) | 팀원 B의 첫 놓기 학습 — 데이터, 학습 설정, 저장 위치, 실행 기록, 추론 결과 |
-| [PLACE_EVAL_2026-11-23.md](#doc-place-eval-2026-11-23) | 팀원 B 놓기 모델 1(LIBERO 출발) · 2(W11 출발)를 노랑을 섞은 같은 조건 12가지에서 번갈아 돌린 실물 평가 |
+| [TRAIN_PLACE.md](#doc-train-place) | 석환의 첫 놓기 학습 — 데이터, 학습 설정, 저장 위치, 실행 기록, 추론 결과 |
+| [PLACE_EVAL_2026-11-23.md](#doc-place-eval-2026-11-23) | 석환 놓기 모델 1(LIBERO 출발) · 2(W11 출발)를 노랑을 섞은 같은 조건 12가지에서 번갈아 돌린 실물 평가 |
 
 ---
 
@@ -46,7 +46,7 @@
 ### 11/16 1. 공개 저장소 두 번째 갱신
 
 - **왜** — 11/09 첫 공개 뒤 일주일마다 내보내기로 했고(D7), 그 사이 비공개에 커밋 26개가 쌓였다. 미리 돌려 보니 두 군데서 막혔다: 규칙에 없는 LFS 사진(W10 11/04 점검 자료 151장), 공개 저장소에만 있는 동료의 README 연락처 수정(`584267b`, GitHub 화면에서 직접)
-- **한 것** — 서버 `main` 을 비공개 origin 에 맞춤(LFS 사진 62.7 MB 는 받지 않음). 동료 README 줄을 비공개에 옮기고(작성자 동료), 11/13 오프라인 배율 결과 4개를 커밋. 규칙 두 가지 추가(점검 사진 폴더 3개 빼기, README 팀원 A 연락처 줄 공개 — 사용자 결정). 배율 결과 커밋의 작성자를 동료로 바로잡느라 비공개 `main` 을 한 번 강제 푸시(아직 공개 전)
+- **한 것** — 서버 `main` 을 비공개 origin 에 맞춤(LFS 사진 62.7 MB 는 받지 않음). 동료 README 줄을 비공개에 옮기고(작성자 동료), 11/13 오프라인 배율 결과 4개를 커밋. 규칙 두 가지 추가(점검 사진 폴더 3개 빼기, README 김민수 연락처 줄 공개 — 사용자 결정). 배율 결과 커밋의 작성자를 동료로 바로잡느라 비공개 `main` 을 한 번 강제 푸시(아직 공개 전)
 - **결과** — 검사 통과, 공개 `main` `78bff66`(커밋 255), 사용자가 공개 저장소를 한 번 강제 푸시(`584267b` → `78bff66`, README 내용은 같음). 이미 공개된 `8f878ae` 까지 해시 그대로
 - **문서** — [../W10/PUBLIC_RELEASE.md](../W10/README.md#doc-public-release) 6절 "내보낸 기록"
 
@@ -162,16 +162,16 @@
 
 <a name="doc-worklog--1119-13-place-수집-p1p20-팀원-b--팀원-a"></a>
 
-### 11/19 13. Place 수집 P1–P20 (팀원 B · 팀원 A)
+### 11/19 13. Place 수집 P1–P20 (석환 · 민수)
 
-- **왜** — 11/19 미팅에서 계획을 고쳤다. 팀원 B와 팀원 A가 배치 10개에서 place 까지 담은 데이터를 30개씩 모으고, 합친 60개로 각자 학습하고 추론한다 ([../meetings/2026-11-19.md](../meetings/2026-11-19.md))
-- **한 것** — 로봇 노트북에서 배치 P1–P20 을 색마다 한 번씩 찍었다. 녹화 이름 T1–T20 은 배치 번호와 같다. 로봇이 블록을 집어 매트 (가로 0, 세로 25) 에 놓고, 녹화가 끝나면 원래 자리로 되돌린다. 지시문은 "put the {color} block in the center of the table". 분담은 P1–P7 팀원 B, P8–P20 팀원 A이고, 다 모은 뒤 다시 찍을 것은 팀원 B가 찍었다 (사용자 11/20). 11/19 22:43 영상 검수에서 P1 세 색, P3 파랑, P8 초록 · 파랑이 시작 위치 기준(0.5 cm) 밖으로 나왔다. 시각은 노트북 녹화 폴더를 만든 시각이다
+- **왜** — 11/19 미팅에서 계획을 고쳤다. 석환과 민수가 배치 10개에서 place 까지 담은 데이터를 30개씩 모으고, 합친 60개로 각자 학습하고 추론한다 ([../meetings/2026-11-19.md](../meetings/2026-11-19.md))
+- **한 것** — 로봇 노트북에서 배치 P1–P20 을 색마다 한 번씩 찍었다. 녹화 이름 T1–T20 은 배치 번호와 같다. 로봇이 블록을 집어 매트 (가로 0, 세로 25) 에 놓고, 녹화가 끝나면 원래 자리로 되돌린다. 지시문은 "put the {color} block in the center of the table". 분담은 P1–P7 석환, P8–P20 민수이고, 다 모은 뒤 다시 찍을 것은 석환이 찍었다 (사용자 11/20). 11/19 22:43 영상 검수에서 P1 세 색, P3 파랑, P8 초록 · 파랑이 시작 위치 기준(0.5 cm) 밖으로 나왔다. 시각은 노트북 녹화 폴더를 만든 시각이다
 
   | 누가 | 녹화 | 시각 |
   | --- | --- | --- |
-  | 팀원 B | T2–T7 (T3_blue 빼고) | 11/19 15:12–16:08 |
-  | 팀원 A | T8_red, T9–T20 (T15_blue 빼고). P15–P20 은 이 안에서 다시 찍었다 | 11/19 18:12–22:35 |
-  | 팀원 B, 다시 찍음 | T1 세 색, T3_blue, T8_green · blue, T15_blue | 11/20 08:21–11:29 |
+  | 석환 | T2–T7 (T3_blue 빼고) | 11/19 15:12–16:08 |
+  | 민수 | T8_red, T9–T20 (T15_blue 빼고). P15–P20 은 이 안에서 다시 찍었다 | 11/19 18:12–22:35 |
+  | 석환, 다시 찍음 | T1 세 색, T3_blue, T8_green · blue, T15_blue | 11/20 08:21–11:29 |
 
 - **결과** — 60개 모두 HDF5 로 바꿔(two_view, 35,264칸, 따라가기 오차 평균 3.37 mm · 최대 6.01 mm) 서버 `data/hdf5_w12_place/` 로 옮겼다. 원본 녹화는 노트북 `Mirobot_data\W12\PLACE` 에 두고 GitHub 에는 올리지 않는다. 배치 P21–P30 은 표만 있고 찍지 않았다. T5 지시문 임베딩은 아직 없다 (새 문장)
 - **문서** — 수집 방법과 배치 표는 [../../Mirobot_data/W12/COLLECT_PLACE.md](../../Mirobot_data/W12/COLLECT_PLACE.md), 변환 기록 `data/hdf5_w12_place/build_summary.json`, 학습 스크립트 [train_place.sh](train_place.sh)
@@ -181,7 +181,7 @@
 
 ### 11/22–23 놓기 실행 설정 밤샘 최적화
 
-- **왜** — 팀원 A 놓기 모델(`place_t01_t20_b32_lr3e-5_3000`)을 실물에서 돌릴 체크포인트와 실행 설정을 정하려고. 사람 없이 밤새 돌림
+- **왜** — 민수 놓기 모델(`place_t01_t20_b32_lr3e-5_3000`)을 실물에서 돌릴 체크포인트와 실행 설정을 정하려고. 사람 없이 밤새 돌림
 - **한 것** — <SERVER_HOST> 에서 tmux 로 ck1000 → ck2000 → ck3000, 체크포인트마다 실행 설정 7가지(chunk 길이 · denoising · 배율 · z 배율 · 제어 간격 · 닫힘 경계 · seed)를 배정표대로 바꿔 시행. 노랑 블록을 방해물로 섞음. 재배치 · 판정 · 복구 자동
 - **결과** — 성공 ck1000 0/9, **ck2000 4/13**, ck3000 2/13. 고른 설정은 ck2000 · chunk 8 · denoising 10 · 배율 1.5 · z ×1.0 · seed 2. 놓은 경우는 모두 1.5 cm 안이고 실패는 대부분 집기에서 났다. 최종 반복 단계는 `place_opt.py` seed 중복 오류로 돌지 않음
 - **문서** — [PLACE_OPT.md](#doc-place-opt)
@@ -189,21 +189,21 @@
 
 <a name="doc-worklog--1120-14-팀원-b-place-학습-시작-libero-팀원-a와-따로-저장"></a>
 
-### 11/20 14. 팀원 B place 학습 시작 (LIBERO, 팀원 A와 따로 저장)
+### 11/20 14. 석환 place 학습 시작 (LIBERO, 민수와 따로 저장)
 
-- **왜** — 11/19 미팅에서 팀원 B과 팀원 A가 놓기 60개로 각자 학습하고 추론하기로 했다. 3주차(11/30) 목표는 독립 평가 15회 중 12회다
-- **한 것** — 시작 가중치는 LIBERO 로 정했다(사용자, W11 b32 체크포인트 · W12 B 와 비교한 뒤). T5 는 팀원 A가 18:24 에 CPU 로 만든 것을 확인해서(기존 pick 문장 재계산 차이 9.8e-4) 다시 돌리지 않고 복사했다. 팀원 A 것과 섞이지 않게 데이터는 `data/hdf5_w12_place_team_b/`(공용 HDF5 링크), 출력은 `outputs/팀원 B/` 로 나눴다(사용자). 공용 폴더의 팀원 A 파일은 그대로 둔다(사용자). `train_place.sh` 에 이 둘과 `PREP_ONLY` 를 넣었다(`5a76cfb3`)
+- **왜** — 11/19 미팅에서 석환과 민수가 놓기 60개로 각자 학습하고 추론하기로 했다. 3주차(11/30) 목표는 독립 평가 15회 중 12회다
+- **한 것** — 시작 가중치는 LIBERO 로 정했다(사용자, W11 b32 체크포인트 · W12 B 와 비교한 뒤). T5 는 민수가 18:24 에 CPU 로 만든 것을 확인해서(기존 pick 문장 재계산 차이 9.8e-4) 다시 돌리지 않고 복사했다. 민수 것과 섞이지 않게 데이터는 `data/hdf5_w12_place_seokhwan/`(공용 HDF5 링크), 출력은 `outputs/석환/` 로 나눴다(사용자). 공용 폴더의 민수 파일은 그대로 둔다(사용자). `train_place.sh` 에 이 둘과 `PREP_ONLY` 를 넣었다(`5a76cfb3`)
 - **결과** — 준비 확인에서 로더 검사(60개, 35,264칸, two_view)와 설정 풀기가 통과했다. 사용자가 21:55 에 tmux 로 학습을 시작했다(GPU 2, 3, 유효 batch 32, 3,000 update). 놓기 추론(지시문 · 끝 조건 · 성공 판정)과 평가 배치는 정하는 중이다
 - **문서** — [TRAIN_PLACE.md](#doc-train-place), [../../explain/학습과_추론.md](../../explain/%ED%95%99%EC%8A%B5%EA%B3%BC_%EC%B6%94%EB%A1%A0.md) 7 · 8절
 
 
 <a name="doc-worklog--1121-15-팀원-b-place-학습-1-끝-학습-2-준비-w11-출발과-비교"></a>
 
-### 11/21 15. 팀원 B place 학습 1 끝, 학습 2 준비 (W11 출발과 비교)
+### 11/21 15. 석환 place 학습 1 끝, 학습 2 준비 (W11 출발과 비교)
 
 - **왜**: LIBERO 에서 바로 놓기를 배운 모델과, 집기 90개(W11 T1–T30)를 먼저 배운 W11 b32 가중치에서 놓기를 배운 모델의 차이를 보려 한다(사용자)
-- **한 것**: 학습 1 은 11/21 15:57 에 3,000 update 를 마쳤다(약 18시간, [TRAIN_PLACE.md](#doc-train-place) 5절). 학습 2 스크립트 `train_place_from_w11.sh` 를 만들었다. 처음에는 집기 90개 + 놓기 60개 섞기로 읽었는데(`21db1778`), 비교가 목적이라 기본을 놓기 60개만으로 바꿨다(`d83cc268`). 학습 1 과 다른 것은 출발 가중치뿐이다. 데이터 폴더는 `data/hdf5_w12_place_from_w11_team_b/` 으로 따로 둔다. 검사 결과 파일이 `--data-dir` 에 덮어쓰이기 때문이다
-- **결과**: 준비 확인(`PREP_ONLY`)에서 로더 검사(60개, 35,264칸, two_view)와 설정 풀기가 통과했다. 학습 1 과 실행 줄을 맞대 보니 다른 곳은 출발 가중치, job 이름, 데이터 폴더 경로뿐이었다. 폴더 안의 HDF5 링크, T5, 통계는 같다. 섞기 폴더 `data/hdf5_w12_pickplace_team_b/`(150개)도 만들어 두었지만 이 비교에는 쓰지 않는다. 디스크 여유가 29 GB 라 학습 2 저장분(약 33 GB)이 들어가지 않아 16 에서 공간을 비웠다
+- **한 것**: 학습 1 은 11/21 15:57 에 3,000 update 를 마쳤다(약 18시간, [TRAIN_PLACE.md](#doc-train-place) 5절). 학습 2 스크립트 `train_place_from_w11.sh` 를 만들었다. 처음에는 집기 90개 + 놓기 60개 섞기로 읽었는데(`21db1778`), 비교가 목적이라 기본을 놓기 60개만으로 바꿨다(`d83cc268`). 학습 1 과 다른 것은 출발 가중치뿐이다. 데이터 폴더는 `data/hdf5_w12_place_from_w11_seokhwan/` 으로 따로 둔다. 검사 결과 파일이 `--data-dir` 에 덮어쓰이기 때문이다
+- **결과**: 준비 확인(`PREP_ONLY`)에서 로더 검사(60개, 35,264칸, two_view)와 설정 풀기가 통과했다. 학습 1 과 실행 줄을 맞대 보니 다른 곳은 출발 가중치, job 이름, 데이터 폴더 경로뿐이었다. 폴더 안의 HDF5 링크, T5, 통계는 같다. 섞기 폴더 `data/hdf5_w12_pickplace_seokhwan/`(150개)도 만들어 두었지만 이 비교에는 쓰지 않는다. 디스크 여유가 29 GB 라 학습 2 저장분(약 33 GB)이 들어가지 않아 16 에서 공간을 비웠다
 - **문서**: `docs/W12/train_place_from_w11.sh` 머리 주석
 
 
@@ -327,7 +327,7 @@ Y15) export EXTRA_OPTS="--motion-scale-xyz 2 1.5 2" ;;   # Y 만 1.5
 ## PLACE 명령 (<SERVER_HOST> 서버에서 실행, 최적 파라미터)
 
 
-최적 파라미터 ([PLACE_OPT.md](#doc-place-opt)): 팀원 A 놓기 모델 ck2000 · chunk 8 · denoising 10 · 배율 1.5 · z ×1.0 · 제어 간격 0.05 · 그리퍼 경계 0.0 · seed 2
+최적 파라미터 ([PLACE_OPT.md](#doc-place-opt)): 민수 놓기 모델 ck2000 · chunk 8 · denoising 10 · 배율 1.5 · z ×1.0 · 제어 간격 0.05 · 그리퍼 경계 0.0 · seed 2
 
 ```bash
 # 1. 준비 — 브리지 "fault": "" 확인, 빈 GPU 확인
@@ -361,7 +361,7 @@ ssh robot "Stop-ScheduledTask MirobotBridge; Start-ScheduledTask MirobotBridge"
 
 <a name="doc-place-eval-2026-11-23"></a>
 
-## 팀원 B 놓기 모델 1, 2 노랑 섞기 평가
+## 석환 놓기 모델 1, 2 노랑 섞기 평가
 
 
 > **기록** · 2026-11-23 · 기준 `docs/W12/place_infer.sh` (`1cb84023`), [TRAIN_PLACE.md](#doc-train-place), [YELLOW_EVAL.md](#doc-yellow-eval)
@@ -436,8 +436,8 @@ cd <USER_PATH>/UROP
 bash docs/W12/place_infer.sh <모델 1|2> <목표 색> <배치>-no<뺀 색>   # 예: bash docs/W12/place_infer.sh 1 green A-nored
 ```
 
-- 시행 폴더: `Mirobot_data/W12/place_infer_team_b/model<번호>/I<n><색>/`
-- 한 줄 기록: `Mirobot_data/W12/place_infer_team_b/runs.tsv` (status, 걸린 초)
+- 시행 폴더: `Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/`
+- 한 줄 기록: `Mirobot_data/W12/place_infer_seokhwan/runs.tsv` (status, 걸린 초)
 - 한 회가 끝나면 블록 셋(노랑 포함)을 배치 자리로 되돌린 뒤 다음 회를 돈다. 놓을 자리는 늘 비워 둔다
 
 
@@ -576,7 +576,7 @@ bash docs/W12/place_infer.sh <모델 1|2> <목표 색> <배치>-no<뺀 색>   # 
 
 
 > **기록** · 2026-11-23 · 스크립트 [place_opt/](place_opt/) (`place_opt.py`, `run_all.sh`, `supervise.sh`, `recover.sh`, `place_rearrange.py`, `final_pick.py`) · 파라미터 목록 [place_opt/PARAMS.md](#doc-place-opt-params) · 인계 [place_opt/HANDOFF.md](#doc-place-opt-handoff) · 결과 원본 [place_opt/data/](place_opt/data/)
-> 팀원 A 놓기(place) 모델의 체크포인트 3개(1000 · 2000 · 3000 step)를 실물에서 돌리며 실행 설정(chunk 길이, denoising, 배율 등)을 배정표대로 바꿔 본 밤샘 자동 최적화. 로봇 노트북 녹화(I31–I47)는 git 에 올리지 않았다.
+> 민수 놓기(place) 모델의 체크포인트 3개(1000 · 2000 · 3000 step)를 실물에서 돌리며 실행 설정(chunk 길이, denoising, 배율 등)을 배정표대로 바꿔 본 밤샘 자동 최적화. 로봇 노트북 녹화(I31–I47)는 git 에 올리지 않았다.
 
 1. [무엇을 했나](#doc-place-opt--1-%EB%AC%B4%EC%97%87%EC%9D%84-%ED%96%88%EB%82%98)
 2. [결과](#doc-place-opt--2-%EA%B2%B0%EA%B3%BC)
@@ -691,7 +691,7 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 - **최종 반복은 돌지 않았다.** 05:06 에 기한이 되어 ck3000 배정표를 멈추고 `final_pick.py` 가 설정을 골랐지만, `place_opt.py` 최종 단계가 `TypeError: dict() got multiple values for keyword argument 'seed'`(고른 설정에 이미 seed 가 있는데 기본값 seed=1 을 또 넘김, `place_opt.py` 409줄)로 바로 끝났다. 그래서 "고른 설정으로 노랑 포함 20회 연속" 확인은 하지 못했다.
 - 다음에 할 것: 409줄을 고친 뒤(설정에 있는 seed · zs 를 우선) ck2000 · 고른 설정으로 노랑 포함 시행을 반복해 성공률을 다시 잰다. 한 칸 2–5회라 효과 표는 아직 근거가 약하다.
-- 같은 날 오전(09:57 –)의 놓기 평가는 팀원 B 모델 1 · 2 를 비교한 것으로 <SERVER_HOST> [팀원 B 놓기 모델 1, 2 노랑 섞기 평가](#doc-place-eval-2026-11-23) 에 따로 적혀 있다(이 문서와 다른 모델).
+- 같은 날 오전(09:57 –)의 놓기 평가는 석환 모델 1 · 2 를 비교한 것으로 <SERVER_HOST> [석환 놓기 모델 1, 2 노랑 섞기 평가](#doc-place-eval-2026-11-23) 에 따로 적혀 있다(이 문서와 다른 모델).
 - 카메라 밝기: 이 실행은 `camera_exposure.json`(브리지 · 서버 같은 파일)을 썼다. 앞으로는 [../../Mirobot_data/W11/CAMERA_LIGHTING.md](../../Mirobot_data/W11/CAMERA_LIGHTING.md) 규칙대로 시작 전에 T1–T30 · b32 추론 기준과 비교한다.
 
 ---
@@ -702,7 +702,7 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 
 > **절차** · 확인 2026-11-16 · 로봇 노트북 `kmucs_laptop` (Windows 11, Mirobot COM6, D405 두 대) · <SERVER_HOST>
-> 연구실에 로봇 노트북만 켜 두고, 어디서든 <SERVER_HOST> 에 들어가 로봇 노트북의 스크립트(수집 등)를 실행하려고 만든 연결. 팀원 A의 Tailscale 연결([../../Mirobot_data/W11/REMOTE_RUN.md](../../Mirobot_data/W11/REMOTE_RUN.md))과는 따로이고, 같은 sshd 로 들어간다.
+> 연구실에 로봇 노트북만 켜 두고, 어디서든 <SERVER_HOST> 에 들어가 로봇 노트북의 스크립트(수집 등)를 실행하려고 만든 연결. 민수의 Tailscale 연결([../../Mirobot_data/W11/REMOTE_RUN.md](../../Mirobot_data/W11/REMOTE_RUN.md))과는 따로이고, 같은 sshd 로 들어간다.
 
 **지금 상태 (11/16 12:50)** — 재부팅 뒤 로그인 없이 터널이 열리고, <SERVER_HOST> 에서 `ssh robot` 이 된다. sshd 는 재부팅 때 사라져서 다시 등록했다(4절).
 
@@ -744,10 +744,10 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 | 항목 | 내용 |
 | --- | --- |
-| `C:\ProgramData\ssh\administrators_authorized_keys` | <SERVER_HOST> 공개키 한 줄 추가 (`from="127.0.0.1,::1"` — 역터널로 들어올 때만 쓸 수 있다). 줄 수 3 (팀원 A 키 2 + 이것) |
+| `C:\ProgramData\ssh\administrators_authorized_keys` | <SERVER_HOST> 공개키 한 줄 추가 (`from="127.0.0.1,::1"` — 역터널로 들어올 때만 쓸 수 있다). 줄 수 3 (민수 키 2 + 이것) |
 | 예약 작업 `OasysTunnel` | `<USER>`, 비밀번호 저장 안 함(S4U), 켜질 때 + 5분마다. `<USER_PATH>\AppData\Local\mirobot-tunnel\tunnel.ps1` 이 ssh 를 띄우고 끝나면 10초 뒤 다시 띄운다. 기록 `tunnel-runs.log`, ssh 로그 `tunnel-<날짜>.log` (돌고 있는 동안은 ssh 가 잡고 있어 못 읽는다) |
 | 예약 작업 `EnsureSshd` | SYSTEM, 켜질 때 + 5분마다. `C:\ProgramData\mirobot-tunnel\ensure_sshd.ps1` 이 sshd 를 자동 시작으로 맞추고 꺼져 있으면 켠다. 기록 `ensure_sshd.log` |
-| sshd 서비스 | `C:\Program Files\OpenSSH\sshd.exe` (OpenSSH 10.4, 팀원 A가 winget 으로 설치), 자동 시작 |
+| sshd 서비스 | `C:\Program Files\OpenSSH\sshd.exe` (OpenSSH 10.4, 민수가 winget 으로 설치), 자동 시작 |
 
 로봇 노트북에서 `config/connection.local.json`을 작성한 뒤 관리자 PowerShell에서 `robot_remote/install_tasks.ps1`을 실행한다. 터널은 로봇 계정의 `~\.ssh\mirobot_oasys` 키와 `mirobot_oasys_known_hosts`를 쓴다. [설치 스크립트](robot_remote/install_tasks.ps1)
 
@@ -803,7 +803,7 @@ ssh robot "Get-Content C:\mirobot-vla\Mirobot_data\W11\collect_wide_log.jsonl -T
 
 - 재부팅 뒤 로그인 없이 수집을 시작하려면 `MirobotCollect` 를 S4U 로 바꾸거나 자동 로그인을 켜야 한다. 수집 스크립트가 로그인 없는 세션에서 카메라 · 키 입력을 쓸 수 있는지 먼저 봐야 한다. 아직 정하지 않았다.
 - Windows 기본 OpenSSH Server(9.5)가 설치된 채 남아 있다. 업데이트가 sshd 를 다시 등록하려 할 수 있어, 수집이 끝난 뒤 지울지 정한다.
-- 로봇 노트북을 같이 쓰는 팀원 A에게 알릴 것: <SERVER_HOST> 키가 하나 늘었고, 예약 작업 두 개가 생겼고, sshd 를 다시 등록했다.
+- 로봇 노트북을 같이 쓰는 민수에게 알릴 것: <SERVER_HOST> 키가 하나 늘었고, 예약 작업 두 개가 생겼고, sshd 를 다시 등록했다.
 
 ---
 
@@ -1163,11 +1163,11 @@ CUDA_VISIBLE_DEVICES='' cosmos-policy/.venv/bin/python -m tools.check_cosmos_dat
 
 <a name="doc-train-place"></a>
 
-## 팀원 B의 놓기(place) 학습 1 설정과 결과
+## 석환의 놓기(place) 학습 1 설정과 결과
 
 
-> **기록** · 확인 2026-11-20 · 기준 `docs/W12/train_place.sh` (`5a76cfb3`), `docs/W9/d405/train.py` (`52dededb`), `cosmos-policy@18a2acc` `cosmos_policy/config/experiment/cosmos_policy_experiment_configs.py` `cosmos_predict2_2b_480p_libero`, 설정 검사 `data/hdf5_w12_place_team_b/training_config_validation.json`
-> 팀원 B이 처음 돌린 학습이다. 놓기 녹화 60개로 LIBERO 가중치에서 W11 b32 와 같은 설정으로 학습했다. 무엇을 어떤 설정으로 돌렸는지, 학습이 어떻게 끝났는지, 실물 추론 결과를 이 문서에 모은다.
+> **기록** · 확인 2026-11-20 · 기준 `docs/W12/train_place.sh` (`5a76cfb3`), `docs/W9/d405/train.py` (`52dededb`), `cosmos-policy@18a2acc` `cosmos_policy/config/experiment/cosmos_policy_experiment_configs.py` `cosmos_predict2_2b_480p_libero`, 설정 검사 `data/hdf5_w12_place_seokhwan/training_config_validation.json`
+> 석환이 처음 돌린 학습이다. 놓기 녹화 60개로 LIBERO 가중치에서 W11 b32 와 같은 설정으로 학습했다. 무엇을 어떤 설정으로 돌렸는지, 학습이 어떻게 끝났는지, 실물 추론 결과를 이 문서에 모은다.
 
 1. [한눈에](#doc-train-place--1-%ED%95%9C%EB%88%88%EC%97%90)
 2. [데이터](#doc-train-place--2-%EB%8D%B0%EC%9D%B4%ED%84%B0)
@@ -1192,7 +1192,7 @@ CUDA_VISIBLE_DEVICES='' cosmos-policy/.venv/bin/python -m tools.check_cosmos_dat
 | job 이름 | `w12_place_t01_t20_two_view_b32_3000` |
 | 시작 | 11/20 21:55 (`bash docs/W12/train_place.sh`, 사용자가 tmux 로) |
 
-11/19 미팅에서 팀원 B과 팀원 A가 같은 60개로 각자 학습하고 추론하기로 했다([../meetings/2026-11-19.md](../meetings/2026-11-19.md)). 이 문서는 팀원 B 쪽이다. 팀원 A 학습은 따로 돌고(GPU 0, 1, `~/wac_cosmos/place_hp`) 결과도 따로 둔다.
+11/19 미팅에서 석환과 민수가 같은 60개로 각자 학습하고 추론하기로 했다([../meetings/2026-11-19.md](../meetings/2026-11-19.md)). 이 문서는 석환 쪽이다. 민수 학습은 따로 돌고(GPU 0, 1, `~/wac_cosmos/place_hp`) 결과도 따로 둔다.
 
 시작 가중치는 사용자가 정했다(11/20). W11 b32 체크포인트와 W12 B 도 후보였는데 LIBERO 를 골랐다. 그래서 집기도 이 60개로 처음부터 배운다.
 
@@ -1213,12 +1213,12 @@ CUDA_VISIBLE_DEVICES='' cosmos-policy/.venv/bin/python -m tools.check_cosmos_dat
 
 녹화 한 개는 평균 588칸(29초)이다. HDF5 의 그리퍼 값으로 보면 60개 모두 한 번 닫고 한 번 연다. 닫기는 평균 228칸째, 열기는 511칸째이고, 연 뒤 76칸(3.8초)을 올라간 다음 녹화가 끝난다(로봇 없이 계산).
 
-학습은 공용 데이터 폴더를 직접 쓰지 않고 팀원 B 폴더 `data/hdf5_w12_place_team_b/` 를 쓴다. 로더와 학습이 `--data-dir` 에 통계와 검사 결과를 쓰기 때문이다.
+학습은 공용 데이터 폴더를 직접 쓰지 않고 석환 폴더 `data/hdf5_w12_place_seokhwan/` 를 쓴다. 로더와 학습이 `--data-dir` 에 통계와 검사 결과를 쓰기 때문이다.
 
 | 파일 | 어디서 | md5 |
 | --- | --- | --- |
 | `mirobot_real/*.hdf5` 60개 | 공용 `data/hdf5_w12_place/mirobot_real/` 로 링크 | |
-| `t5_embeddings.pkl` | 공용 폴더에서 복사. 팀원 A가 11/20 18:24 CPU 로 원본 `CosmosT5TextEncoder` 를 돌려 만든 것 ([../../explain/학습과_추론.md](../../explain/%ED%95%99%EC%8A%B5%EA%B3%BC_%EC%B6%94%EB%A1%A0.md) 6-2) | `1aa130b1…` |
+| `t5_embeddings.pkl` | 공용 폴더에서 복사. 민수가 11/20 18:24 CPU 로 원본 `CosmosT5TextEncoder` 를 돌려 만든 것 ([../../explain/학습과_추론.md](../../explain/%ED%95%99%EC%8A%B5%EA%B3%BC_%EC%B6%94%EB%A1%A0.md) 6-2) | `1aa130b1…` |
 | `dataset_statistics.json` | `data/hdf5_mix` 에서 복사. 공식 LIBERO 통계로 W11 과 같다 | `ffbd9e8e…` |
 | `dataset_statistics_post_norm.json` | 로더 검사가 60개로 새로 계산 | 공용 폴더 것과 같다 (21:52 확인) |
 
@@ -1261,7 +1261,7 @@ cd <USER_PATH>/UROP
 bash docs/W12/train_place.sh
 ```
 
-스크립트는 0) 팀원 B 데이터 폴더, 1) T5(있으면 건너뜀), 2) 로더 검사, 3) 설정 풀기를 거친 뒤 4) 학습을 한다. 학습 단계가 실제로 부르는 것은 `docs/W9/d405/train.py --gpus 2 --batch-size 1 --accum 16 --steps 3000 --master-port 12342 --run` 이다.
+스크립트는 0) 석환 데이터 폴더, 1) T5(있으면 건너뜀), 2) 로더 검사, 3) 설정 풀기를 거친 뒤 4) 학습을 한다. 학습 단계가 실제로 부르는 것은 `docs/W9/d405/train.py --gpus 2 --batch-size 1 --accum 16 --steps 3000 --master-port 12342 --run` 이다.
 
 
 <a name="doc-train-place--4-저장-위치"></a>
@@ -1270,9 +1270,9 @@ bash docs/W12/train_place.sh
 
 | 무엇 | 경로 |
 | --- | --- |
-| 데이터 (팀원 B) | `data/hdf5_w12_place_team_b/` |
-| 학습 출력 | `outputs/팀원 B/cosmos_policy/w9_mirobot/w12_place_t01_t20_two_view_b32_3000/` |
-| 학습 로그 | `outputs/팀원 B/cosmos_policy/w9_mirobot/w12_place_t01_t20_two_view_b32_3000.log` |
+| 데이터 (석환) | `data/hdf5_w12_place_seokhwan/` |
+| 학습 출력 | `outputs/석환/cosmos_policy/w9_mirobot/w12_place_t01_t20_two_view_b32_3000/` |
+| 학습 로그 | `outputs/석환/cosmos_policy/w9_mirobot/w12_place_t01_t20_two_view_b32_3000.log` |
 | 체크포인트 | 위 학습 출력의 `checkpoints/iter_000001000`, `iter_000002000`, `iter_000003000` |
 
 `outputs/` 는 git 에 올리지 않는다.
@@ -1290,7 +1290,7 @@ bash docs/W12/train_place.sh
 | 끝 | 11/21 15:57:42 (3,000 체크포인트 저장). 3,000 update 를 모두 마쳤다 |
 | 걸린 시간 | 약 18시간 (17시간 59분) |
 | update 한 번 | 처음 몇 번은 약 14초였다. 전체로는 500 update 묶음 평균이 21.4–21.7초다. 저장하는 update 는 약 44초 |
-| 같이 돈 학습 | GPU 0, 1 에서 팀원 A 학습이 거의 내내 돌았다 (`~/wac_cosmos/place_hp/hp.log`): `hp_b32_lr1e-5` 11/20 22:03–11/21 00:13, `hp_b16_lr3e-5` 00:19–01:03 (중단), `place_t01_t20_b32_lr3e-5_3000` 01:03–16:54. 21초대로 느려진 것은 이 때문으로 본다 |
+| 같이 돈 학습 | GPU 0, 1 에서 민수 학습이 거의 내내 돌았다 (`~/wac_cosmos/place_hp/hp.log`): `hp_b32_lr1e-5` 11/20 22:03–11/21 00:13, `hp_b16_lr3e-5` 00:19–01:03 (중단), `place_t01_t20_b32_lr3e-5_3000` 01:03–16:54. 21초대로 느려진 것은 이 때문으로 본다 |
 | 가중치 읽기 | `_IncompatibleKeys(missing_keys=[], unexpected_keys=[], incorrect_shapes=[])`, 빠진 가중치 없음 |
 | loss 흐름 | 500 update 묶음 평균 0.263 → 0.123 → 0.100 → 0.094 → 0.081 → 0.077. 3,000 번째 0.063 |
 | 남은 체크포인트 | `iter_000001000`, `iter_000002000`, `iter_000003000`. 하나에 약 11 GB (가중치 3.7 + optimizer 7.3), 합 33 GB |

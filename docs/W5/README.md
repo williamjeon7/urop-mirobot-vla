@@ -26,7 +26,7 @@
 > **절차** · 확인 2026-09-29 · **갱신 2026-10-05** · 기준 `cosmos-policy@18a2acc`, `RosForMirobot-master@8a60a4c`, 9/28 보고
 > 9/28 보고에서 정한 이번 주 계획 — pretrained model 의 action 의미를 Mirobot 에 어떻게 맞출지 먼저 정하고, 그 결과로 LIBERO 환경 구성 두 방향(9/21 action plan 2·3번)을 조사·비교한다. `→` 뒤 빈칸은 **미리 채우지 않는다**.
 
-계획 원문은 [../meetings/2026-09-28/Action plan.md](../meetings/2026-09-28/Action%20plan.md), 2·3번 원문은 [../meetings/2026-09-21.md](../meetings/2026-09-21.md) 에 있다.
+계획 원문은 [../meetings/2026-09-28/Seokhwan action plan.md](../meetings/2026-09-28/Seokhwan%20action%20plan.md), 2·3번 원문은 [../meetings/2026-09-21.md](../meetings/2026-09-21.md) 에 있다.
 W4 에서 넘어온 것은 [../W4/CHECKLIST.md](../W4/README.md#doc-checklist) 9절이 목록이고, **진행은 여기 7절에 적는다.**
 
 
@@ -693,7 +693,7 @@ action 재학습이어도 실물 배치의 기준과 시뮬 평가에 쓴다. �
 
 ### 관련 문서
 
-- [../meetings/2026-09-28/Action plan.md](../meetings/2026-09-28/Action%20plan.md) — 9/28 보고와 이번 주 계획 원문
+- [../meetings/2026-09-28/Seokhwan action plan.md](../meetings/2026-09-28/Seokhwan%20action%20plan.md) — 9/28 보고와 이번 주 계획 원문
 - [../meetings/2026-09-28/Professor reply.md](../meetings/2026-09-28/Professor%20reply.md) — 손끝이냐 플랜지냐 회신 (파지점, 9/30)
 - [../meetings/2026-09-21.md](../meetings/2026-09-21.md) — 9/21 action plan 2·3번 원문
 - [PIPELINE.md](#doc-pipeline) — **policy 에서 Mirobot 까지 — 번역기를 만들고 돌린 기록** (10/1~)

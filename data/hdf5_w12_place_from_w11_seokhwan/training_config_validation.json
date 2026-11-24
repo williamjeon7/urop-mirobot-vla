@@ -8,8 +8,8 @@
   "fsdp_shard_size": 2,
   "third_person_input": true,
   "max_iter": 3000,
-  "data_dir": "<USER_PATH>/UROP/data/hdf5_w12_place_from_w11_team_b",
-  "t5_path": "<USER_PATH>/UROP/data/hdf5_w12_place_from_w11_team_b/t5_embeddings.pkl",
+  "data_dir": "<USER_PATH>/UROP/data/hdf5_w12_place_from_w11_seokhwan",
+  "t5_path": "<USER_PATH>/UROP/data/hdf5_w12_place_from_w11_seokhwan/t5_embeddings.pkl",
   "model_checkpoint": "<USER_PATH>/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt",
-  "output_dir": "<USER_PATH>/UROP/outputs/팀원 B/cosmos_policy/w9_mirobot/w12_from_w11b32_place60_b32_3000"
+  "output_dir": "<USER_PATH>/UROP/outputs/석환/cosmos_policy/w9_mirobot/w12_from_w11b32_place60_b32_3000"
 }

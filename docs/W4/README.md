@@ -462,7 +462,7 @@ python -m tools.run_gcode trajectories/2026_09_28-mirobot-origin-x4.gcode --port
   - [x] 그래도 패키지 도입 여부는 답을 만들어 간다 — 로봇 노트북 의존성 vs 정확도
     → **현재 코드를 유지한다 (9/28 보고).** scipy 와 무작위 자세 500개로 대조해 `1e-9` 이내 일치를 확인했다.
     정확도 차이가 없는데 scipy 를 넣으면 **로봇 노트북 의존성만 는다.**
-    → [../meetings/2026-09-28/Action plan.md](../meetings/2026-09-28/Action%20plan.md)
+    → [../meetings/2026-09-28/Seokhwan action plan.md](../meetings/2026-09-28/Seokhwan%20action%20plan.md)
   - [x] 해양대 연구자 문의 (교수님 제안)
     → **물어봤다 (9/23).** 답의 요지 셋.
     1. **그분은 양방향 자세 변환을 하지 않았다** — MuJoCo 내부는 `mujoco.mju_mat2Quat`,
