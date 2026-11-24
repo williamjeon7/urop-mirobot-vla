@@ -1,4 +1,4 @@
-"""Control a Windows USB bridge from the training-server Bash terminal over its SSH tunnel."""
+"""Control a Windows USB bridge from the OASYS Bash terminal over its SSH tunnel."""
 import json
 from pathlib import Path
 import os
@@ -56,7 +56,7 @@ def _run(args, policy_args):
             "VS Code의 원격 Bash는 노트북 USB를 직접 볼 수 없습니다."
         ) from error
     if args.devices:
-        print(json.dumps(dict(connection="Windows USB bridge → SSH → training-server", **health),
+        print(json.dumps(dict(connection="Windows USB bridge → SSH → OASYS", **health),
                          ensure_ascii=False, indent=2))
         return 0
     policy = ["bash", str(REPO / "tools/run_mirobot_policy.sh"), *policy_args,

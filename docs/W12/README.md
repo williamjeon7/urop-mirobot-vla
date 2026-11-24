@@ -8,10 +8,10 @@
 
 - [W12 작업 기록](#doc-worklog)
 - [배율 차이 측정은 1, 실물은 2 인 이유를 밝히고 실물에서 다시 비교](#doc-motion-scale-gap)
-- [PLACE 명령 (<SERVER_HOST> 서버에서 실행, 최적 파라미터)](#doc-place-commands)
+- [PLACE 명령 (OASYS 서버에서 실행, 최적 파라미터)](#doc-place-commands)
 - [석환 놓기 모델 1, 2 노랑 섞기 평가](#doc-place-eval-2026-11-23)
 - [놓기 모델 실행 설정 최적화 밤샘 자동 실행 (11/22 20:00 11/23 05:06)](#doc-place-opt)
-- [로봇 노트북 원격 접속 <SERVER_HOST> 역터널 (`ssh robot`)](#doc-robot-remote)
+- [로봇 노트북 원격 접속 OASYS 역터널 (`ssh robot`)](#doc-robot-remote)
 - [W11 에서 이어 학습한 A, B 결과](#doc-train-ab-result)
 - [W11 체크포인트에서 T31부터 이어 학습](#doc-train-from-w11)
 - [석환의 놓기(place) 학습 1 설정과 결과](#doc-train-place)
@@ -33,7 +33,7 @@
 | --- | --- |
 | [MOTION_SCALE_GAP.md](#doc-motion-scale-gap) | 측정은 배율 1 인데 실물은 2 로 도는 이유를 기록으로 나누고(A), 실물에서 짝지어 비교(B) |
 | [PLACE_OPT.md](#doc-place-opt) | 놓기 모델 체크포인트 1000 · 2000 · 3000 실행 설정 밤샘 최적화 (11/22–23) |
-| [ROBOT_REMOTE.md](#doc-robot-remote) | 로봇 노트북 원격 접속 — <SERVER_HOST> 역터널(`ssh robot`), 예약 작업, 11/16 sshd 사라진 일 |
+| [ROBOT_REMOTE.md](#doc-robot-remote) | 로봇 노트북 원격 접속 — OASYS 역터널(`ssh robot`), 예약 작업, 11/16 sshd 사라진 일 |
 | [TRAIN_FROM_W11.md](#doc-train-from-w11) | W11 b32 체크포인트에서 이어 학습하는 A(T31–T51 만) · B(T1–T51 섞기)와 섞는 방식, 실행 순서 |
 | [TRAIN_PLACE.md](#doc-train-place) | 석환의 첫 놓기 학습 — 데이터, 학습 설정, 저장 위치, 실행 기록, 추론 결과 |
 | [PLACE_EVAL_2026-11-23.md](#doc-place-eval-2026-11-23) | 석환 놓기 모델 1(LIBERO 출발) · 2(W11 출발)를 노랑을 섞은 같은 조건 12가지에서 번갈아 돌린 실물 평가 |
@@ -73,10 +73,10 @@
 
 <a name="doc-worklog--1116-4-로봇-노트북-원격-접속---역터널"></a>
 
-### 11/16 4. 로봇 노트북 원격 접속 — <SERVER_HOST> 역터널
+### 11/16 4. 로봇 노트북 원격 접속 — OASYS 역터널
 
-- **왜** — 동료가 넘긴 T31부터 넓은 범위 수집(5–6시간)을 연구실에 없어도 돌리려고. 수집은 GPU 가 필요 없어 로봇 노트북에서 돌고, <SERVER_HOST> 는 명령 · 기록 보는 자리로 쓰기로 함 (사용자 결정, Tailscale 대신 역터널). 오른쪽(+Y) 범위는 케이블 정리가 어려워 넓히지 않음 (사용자 결정)
-- **한 것** — 로봇 노트북 Claude 채팅과 이 채팅을 Remote Control 로 연결(확인은 이 채팅에서만). <SERVER_HOST> 전용 키 · `Host robot`, 노트북 터널 키 22122 허용, 노트북에 <SERVER_HOST> 키 등록(사용자, 관리자) · 예약 작업 `OasysTunnel` · `EnsureSshd`. 재부팅으로 시험
+- **왜** — 동료가 넘긴 T31부터 넓은 범위 수집(5–6시간)을 연구실에 없어도 돌리려고. 수집은 GPU 가 필요 없어 로봇 노트북에서 돌고, OASYS 는 명령 · 기록 보는 자리로 쓰기로 함 (사용자 결정, Tailscale 대신 역터널). 오른쪽(+Y) 범위는 케이블 정리가 어려워 넓히지 않음 (사용자 결정)
+- **한 것** — 로봇 노트북 Claude 채팅과 이 채팅을 Remote Control 로 연결(확인은 이 채팅에서만). OASYS 전용 키 · `Host robot`, 노트북 터널 키 22122 허용, 노트북에 OASYS 키 등록(사용자, 관리자) · 예약 작업 `OasysTunnel` · `EnsureSshd`. 재부팅으로 시험
 - **결과** — 재부팅 뒤 로그인 없이 터널이 열림. sshd 는 OpenSSH 두 가지가 꼬여 재부팅 때 사라졌고, OpenSSH 10.4 로 다시 등록해 `ssh robot` 됨. 수집 예약 작업은 로그인해 있어야 돈다
 - **문서** — [ROBOT_REMOTE.md](#doc-robot-remote)
 
@@ -85,9 +85,9 @@
 
 ### 11/16 5. 원격 시험 수집 TEST1
 
-- **왜** — 다른 컴퓨터에서 <SERVER_HOST> 에 접속해 명령만으로 수집이 되는지 봐야 했다 (사용자)
-- **한 것** — `collect_wide.ps1` 에 `-FirstTrial`, 저장 폴더를 따라가는 휴지통을 넣고(`904a1028`), 예약 작업 `MirobotCollectW12` 로 `Mirobot_data/W12/TEST1` 에 T31 한 배치를 <SERVER_HOST> 에서 시작. 노트북 `git pull` 은 ssh 로는 자격 증명이 없어 git bundle 로 받는다
-- **결과** — 13:04 시작, 재배치와 세 색 녹화가 사람 손 없이 약 7분에 끝남(집기 18102 · 16333 · 10896 px). 시험용이라 원본은 노트북에만 두고 <SERVER_HOST> 로 옮기지 않음 (사용자)
+- **왜** — 다른 컴퓨터에서 OASYS 에 접속해 명령만으로 수집이 되는지 봐야 했다 (사용자)
+- **한 것** — `collect_wide.ps1` 에 `-FirstTrial`, 저장 폴더를 따라가는 휴지통을 넣고(`904a1028`), 예약 작업 `MirobotCollectW12` 로 `Mirobot_data/W12/TEST1` 에 T31 한 배치를 OASYS 에서 시작. 노트북 `git pull` 은 ssh 로는 자격 증명이 없어 git bundle 로 받는다
+- **결과** — 13:04 시작, 재배치와 세 색 녹화가 사람 손 없이 약 7분에 끝남(집기 18102 · 16333 · 10896 px). 시험용이라 원본은 노트북에만 두고 OASYS 로 옮기지 않음 (사용자)
 - **문서** — [ROBOT_REMOTE.md](#doc-robot-remote), [../../explain/수집.md](../../explain/%EC%88%98%EC%A7%91.md)
 
 
@@ -182,7 +182,7 @@
 ### 11/22–23 놓기 실행 설정 밤샘 최적화
 
 - **왜** — 민수 놓기 모델(`place_t01_t20_b32_lr3e-5_3000`)을 실물에서 돌릴 체크포인트와 실행 설정을 정하려고. 사람 없이 밤새 돌림
-- **한 것** — <SERVER_HOST> 에서 tmux 로 ck1000 → ck2000 → ck3000, 체크포인트마다 실행 설정 7가지(chunk 길이 · denoising · 배율 · z 배율 · 제어 간격 · 닫힘 경계 · seed)를 배정표대로 바꿔 시행. 노랑 블록을 방해물로 섞음. 재배치 · 판정 · 복구 자동
+- **한 것** — OASYS 에서 tmux 로 ck1000 → ck2000 → ck3000, 체크포인트마다 실행 설정 7가지(chunk 길이 · denoising · 배율 · z 배율 · 제어 간격 · 닫힘 경계 · seed)를 배정표대로 바꿔 시행. 노랑 블록을 방해물로 섞음. 재배치 · 판정 · 복구 자동
 - **결과** — 성공 ck1000 0/9, **ck2000 4/13**, ck3000 2/13. 고른 설정은 ck2000 · chunk 8 · denoising 10 · 배율 1.5 · z ×1.0 · seed 2. 놓은 경우는 모두 1.5 cm 안이고 실패는 대부분 집기에서 났다. 최종 반복 단계는 `place_opt.py` seed 중복 오류로 돌지 않음
 - **문서** — [PLACE_OPT.md](#doc-place-opt)
 
@@ -324,7 +324,7 @@ Y15) export EXTRA_OPTS="--motion-scale-xyz 2 1.5 2" ;;   # Y 만 1.5
 
 <a name="doc-place-commands"></a>
 
-## PLACE 명령 (<SERVER_HOST> 서버에서 실행, 최적 파라미터)
+## PLACE 명령 (OASYS 서버에서 실행, 최적 파라미터)
 
 
 최적 파라미터 ([PLACE_OPT.md](#doc-place-opt)): 민수 놓기 모델 ck2000 · chunk 8 · denoising 10 · 배율 1.5 · z ×1.0 · 제어 간격 0.05 · 그리퍼 경계 0.0 · seed 2
@@ -594,7 +594,7 @@ bash docs/W12/place_infer.sh <모델 1|2> <목표 색> <배치>-no<뺀 색>   # 
 | 모델 | 놓기 학습 `place_t01_t20_b32_lr3e-5_3000` (놓기 P1–P20 60개, 유효 batch 32, 학습률 3e-5). 체크포인트 `iter_000001000` · `2000` · `3000` |
 | 과제 | 빨강 · 초록 · 파랑 중 지시한 색을 집어 놓을 자리(세로 25, 가로 0)에 놓기. 매트에는 노랑 블록을 섞어 방해물로 둠 |
 | 장면 | 놓기 학습 배치 P1–P20 중에서 골라 `place_rearrange.py` 가 블록 4개를 재배치. 한 색을 빼고(`out`) 노랑을 넣은 장면이 대부분 |
-| 실행 | <SERVER_HOST> 서버 GPU 1(`CUDA_VISIBLE_DEVICES=1`) 추론, 로봇 노트북 브리지(SSH 터널). tmux `place_opt` · `place_tunnel` · `place_sup` 가 사람 없이 돎, 끊기면 `supervise.sh` 가 다시 띄우고 브리지 고장은 `recover.sh` 가 초기 자세 · 호밍으로 복구 |
+| 실행 | OASYS 서버 GPU 1(`CUDA_VISIBLE_DEVICES=1`) 추론, 로봇 노트북 브리지(SSH 터널). tmux `place_opt` · `place_tunnel` · `place_sup` 가 사람 없이 돎, 끊기면 `supervise.sh` 가 다시 띄우고 브리지 고장은 `recover.sh` 가 초기 자세 · 호밍으로 복구 |
 | 순서 | ck1000 → ck2000 → ck3000, 체크포인트마다 배정표(최대 28회) → `final_pick.py` 로 가장 좋은 설정을 골라 05:55 까지 반복할 계획 |
 | 판정 (미리 정함) | 성공 = 목표를 한 번에 집고, 손목 사진에서 놓을 자리 3 cm 안 · 외부 카메라 4 cm 안, 다른 블록을 1.5 cm 넘게 밀지 않고, 다른 색(노랑 포함)을 들지 않음. 닫았다가 들기 전에 다시 열면 그 자리에서 실패(`missed_first_grasp`). 주 기준은 노랑이 범위 안에 있는 시행의 성공률 |
 
@@ -691,20 +691,20 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 - **최종 반복은 돌지 않았다.** 05:06 에 기한이 되어 ck3000 배정표를 멈추고 `final_pick.py` 가 설정을 골랐지만, `place_opt.py` 최종 단계가 `TypeError: dict() got multiple values for keyword argument 'seed'`(고른 설정에 이미 seed 가 있는데 기본값 seed=1 을 또 넘김, `place_opt.py` 409줄)로 바로 끝났다. 그래서 "고른 설정으로 노랑 포함 20회 연속" 확인은 하지 못했다.
 - 다음에 할 것: 409줄을 고친 뒤(설정에 있는 seed · zs 를 우선) ck2000 · 고른 설정으로 노랑 포함 시행을 반복해 성공률을 다시 잰다. 한 칸 2–5회라 효과 표는 아직 근거가 약하다.
-- 같은 날 오전(09:57 –)의 놓기 평가는 석환 모델 1 · 2 를 비교한 것으로 <SERVER_HOST> [석환 놓기 모델 1, 2 노랑 섞기 평가](#doc-place-eval-2026-11-23) 에 따로 적혀 있다(이 문서와 다른 모델).
+- 같은 날 오전(09:57 –)의 놓기 평가는 석환 모델 1 · 2 를 비교한 것으로 OASYS [석환 놓기 모델 1, 2 노랑 섞기 평가](#doc-place-eval-2026-11-23) 에 따로 적혀 있다(이 문서와 다른 모델).
 - 카메라 밝기: 이 실행은 `camera_exposure.json`(브리지 · 서버 같은 파일)을 썼다. 앞으로는 [../../Mirobot_data/W11/CAMERA_LIGHTING.md](../../Mirobot_data/W11/CAMERA_LIGHTING.md) 규칙대로 시작 전에 T1–T30 · b32 추론 기준과 비교한다.
 
 ---
 
 <a name="doc-robot-remote"></a>
 
-## 로봇 노트북 원격 접속 <SERVER_HOST> 역터널 (`ssh robot`)
+## 로봇 노트북 원격 접속 OASYS 역터널 (`ssh robot`)
 
 
-> **절차** · 확인 2026-11-16 · 로봇 노트북 `kmucs_laptop` (Windows 11, Mirobot COM6, D405 두 대) · <SERVER_HOST>
-> 연구실에 로봇 노트북만 켜 두고, 어디서든 <SERVER_HOST> 에 들어가 로봇 노트북의 스크립트(수집 등)를 실행하려고 만든 연결. 민수의 Tailscale 연결([../../Mirobot_data/W11/REMOTE_RUN.md](../../Mirobot_data/W11/REMOTE_RUN.md))과는 따로이고, 같은 sshd 로 들어간다.
+> **절차** · 확인 2026-11-16 · 로봇 노트북 `kmucs_laptop` (Windows 11, Mirobot COM6, D405 두 대) · OASYS
+> 연구실에 로봇 노트북만 켜 두고, 어디서든 OASYS 에 들어가 로봇 노트북의 스크립트(수집 등)를 실행하려고 만든 연결. 민수의 Tailscale 연결([../../Mirobot_data/W11/REMOTE_RUN.md](../../Mirobot_data/W11/REMOTE_RUN.md))과는 따로이고, 같은 sshd 로 들어간다.
 
-**지금 상태 (11/16 12:50)** — 재부팅 뒤 로그인 없이 터널이 열리고, <SERVER_HOST> 에서 `ssh robot` 이 된다. sshd 는 재부팅 때 사라져서 다시 등록했다(4절).
+**지금 상태 (11/16 12:50)** — 재부팅 뒤 로그인 없이 터널이 열리고, OASYS 에서 `ssh robot` 이 된다. sshd 는 재부팅 때 사라져서 다시 등록했다(4절).
 
 
 <a name="doc-robot-remote--1-구조"></a>
@@ -712,13 +712,13 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 ### 1. 구조
 
 ```
-아무 컴퓨터 ── SSH ──▶ <SERVER_HOST>
+아무 컴퓨터 ── SSH ──▶ OASYS
                         └─ ssh robot = 127.0.0.1:22122 ◀── 역터널 ── 로봇 노트북 (OasysTunnel 예약 작업)
                                                                      └─ sshd(22) → PowerShell → collect_wide.ps1 등 → Mirobot · D405
 ```
 
-- 연결은 로봇 노트북이 먼저 <SERVER_HOST> 로 건다(SSH 포트 100). 연구실 망에서 <SERVER_HOST> 로는 나갈 수 있지만, <SERVER_HOST> 에서 노트북으로는 길이 없어서다.
-- <SERVER_HOST> 는 명령을 보내고 기록 · 사진을 보는 자리다. 로봇과 카메라는 로봇 노트북이 직접 잡는다.
+- 연결은 로봇 노트북이 먼저 OASYS 로 건다(SSH 포트 100). 연구실 망에서 OASYS 로는 나갈 수 있지만, OASYS 에서 노트북으로는 길이 없어서다.
+- OASYS 는 명령을 보내고 기록 · 사진을 보는 자리다. 로봇과 카메라는 로봇 노트북이 직접 잡는다.
 - `ssh robot` 은 노트북 `<USER>`(관리자) 권한, 높은 무결성 수준으로 들어간다. 관리자 작업도 여기서 된다.
 
 
@@ -729,11 +729,11 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 <a name="doc-robot-remote---"></a>
 
-#### <SERVER_HOST> (`<SERVER_USER>`)
+#### OASYS (`<SERVER_USER>`)
 
 | 파일 | 내용 |
 | --- | --- |
-| `~/.ssh/id_robot` | <SERVER_HOST> → 노트북 전용 키 (11/16 새로 만듦, `oasys-to-robot-laptop`) |
+| `~/.ssh/id_robot` | OASYS → 노트북 전용 키 (11/16 새로 만듦, `oasys-to-robot-laptop`) |
 | `~/.ssh/config` | `Host robot` → `127.0.0.1:22122`, `User user`, `IdentityFile ~/.ssh/id_robot`, `HostKeyAlias robot-laptop` |
 | `~/.ssh/authorized_keys` | 노트북 터널 키(`mirobot-windows-tunnel`, W10 에 등록, 지문 `SHA256:L0BPPna…`) 줄에 `permitlisten="127.0.0.1:22122"` 추가. 포트 전달만 되고 로그인 · 명령은 막혀 있다. 바꾸기 전 파일 `authorized_keys.bak_20261116` |
 
@@ -744,7 +744,7 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 | 항목 | 내용 |
 | --- | --- |
-| `C:\ProgramData\ssh\administrators_authorized_keys` | <SERVER_HOST> 공개키 한 줄 추가 (`from="127.0.0.1,::1"` — 역터널로 들어올 때만 쓸 수 있다). 줄 수 3 (민수 키 2 + 이것) |
+| `C:\ProgramData\ssh\administrators_authorized_keys` | OASYS 공개키 한 줄 추가 (`from="127.0.0.1,::1"` — 역터널로 들어올 때만 쓸 수 있다). 줄 수 3 (민수 키 2 + 이것) |
 | 예약 작업 `OasysTunnel` | `<USER>`, 비밀번호 저장 안 함(S4U), 켜질 때 + 5분마다. `<USER_PATH>\AppData\Local\mirobot-tunnel\tunnel.ps1` 이 ssh 를 띄우고 끝나면 10초 뒤 다시 띄운다. 기록 `tunnel-runs.log`, ssh 로그 `tunnel-<날짜>.log` (돌고 있는 동안은 ssh 가 잡고 있어 못 읽는다) |
 | 예약 작업 `EnsureSshd` | SYSTEM, 켜질 때 + 5분마다. `C:\ProgramData\mirobot-tunnel\ensure_sshd.ps1` 이 sshd 를 자동 시작으로 맞추고 꺼져 있으면 켠다. 기록 `ensure_sshd.log` |
 | sshd 서비스 | `C:\Program Files\OpenSSH\sshd.exe` (OpenSSH 10.4, 민수가 winget 으로 설치), 자동 시작 |
@@ -754,7 +754,7 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 <a name="doc-robot-remote--3-쓰는-법--에서"></a>
 
-### 3. 쓰는 법 (<SERVER_HOST> 에서)
+### 3. 쓰는 법 (OASYS 에서)
 
 ```bash
 ssh robot hostname                                   # kmucs_laptop
@@ -792,9 +792,9 @@ ssh robot "Get-Content C:\mirobot-vla\Mirobot_data\W11\collect_wide_log.jsonl -T
 | --- | --- |
 | `Connection closed by 127.0.0.1 port 22122` | 터널은 있고 노트북 sshd 가 없다/꺼졌다. `ensure_sshd.log` 에 `sshd service missing` 이면 4절처럼 다시 등록 (연구실에서) |
 | `Connection refused` (22122) | 터널이 없다. 노트북이 꺼졌거나 인터넷이 끊겼다. 켜지면 5분 안에 다시 열린다 |
-| `ssh robot` 이 멈춰서 안 끝남 | 노트북 망이 갑자기 끊겨 <SERVER_HOST> 쪽에 죽은 터널이 남은 경우. <SERVER_HOST> sshd 가 알아챌 때까지(최대 약 2시간) 22122 를 잡고 있어 새 터널이 못 붙는다. 세션의 `[priv]` 프로세스는 root 소유지만, 그 아래 `sshd: <SERVER_USER>` 프로세스는 우리 계정이라 끝낼 수 있다(11/23 12:24, 노트북에 랜선을 꽂아 Wi-Fi 터널이 죽었을 때). `ss -ltne 'sport = :22122'` 의 `session-<번호>.scope` 를 보고, `/proc/<pid>/cgroup` 이 같은 세션인 `sshd: <SERVER_USER>`(셸 없이 포트만 전달해 `@notty` 가 붙지 않는다)에 `kill -TERM`. 포트가 곧바로 풀리고 노트북 터널이 10초 안에 다시 붙었다. 브리지가 꺼져 있으면 `ssh robot "Start-ScheduledTask -TaskName MirobotBridge"` |
+| `ssh robot` 이 멈춰서 안 끝남 | 노트북 망이 갑자기 끊겨 OASYS 쪽에 죽은 터널이 남은 경우. OASYS sshd 가 알아챌 때까지(최대 약 2시간) 22122 를 잡고 있어 새 터널이 못 붙는다. 세션의 `[priv]` 프로세스는 root 소유지만, 그 아래 `sshd: <SERVER_USER>` 프로세스는 우리 계정이라 끝낼 수 있다(11/23 12:24, 노트북에 랜선을 꽂아 Wi-Fi 터널이 죽었을 때). `ss -ltne 'sport = :22122'` 의 `session-<번호>.scope` 를 보고, `/proc/<pid>/cgroup` 이 같은 세션인 `sshd: <SERVER_USER>`(셸 없이 포트만 전달해 `@notty` 가 붙지 않는다)에 `kill -TERM`. 포트가 곧바로 풀리고 노트북 터널이 10초 안에 다시 붙었다. 브리지가 꺼져 있으면 `ssh robot "Start-ScheduledTask -TaskName MirobotBridge"` |
 | 브리지가 `WriteFile failed (PermissionError(13 …))` | 로봇 USB(COM6)가 다시 연결돼 브리지가 끊긴 포트를 잡고 있다(11/17 09:26, 로봇 전원을 껐다 켬 등). 브리지를 다시 켠다(`Stop-ScheduledTask MirobotBridge`, 브리지 python 종료, `Start-ScheduledTask MirobotBridge`). 전원을 껐다 켰으면 `Alarm` 이라 호밍도 한다 |
-| 노트북 쪽 확인 | 로그인해서 `Get-Content <USER_PATH>\AppData\Local\mirobot-tunnel\tunnel-runs.log -Tail 5` (`start` 뒤에 `exit 255` 가 반복되면 <SERVER_HOST> 에 못 붙는 것) |
+| 노트북 쪽 확인 | 로그인해서 `Get-Content <USER_PATH>\AppData\Local\mirobot-tunnel\tunnel-runs.log -Tail 5` (`start` 뒤에 `exit 255` 가 반복되면 OASYS 에 못 붙는 것) |
 
 
 <a name="doc-robot-remote--6-남은-일"></a>
@@ -803,7 +803,7 @@ ssh robot "Get-Content C:\mirobot-vla\Mirobot_data\W11\collect_wide_log.jsonl -T
 
 - 재부팅 뒤 로그인 없이 수집을 시작하려면 `MirobotCollect` 를 S4U 로 바꾸거나 자동 로그인을 켜야 한다. 수집 스크립트가 로그인 없는 세션에서 카메라 · 키 입력을 쓸 수 있는지 먼저 봐야 한다. 아직 정하지 않았다.
 - Windows 기본 OpenSSH Server(9.5)가 설치된 채 남아 있다. 업데이트가 sshd 를 다시 등록하려 할 수 있어, 수집이 끝난 뒤 지울지 정한다.
-- 로봇 노트북을 같이 쓰는 민수에게 알릴 것: <SERVER_HOST> 키가 하나 늘었고, 예약 작업 두 개가 생겼고, sshd 를 다시 등록했다.
+- 로봇 노트북을 같이 쓰는 민수에게 알릴 것: OASYS 키가 하나 늘었고, 예약 작업 두 개가 생겼고, sshd 를 다시 등록했다.
 
 ---
 
@@ -976,7 +976,7 @@ B 는 T1–T30 을 다시 넣어 같이 가르친다. 안쪽 배치를 계속 �
 
 ### 5. 실행 순서
 
-모두 <SERVER_HOST> 의 저장소 맨 위(`<USER_PATH>/UROP`)에서 친다. 5-1, 5-2 에서 쓰는 공통 변수:
+모두 OASYS 의 저장소 맨 위(`<USER_PATH>/UROP`)에서 친다. 5-1, 5-2 에서 쓰는 공통 변수:
 
 ```bash
 cd <USER_PATH>/UROP
@@ -1188,7 +1188,7 @@ CUDA_VISIBLE_DEVICES='' cosmos-policy/.venv/bin/python -m tools.check_cosmos_dat
 | 시작 가중치 | Hugging Face `nvidia/Cosmos-Policy-LIBERO-Predict2-2B` |
 | batch | 유효 32 (GPU 2장 × GPU당 1 × accum 16) |
 | update | 3,000, 학습률 최대 1e-5 |
-| GPU | <SERVER_HOST> 2, 3 (포트 12342) |
+| GPU | OASYS 2, 3 (포트 12342) |
 | job 이름 | `w12_place_t01_t20_two_view_b32_3000` |
 | 시작 | 11/20 21:55 (`bash docs/W12/train_place.sh`, 사용자가 tmux 로) |
 
@@ -1410,8 +1410,8 @@ W11 기준 평가의 `eval_episode.sh` 를 그대로 따른다.
 
 | | 장점 | 단점 |
 | --- | --- | --- |
-| 로봇 노트북 WSL (RTX 5070 8 GB, W11 기준 평가를 돌린 곳) | W11 기준 평가와 조건이 같아서 바로 비교된다. 터널을 안 거쳐 칸이 빠르다(11/13 약 1초/칸). <SERVER_HOST> 학습과 GPU 를 다투지 않는다 | 8 GB 가 빠듯하고, GPU 가 85°C 를 넘으면 쉬어야 해서 시간이 늘 수 있다. WSL 배포본 `<USER_PATH>/UROP` 에 새 코드를 맞춰 넣어야 한다 |
-| <SERVER_HOST> (RTX 4090) | 추론 한 번이 0.31초로 빠르다. 코드를 고친 자리에서 바로 돌린다 | 터널 때문에 칸이 느리다(11/18 I1red: 250초에 96칸, 약 2.6초/칸). 기준 평가만큼 칸을 주려면 시간 제한을 두 배 넘게 늘려야 해서 3시간에 30회를 못 끝낸다. 11/19 10:24 기준으로 학습 B 가 11시쯤, A 가 14시쯤까지 GPU 를 쓴다 |
+| 로봇 노트북 WSL (RTX 5070 8 GB, W11 기준 평가를 돌린 곳) | W11 기준 평가와 조건이 같아서 바로 비교된다. 터널을 안 거쳐 칸이 빠르다(11/13 약 1초/칸). OASYS 학습과 GPU 를 다투지 않는다 | 8 GB 가 빠듯하고, GPU 가 85°C 를 넘으면 쉬어야 해서 시간이 늘 수 있다. WSL 배포본 `<USER_PATH>/UROP` 에 새 코드를 맞춰 넣어야 한다 |
+| OASYS (RTX 4090) | 추론 한 번이 0.31초로 빠르다. 코드를 고친 자리에서 바로 돌린다 | 터널 때문에 칸이 느리다(11/18 I1red: 250초에 96칸, 약 2.6초/칸). 기준 평가만큼 칸을 주려면 시간 제한을 두 배 넘게 늘려야 해서 3시간에 30회를 못 끝낸다. 11/19 10:24 기준으로 학습 B 가 11시쯤, A 가 14시쯤까지 GPU 를 쓴다 |
 
 → 제안: 로봇 노트북 WSL.
 
@@ -1425,7 +1425,7 @@ W11 기준 평가의 `eval_episode.sh` 를 그대로 따른다.
 | W11 기준 평가와 같게 (250초, `watch_grasp` 켬) | 20/45, E1–E5 5/15 와 바로 비교된다. 한 회 약 6분이라 3시간에 30회가 들어간다 | 집기 직전에 시간이 다 되는 회가 생길 수 있다. W11 성공 회는 집기까지 중앙값이 238초였다 |
 | 더 길게 (예: 400초, `watch_grasp` 끔) | 모델이 끝내 집을 수 있는지 더 오래 본다 | 기준 평가와 조건이 달라져 비교가 흐려진다. 실패한 회가 길어져서 3시간에 30회를 못 채운다 |
 
-→ 제안: W11 기준 평가와 같게. 11/18 에 250초가 짧아 보였던 건 <SERVER_HOST> 터널로 돌려서 칸이 느렸기 때문이다. 노트북에서는 같은 250초에 칸을 두 배 넘게 간다.
+→ 제안: W11 기준 평가와 같게. 11/18 에 250초가 짧아 보였던 건 OASYS 터널로 돌려서 칸이 느렸기 때문이다. 노트북에서는 같은 250초에 칸을 두 배 넘게 간다.
 
 
 <a name="doc-yellow-eval--d3-블록을-다-바꿨다는-신호"></a>
@@ -1434,7 +1434,7 @@ W11 기준 평가의 `eval_episode.sh` 를 그대로 따른다.
 
 | | 장점 | 단점 |
 | --- | --- | --- |
-| 사람이 신호를 주고 카메라로 한 번 더 확인 (<SERVER_HOST> 채팅에 "바꿨어" → 채팅이 노트북에 `swap_ok.txt` 를 쓴다. 11/18 `-ManualPlace` 와 같은 방식) | 손이 매트에서 빠진 다음에만 로봇이 움직인다. 11/18 수집에서 써 본 방식이다 | 묶음마다 채팅에 한 번 말해야 한다 |
+| 사람이 신호를 주고 카메라로 한 번 더 확인 (OASYS 채팅에 "바꿨어" → 채팅이 노트북에 `swap_ok.txt` 를 쓴다. 11/18 `-ManualPlace` 와 같은 방식) | 손이 매트에서 빠진 다음에만 로봇이 움직인다. 11/18 수집에서 써 본 방식이다 | 묶음마다 채팅에 한 번 말해야 한다 |
 | 카메라만 (색 조합이 맞으면 30초 뒤 시작) | 사람이 블록만 바꾸면 된다 | 손이 아직 매트 근처에 있을 때 로봇이 움직일 수 있다 |
 
 → 제안: 사람 신호 + 카메라 확인.
@@ -1447,7 +1447,7 @@ W11 기준 평가의 `eval_episode.sh` 를 그대로 따른다.
 - 로봇 노트북 WSL 에 `<USER_PATH>/UROP` 와 W11 b32 체크포인트(`w11_t01_t30_two_view_b32_3000/.../iter_000003000`)가 그대로 있는지
 - 브리지가 학습 때 노출(33000)로 떠 있는지. 11/18 에 `<USER_PATH>\mirobot-vla\camera_exposure.json` 을 `.collect_20261118` 로 치웠는데, 수집 스크립트를 다시 돌리면 이 파일이 다시 생긴다
 - 노랑이 손목 사진과 외부 사진 양쪽에서 한 덩어리로 잡히는지. S1 E1 배치를 사람이 놓고 사진만 찍어 본다(로봇은 안 움직임)
-- 어느 판의 `rearrange.py` 를 쓸지. 11/17 에 손목 정렬(`align`)이 들어갔고, 11/18 에 큰 보정을 믿지 않게 고친 것(`ALIGN_MAX_MM`, `ALIGN_X_MIN`)은 <SERVER_HOST> 에만 있고 커밋하지 않았다. E1–E5 는 손목 화면 안쪽이라 W11 판으로도 맞춰졌다
+- 어느 판의 `rearrange.py` 를 쓸지. 11/17 에 손목 정렬(`align`)이 들어갔고, 11/18 에 큰 보정을 믿지 않게 고친 것(`ALIGN_MAX_MM`, `ALIGN_X_MIN`)은 OASYS 에만 있고 커밋하지 않았다. E1–E5 는 손목 화면 안쪽이라 W11 판으로도 맞춰졌다
 - 처음 한 번은 `--test` (기록 안 남김)로 한 회만 돌린다
 
 

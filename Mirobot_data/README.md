@@ -243,7 +243,7 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.prepare Mirobot_data/W11/L31_re
 docs/W9/.venv/Scripts/python.exe tools/send_to_oasys.py Mirobot_data/W11/L31_red Mirobot_data/W11/L31_green Mirobot_data/W11/L31_blue
 ```
 
-- <SERVER_HOST> `~/UROP/` 아래 같은 경로(`Mirobot_data/W11/L31_red` …)로 간다. 노트북의 `~/.ssh/config` `<SERVER_HOST>` 설정과 키를 쓴다
+- OASYS `~/UROP/` 아래 같은 경로(`Mirobot_data/W11/L31_red` …)로 간다. 노트북의 `~/.ssh/config` `OASYS` 설정과 키를 쓴다
 - 보낸 뒤 서버에서 파일마다 SHA-256을 비교해 `sent and verified`를 출력한다. 하나라도 다르면 오류로 멈춘다
 - 서버에 이미 있는 폴더는 건너뛴다. 성공 여부(`real_success`)를 적은 뒤처럼 고쳐서 다시 보낼 때만 `--overwrite`
 - 왜: 저장소 LFS가 이미 12.3 GiB로 GitHub Free·Pro 한도(저장 10 GiB, 한 달 내려받기 10 GiB)를 넘었고, 자동 녹화는 하나에 약 100 MB다. `.gitignore`가 `Mirobot_data/W11/` 이후 주차를 git에서 뺀다

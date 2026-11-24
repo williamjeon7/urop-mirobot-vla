@@ -1,6 +1,6 @@
-"""Copy recording folders from the laptop to the same path on training-server over SSH, then verify every file by SHA-256.
+"""Copy recording folders from the laptop to the same path on OASYS over SSH, then verify every file by SHA-256.
 
-배경: W11 부터 녹화는 git(LFS)에 올리지 않고 training-server 로 직접 보낸다 — 저장소 LFS 가 이미 GitHub 한도(10 GiB)를 넘었다
+배경: W11 부터 녹화는 git(LFS)에 올리지 않고 OASYS 로 직접 보낸다 — 저장소 LFS 가 이미 GitHub 한도(10 GiB)를 넘었다
 (Mirobot_data/README.md 7번, docs/W11/AUTO_COLLECT.md, 11/10 사용자 결정). 로봇·카메라는 쓰지 않는다.
 
     docs/W9/.venv/Scripts/python.exe tools/send_to_oasys.py Mirobot_data/W11/L31_red Mirobot_data/W11/L31_green Mirobot_data/W11/L31_blue
@@ -19,8 +19,8 @@ import tarfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-HOST = 'training-server'          # Host alias in ~/.ssh/config; address, port and user stay out of Git (PUBLIC_RELEASE D14)
-REMOTE_REPO = '~/UROP'  # the training-server checkout (docs/SETUP_LINUX.md); home-relative so no account name in Git
+HOST = 'OASYS'          # Host alias in ~/.ssh/config; address, port and user stay out of Git (PUBLIC_RELEASE D14)
+REMOTE_REPO = '~/UROP'  # the OASYS checkout (docs/SETUP_LINUX.md); home-relative so no account name in Git
 
 
 def ssh(host, command, data=None):

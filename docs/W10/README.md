@@ -36,7 +36,7 @@
 | [DATA_CHECK.md](#doc-data-check) | 녹화 → Cosmos 학습 데이터 점검, 새 녹화 때 다시 돌리는 명령 |
 | [TRAINING.md](#doc-training) | 이 데이터로 학습하고 스텝별·색별로 비교하는 순서 |
 | [TRAINING_RESULT.md](#doc-training-result) | 시연 90개·4,000 update 파인튜닝의 완료 근거·실행 조건·저장 산출물 |
-| [DEPLOY_MIROBOT.md](#doc-deploy-mirobot) | <SERVER_HOST> USB 직결 또는 Windows 로봇 노트북·서버 연결 실행 절차 |
+| [DEPLOY_MIROBOT.md](#doc-deploy-mirobot) | OASYS USB 직결 또는 Windows 로봇 노트북·서버 연결 실행 절차 |
 | [PUBLIC_RELEASE.md](#doc-public-release) | GitHub 공개 전환 계획 — 공개되면 보이는 범위, 찾을 것, 공개 방식 비교, 진행 묶음과 정할 것 |
 | [ExperimentResult.md](#doc-experimentresult) | 실물 집기 I1–I5 결과 — 색별·회차별 성공률, motion scale 등 실행 설정, 회차마다 달랐던 X·Y·Z 한계와 종료 규칙, 시행별 기록 |
 | [GPUTraining.md](#doc-gputraining) | 실험 모델의 학습 — NVIDIA LIBERO 사전학습(H100 × 64, 시연 약 2,000)과 우리 Mirobot 파인튜닝(RTX 4090 × 2, 시연 90)의 환경·데이터셋 |
@@ -136,9 +136,9 @@
 
 <a name="doc-worklog--1106-9--한-대에서-비밀번호-없이-로컬-실행-준비"></a>
 
-### 11/06 9. <SERVER_HOST> 한 대에서 비밀번호 없이 로컬 실행 준비
+### 11/06 9. OASYS 한 대에서 비밀번호 없이 로컬 실행 준비
 
-- **왜** — Windows 명령을 <SERVER_HOST> Bash에서 실행한 문제를 해결하고, 사용자 선택에 따라 Linux 한 대에서 USB 브리지와 모델을 실행하기 위해
+- **왜** — Windows 명령을 OASYS Bash에서 실행한 문제를 해결하고, 사용자 선택에 따라 Linux 한 대에서 USB 브리지와 모델을 실행하기 위해
 - **한 것** — Python 3.10 `urop/`에 USB 패키지 설치. `setup_mirobot_local.sh`, `run_mirobot_local.sh`와 실행기 추가: USB 포트 선택·권한 확인, 로컬 브리지 자동 시작·종료, 기본 미리보기, 명시적 `--execute`
 - **결과** — 저장 관측으로 체크포인트 687개 키 로드·추론 1.40초·명령 4개 미리보기 완료. 관련 테스트 30개·subtest 14개 통과. 서버에서 로봇 포트·D405 모두 0개로 감지되어 실시간 실행과 실물 동작은 미확인
 - **근거** — `logs/mirobot_local_smoke_20261106_HiTbdt.log`, `cosmos-policy/W10/evaluations/real/20261106_162305_405771_red_offline_smoke/`
@@ -483,10 +483,10 @@ Mirobot과 D405의 USB는 Windows 노트북에 꽂는다. 모델과 가중치는
 
 | 터미널 | 구분하는 법 | 하는 일 |
 | --- | --- | --- |
-| <SERVER_HOST> Bash | `<SERVER_USER>@<SERVER_HOST>:~/UROP$` | 설치 준비, 연결 확인, 모델 실행 |
+| OASYS Bash | `<SERVER_USER>@OASYS:~/UROP$` | 설치 준비, 연결 확인, 모델 실행 |
 | Windows 로컬 PowerShell | `PS C:\...>` | 최초 설치 명령 실행, USB 연결 프로그램 유지 |
 
-Windows 로컬 터미널은 현재 `UROP [SSH: <SERVER_HOST>]` 창에서 **Ctrl+Shift+P → `Terminal: Create New Integrated Terminal (Local)`**로 연다. 시작 화면으로 돌아갈 필요는 없다. [VS Code 안내](https://code.visualstudio.com/docs/terminal/advanced#_local-terminals-in-remote-windows)
+Windows 로컬 터미널은 현재 `UROP [SSH: OASYS]` 창에서 **Ctrl+Shift+P → `Terminal: Create New Integrated Terminal (Local)`**로 연다. 시작 화면으로 돌아갈 필요는 없다. [VS Code 안내](https://code.visualstudio.com/docs/terminal/advanced#_local-terminals-in-remote-windows)
 
 새 로컬 터미널이 Git Bash나 명령 프롬프트로 열렸다면 `powershell.exe -NoProfile`을 입력해 PowerShell로 바꾼다. `PS C:\...>`가 표시되는지 확인한다.
 
@@ -505,11 +505,11 @@ Windows 로컬 터미널은 현재 `UROP [SSH: <SERVER_HOST>]` 창에서 **Ctrl+
 Mirobot 전원을 켜고 Mirobot과 D405를 Windows 노트북에 USB로 연결한다.
 장치를 사용 중인 녹화 프로그램, 시리얼 모니터, 카메라 뷰어는 닫는다.
 
-<SERVER_HOST> Bash에서 실행한다. 처음 한 번은 서버 접속 정보 파일부터 만든다 (Git 에 올라가지 않는 파일).
+OASYS Bash에서 실행한다. 처음 한 번은 서버 접속 정보 파일부터 만든다 (Git 에 올라가지 않는 파일).
 
 ```bash
 cd <USER_PATH>/UROP
-cp -n config/connection.example.json config/connection.local.json   # 처음 한 번 — <SERVER_HOST> 주소·계정·SSH 포트를 채운다
+cp -n config/connection.example.json config/connection.local.json   # 처음 한 번 — OASYS 주소·계정·SSH 포트를 채운다
 bash tools/connect_windows.sh
 ```
 
@@ -547,7 +547,7 @@ Windows 터미널에 `Keep this window open`이 나오면 그 터미널을 계�
 OASYS에 `WINDOWS_CONNECTED`가 나오면 임시 설치 서버는 자동으로 닫힌다.
 설치 과정에서는 로봇을 움직이거나 녹화하지 않는다.
 
-이제 <SERVER_HOST> Bash에서 확인한다.
+이제 OASYS Bash에서 확인한다.
 
 ```bash
 bash tools/run_mirobot_local.sh --devices
@@ -594,7 +594,7 @@ Mirobot 전원과 두 USB 연결을 확인한다. 같은 VS Code 창에서 Windo
 
 #### 2-2. OASYS에서 연결 확인
 
-기존 <SERVER_HOST> Bash를 선택해 실행한다.
+기존 OASYS Bash를 선택해 실행한다.
 
 ```bash
 cd <USER_PATH>/UROP
@@ -612,7 +612,7 @@ bash tools/run_mirobot_local.sh --check
 연결 프로그램은 시작할 때 호밍하지 않는다. 전원을 켠 직후, `Locked`·`A106`이 나올 때, 손으로 로봇을 움직였을 때 실행한다.
 3-3의 실제 집기 실행은 **호밍하지 않는다.** 그리퍼를 열고 초기 위치로만 간다. 그래서 그날 처음 실행하기 전, 전원을 켠 뒤, 잠겼을 때는 여기서 먼저 호밍한다.
 
-**실제로 로봇이 움직인다.** 로봇 주변을 비우고 <SERVER_HOST> Bash에서 실행한다. Windows 연결 터미널은 켜 둔다.
+**실제로 로봇이 움직인다.** 로봇 주변을 비우고 OASYS Bash에서 실행한다. Windows 연결 터미널은 켜 둔다.
 
 ```bash
 urop/bin/python - <<'PY'
@@ -631,7 +631,7 @@ bash tools/run_mirobot_local.sh --check
 
 ### 3. 매 실험마다 실행하기
 
-여기부터는 <SERVER_HOST> Bash만 사용한다. Windows 연결 터미널은 켜 둔 상태로 둔다.
+여기부터는 OASYS Bash만 사용한다. Windows 연결 터미널은 켜 둔 상태로 둔다.
 
 
 <a name="doc-deploy-mirobot--3-1-블록과-카메라-확인"></a>
@@ -685,7 +685,7 @@ bash tools/run_mirobot_local.sh --color red --execute --until-pickup --open-loop
 3. 지금 자세에서 초기 위치 `X198.67 Y0 Z230.72 A0 B0 C0`로 바로 이동해 도착(2 mm·1° 이내)을 확인한다. 브리지가 한 번에 25 mm까지만 받으므로 멀면 24 mm씩 이어서 간다. 이동 경로에 블록이나 손이 없게 한다.
 4. 모델을 준비하고 관측, 추론, 한 action 이동을 반복한다.
 5. 그리퍼가 닫히고 로봇이 15 mm 이상 상승한 뒤, 블록이 연속 관측에서 그리퍼 근처에 유지되면 집기로 보고 정지한다. 세 색을 모두 본다. 지시한 색이면 **성공으로 자동 기록**하고, **다른 색이면 그 자리에서 멈추고 실패로 자동 기록**한다(유형 `wrong_object`, 집은 색). `result.md` 에는 "성공 (자동 판정, 영상 확인 전)"처럼 표시된다. 자동 확인은 바닥에 놓인 블록을 들린 것으로 잘못 볼 수 있으므로, 영상을 보고 정답을 넣으면 그 값으로 바뀐다("사람의 최종 판정").
-6. 정책 로그와 MP4 영상을 <SERVER_HOST> 시행 폴더에 저장한다. 영상을 남기지 않으려면 명령 끝에 `--no-record-video` 를 붙인다.
+6. 정책 로그와 MP4 영상을 OASYS 시행 폴더에 저장한다. 영상을 남기지 않으려면 명령 끝에 `--no-record-video` 를 붙인다.
 7. **초기 위치로 돌아간다.** 어떤 이유로 끝났든(집기·다른 색·한계·시간 초과) 먼저 제자리에서 Z 230.72 mm 까지 올린 뒤 초기 위치 `X198.67 Y0 Z230.72` 로 간다. 블록 위를 낮게 가로지르지 않기 위해서다. 그리퍼는 그대로 둔다(들고 있던 블록은 들고 온다). `Ctrl+C` 로 멈췄거나 로봇이 `Idle` 이 아니면(고장·잠김) 움직이지 않는다. 기록은 `return_to_initial.jsonl`, 결과는 `launch.json` 의 `return_to_initial`. 돌아가지 않게 하려면 `--no-return` 을 붙인다.
 
 초기화가 실패하면 모델 동작으로 넘어가지 않는다.
@@ -801,7 +801,7 @@ Mirobot_data/W10/I1/
     └── wrist_0000.png       모델이 사용한 첫 입력 영상
 ```
 
-정상적으로 영상을 가져오면 `<SERVER_HOST> 영상 저장 완료:` 뒤에 경로가 출력된다.
+정상적으로 영상을 가져오면 `OASYS 영상 저장 완료:` 뒤에 경로가 출력된다.
 MP4는 녹화가 끝난 뒤 재생한다. 원본은 Windows의 `$HOME\mirobot-policy\policy_recordings\I1\`에도 남는다.
 전송이 실패했을 때는 이 Windows 원본부터 확인한다.
 
@@ -885,7 +885,7 @@ cosmos-policy/.venv/bin/python -m server.hide_and_seek --data outputs/failure_da
 | 증상 | 확인할 것 |
 | --- | --- |
 | Windows 설치용 주소에 접속되지 않음 | Ports 탭의 `8766`과 Local Address 확인. 설치 준비 터미널(`connect_windows.sh`)을 껐다면 다시 실행해 새 주소를 받기 |
-| `connection.local.json is missing` (<SERVER_HOST>) | `config/connection.example.json` 을 `config/connection.local.json` 으로 복사하고 주소·계정·SSH 포트 채우기 |
+| `connection.local.json is missing` (OASYS) | `config/connection.example.json` 을 `config/connection.local.json` 으로 복사하고 주소·계정·SSH 포트 채우기 |
 | `Missing ...\config\connection.local.json` (Windows) | 11/07 이전에 설치한 Windows 코드. 1절 자동 설치를 다시 하면 이 파일이 생긴다 |
 | Windows 브리지 유지 종료 | `-Stop`을 실행했거나 Windows USB 브리지 프로세스 자체가 실패했는지 확인. SSH 터널 단절만으로는 브리지가 종료되지 않으며 자동 재연결한다 |
 | `Windows USB 연결 프로그램/역터널이 아직 연결되지 않았습니다` 또는 `Connection refused` | 2절의 Windows 연결 프로그램을 켜고 `--check` 실행 |
@@ -967,7 +967,7 @@ Windows 연결 프로그램을 먼저 종료하고 1절의 자동 설치를 다�
 
 #### 로봇 없이 모델만 검사
 
-<SERVER_HOST> Bash에서 실행한다. 저장 관측을 사용하므로 Windows 연결과 USB 장치는 필요 없다.
+OASYS Bash에서 실행한다. 저장 관측을 사용하므로 Windows 연결과 USB 장치는 필요 없다.
 MP4와 I 번호는 만들지 않으며 로그는 `cosmos-policy/W10/evaluations/real/`에 남는다.
 
 ```bash
@@ -988,7 +988,7 @@ CUDA_VISIBLE_DEVICES=0 bash tools/run_mirobot_local.sh --color red --max-steps 4
 
 <a name="doc-deploy-mirobot--usb를--본체에-직접-꽂은-경우"></a>
 
-#### USB를 <SERVER_HOST> 본체에 직접 꽂은 경우
+#### USB를 OASYS 본체에 직접 꽂은 경우
 
 Mirobot과 D405가 실제로 OASYS에 연결된 경우에만 사용한다. Windows 연결 프로그램은 필요 없다.
 
@@ -1009,7 +1009,7 @@ bash tools/run_mirobot_local.sh --serial-port /dev/ttyUSB0 --color red --execute
 
 | 항목 | 기본값 |
 | --- | --- |
-| <SERVER_HOST> 저장소 | `<USER_PATH>/UROP` |
+| OASYS 저장소 | `<USER_PATH>/UROP` |
 | 서버 SSH 접속 정보 | `config/connection.local.json` (Git 제외, 예시 `config/connection.example.json`) |
 | Windows 설치 폴더 | `$HOME\mirobot-policy` |
 | Python | Windows `urop`와 서버 `cosmos-policy/.venv`, 모두 3.10 |
@@ -1305,7 +1305,7 @@ motion scale(로봇의 움직임 속도가 너무 느리다), 한 query 당 acti
 | 단계 | 누가 | 출발 가중치 | 데이터 | GPU | 학습량 |
 | --- | --- | --- | --- | --- | --- |
 | 1. LIBERO 사전학습 | NVIDIA (공개 체크포인트) | Cosmos-Predict2-2B 영상 모델 | LIBERO 시뮬레이션 4개 스위트, 시연 약 2,000개 (Franka Panda) | H100 80GB × 64 (8노드) | 40K gradient step, 약 48시간 |
-| 2. Mirobot 파인튜닝 (W10) | 우리 (<SERVER_HOST> 서버) | 1단계 체크포인트 `Cosmos-Policy-LIBERO-Predict2-2B.pt` | Mirobot 실물 시연 90개, 27,820 step | RTX 4090 24GB × 2 | 4,000 update, 6시간 38분 |
+| 2. Mirobot 파인튜닝 (W10) | 우리 (OASYS 서버) | 1단계 체크포인트 `Cosmos-Policy-LIBERO-Predict2-2B.pt` | Mirobot 실물 시연 90개, 27,820 step | RTX 4090 24GB × 2 | 4,000 update, 6시간 38분 |
 
 1단계는 직접 학습하지 않고 공개 체크포인트를 받아 썼다. 1단계 내용은 Cosmos Policy 공식 문서(`cosmos-policy/docs/upstream/README.md`, `LIBERO.md`)에 적힌 값이다.
 
@@ -1363,7 +1363,7 @@ motion scale(로봇의 움직임 속도가 너무 느리다), 한 query 당 acti
 
 <a name="doc-gputraining--31-gpu-환경--서버"></a>
 
-#### 3.1. GPU 환경 (<SERVER_HOST> 서버)
+#### 3.1. GPU 환경 (OASYS 서버)
 
 | 항목 | 내용 |
 | --- | --- |
@@ -2064,7 +2064,7 @@ GitHub 문서에서 확인한 것 (11/07):
 | ④ 저작권 | 외부에서 가져온 코드 | 출처와 원래 라이선스를 표시. 재배포가 안 되는 라이선스면 뺀다. 우리 것은 MIT (4.5절, D5) |
 | ⑤ 데이터 | 원본 녹화 | 4.4절 (D4) |
 | ⑥ 정리 | zip 3개(`gcode_run.zip`, `mirobot-policy-robot.zip`, `data/gcode_run.zip`), 깨진 gitlink `mirobot-vla`, `.aborted` 파일, pkl 3개 | 모든 커밋에서 뺀다 |
-| ⑦ 그대로 두는 것 | 서버 이름(<SERVER_HOST>), 카메라·로봇 일련번호 | 그대로 — IP·포트·계정이 빠지면 이것만으로는 접속할 수 없다 |
+| ⑦ 그대로 두는 것 | 서버 이름(OASYS), 카메라·로봇 일련번호 | 그대로 — IP·포트·계정이 빠지면 이것만으로는 접속할 수 없다 |
 | ⑧ pptx 5개 | 안의 글자 | ①·②에 걸리는 부분만 처리하고 파일은 남긴다 |
 | ⑨ 커밋 메시지 | 세션 링크·세션 ID / Claude 공동 작성자 표시 | 지운다 / 남긴다 (4.5절, D11). 그 밖은 위 규칙 그대로 |
 

@@ -1,4 +1,4 @@
-# 로봇 노트북에 training-server 역터널 예약 작업 두 개를 만든다 (11/16 training-server 에서 ssh robot 으로 실행한 것과 같은 내용).
+# 로봇 노트북에 OASYS 역터널 예약 작업 두 개를 만든다 (11/16 OASYS 에서 ssh robot 으로 실행한 것과 같은 내용).
 # config/connection.local.json 을 작성한 뒤, 로봇 계정의 관리자 PowerShell 에서 실행한다.
 # 설명: docs/W12/ROBOT_REMOTE.md
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -10,7 +10,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\..\..\config\connection.loca
 
 # 1. tunnel loop (runs as user, S4U). One ssh at a time; restarts 10 s after it exits.
 @'
-# training-server 역터널: training-server 127.0.0.1:22122 -> 이 노트북 sshd(22). 예약 작업 OasysTunnel 이 실행한다 (docs/W12).
+# OASYS 역터널: OASYS 127.0.0.1:22122 -> 이 노트북 sshd(22). 예약 작업 OasysTunnel 이 실행한다 (docs/W12).
 $dir = (Join-Path $env:LOCALAPPDATA 'mirobot-tunnel')
 $ssh = @('C:\Program Files\OpenSSH\ssh.exe', 'C:\Windows\System32\OpenSSH\ssh.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
 $runs = Join-Path $dir 'tunnel-runs.log'
@@ -51,7 +51,7 @@ $a1 = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -E
 $p1 = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$env:USERNAME" -LogonType S4U -RunLevel Limited
 Register-ScheduledTask -TaskName OasysTunnel -Action $a1 -Principal $p1 -Settings $settings `
     -Trigger @((New-ScheduledTaskTrigger -AtStartup), (Every5MinTrigger)) `
-    -Description 'training-server reverse tunnel 127.0.0.1:22122 -> sshd 22 (docs/W12)' -Force | Out-Null
+    -Description 'OASYS reverse tunnel 127.0.0.1:22122 -> sshd 22 (docs/W12)' -Force | Out-Null
 
 $a2 = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$sdir\ensure_sshd.ps1`""
 $p2 = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest

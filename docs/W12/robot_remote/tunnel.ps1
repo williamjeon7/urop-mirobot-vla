@@ -1,5 +1,5 @@
 # 참고용 사본. 로봇 노트북에는 install_tasks.ps1 이 만든다.
-# training-server 역터널: training-server 127.0.0.1:22122 -> 이 노트북 sshd(22). 예약 작업 OasysTunnel 이 실행한다 (docs/W12).
+# OASYS 역터널: OASYS 127.0.0.1:22122 -> 이 노트북 sshd(22). 예약 작업 OasysTunnel 이 실행한다 (docs/W12).
 $dir = (Join-Path $env:LOCALAPPDATA 'mirobot-tunnel')
 $ssh = @('C:\Program Files\OpenSSH\ssh.exe', 'C:\Windows\System32\OpenSSH\ssh.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
 $runs = Join-Path $dir 'tunnel-runs.log'

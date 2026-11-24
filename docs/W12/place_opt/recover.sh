@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# W12 PLACE 최적화 자동 복구 (place_opt.py 가 부른다). docs/W11/remote_eval/resume.sh 를 training-server 경로로 옮긴 것. **로봇이 움직인다.**
+# W12 PLACE 최적화 자동 복구 (place_opt.py 가 부른다). docs/W11/remote_eval/resume.sh 를 OASYS 경로로 옮긴 것. **로봇이 움직인다.**
 # 1) 로봇 노트북 브리지(예약 작업 MirobotBridge)를 다시 켠다 — fault 잠금이 풀린다
 # 2) 로봇이 Idle 이면 위로 올려(블록에서 멀리) 초기 위치로 옮긴 뒤 호밍한다. 그리퍼에 블록이 있으면 호밍 중 열려서 떨어진다
 #    (떨어진 블록은 다음 재배치가 다시 잰다. 손목 화면 밖으로 가면 재배치가 실패해 사람 확인으로 멈춘다)

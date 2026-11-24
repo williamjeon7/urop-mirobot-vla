@@ -28,7 +28,7 @@
   `--log`는 손 좌표 JSONL(`panda-poses/1`, [W6 분업 Panda 쪽과 Mirobot 쪽](../README.md#doc-division) 3장)이다. 이 폴더는 Panda 쪽이고,
   Mirobot 변환(`tools/poses_to_gcode.py`, `common/`)은 Mirobot 쪽이 맡는다. 만든 G-code는 `trajectories/`에 둔다.
 - Windows는 W5에서 작동한 `libero` 환경과 WGL/DLL 설정을 사용한다.
-  <SERVER_HOST> SSH에 `DISPLAY`가 없으면 OpenCV 창이 열리는 것처럼 설명하지 않는다.
+  OASYS SSH에 `DISPLAY`가 없으면 OpenCV 창이 열리는 것처럼 설명하지 않는다.
 - 환경 확인은 `test_rgb_blocks.py --headless --steps 60 --size 512 --seed 0`으로 수행한다.
   색상별 확인에는 `--task red`, `--task green`, `--task blue`를 추가한다.
   BDDL 초기 배치 확인과 실제 Panda 작업 수행은 구분한다. `scene`의 초기 Goal은 `True`가 정상이고,

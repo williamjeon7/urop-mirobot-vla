@@ -1,7 +1,7 @@
 """Move to the policy start pose through the bridge's /command, without homing.
 
 Uses only commands every bridge version accepts (G90, M20, M4 S, absolute G0 within the
-25 mm / 20 deg per-move limit), so pickup runs from training-server work with the installed Windows bridge.
+25 mm / 20 deg per-move limit), so pickup runs from OASYS work with the installed Windows bridge.
 The bridge waits for Idle after each move and reports the pose; we verify each arrival.
 """
 from __future__ import annotations

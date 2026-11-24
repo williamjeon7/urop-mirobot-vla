@@ -615,7 +615,7 @@ class PipelineTests(unittest.TestCase):
         session.tick.assert_called_once()
         self.assertEqual(session.send_gcode.call_args_list[-1].args, ('M30',))
 
-    @unittest.skipUnless(os.name == 'posix', 'training-server Linux preflight')
+    @unittest.skipUnless(os.name == 'posix', 'OASYS Linux preflight')
     def test_linux_capture_rejects_missing_robot_port_before_device_access(self):
         from .capture import main
         args = ['capture', '--gcode', str(REPO/'trajectories/2026_10_11-w6-pickup-red-s2-e5.gcode'),
@@ -631,7 +631,7 @@ class PipelineTests(unittest.TestCase):
         context.assert_not_called()
         serial.assert_not_called()
 
-    @unittest.skipUnless(os.name == 'posix', 'training-server Linux preflight')
+    @unittest.skipUnless(os.name == 'posix', 'OASYS Linux preflight')
     def test_headless_capture_and_chart_fit_report_gui_requirement(self):
         from .capture import main as capture_main
         from .color_calibration import main as fit_main

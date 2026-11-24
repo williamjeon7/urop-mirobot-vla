@@ -168,11 +168,11 @@
 
 <a name="doc-worklog--1110-13-데이터-수집-자동화--5단계-시작-30배치-배치-계획--로-직접-전송"></a>
 
-### 11/10 13. 데이터 수집 자동화 — 5단계 시작: 30배치, 배치 계획, <SERVER_HOST> 로 직접 전송
+### 11/10 13. 데이터 수집 자동화 — 5단계 시작: 30배치, 배치 계획, OASYS 로 직접 전송
 
 - **왜** — 성공 시연만 30배치 모으기로 했고(D9, 실패 녹화는 지금 학습 방식에서 실패를 따라 하게 한다), 저장소 LFS 가 이미 GitHub 한도(10 GiB)를 넘어 녹화를 git 으로 올리기 어려웠다
 - **한 것** — `docs/W11/plan_layouts.py` 로 L32–L40 배치 9개(같은 색이 덜 놓였던 자리, 평가 배치와 겹치지 않게), `tools/send_to_oasys.py`(SSH 전송 + SHA-256 확인), `.gitignore` 에 W11 이후, README 7번
-- **결과** — L31 세 녹화를 <SERVER_HOST> 로 보내 모두 확인(116 · 96 · 96 MB). 사용자 결정 D10
+- **결과** — L31 세 녹화를 OASYS 로 보내 모두 확인(116 · 96 · 96 MB). 사용자 결정 D10
 - **문서** — [AUTO_COLLECT.md](#doc-auto-collect) 8절, [../../Mirobot_data/README.md](../../Mirobot_data/README.md) 7번
 
 
@@ -336,7 +336,7 @@
 
 진행 기록: [WORKLOG.md](#doc-worklog). 녹화 절차(자동 4번, 수동 5번): [../../Mirobot_data/README.md](../../Mirobot_data/README.md).
 
-**지금 상태 (11/10).** 1–4단계 끝, 5단계 진행 중. 배치 L31 세 색을 자동으로 찍어 모두 70 ms 정렬을 통과했고(놓친 프레임 0), 사진상 세 색 모두 들어 올렸고(7-5), <SERVER_HOST> 로 보냈다(8-2).
+**지금 상태 (11/10).** 1–4단계 끝, 5단계 진행 중. 배치 L31 세 색을 자동으로 찍어 모두 70 ms 정렬을 통과했고(놓친 프레임 0), 사진상 세 색 모두 들어 올렸고(7-5), OASYS 로 보냈다(8-2).
 다음은 L32–L40 (8-1). 남은 것: 사용자의 성공 판정(영상), 커밋 (9절).
 
 
@@ -403,7 +403,7 @@ W10 사람 시연 90개는 모두 같은 순서로 움직였다 — Y 이동 →
 | D6 | 닫는 Z 는 70.72 고정. 설정 값은 mm 그대로 쓴다 (`70.72`). 근거 4-3 | 사용자 · 11/10 |
 | D7 | 녹화 뒤 들고 있는 블록은 매트에 내려놓고 연다 — 같은 X·Y 에서 닫은 Z 까지 내려 S40, 1초 뒤 Z 230.72 로 올린 다음 초기 자세. 근거 4-5 | 사용자 · 11/10 |
 | D9 | 5단계는 성공 시연만 30배치(L31–L60, 90개) 모은다. 실패 녹화는 학습에 넣지 않는다(지금 학습은 시연 동작을 따라 배우므로 실패도 따라 한다). 빗나간 뒤 고치는 복구 시연은 나중 문제. 근거 8절 | 사용자 · 11/10 |
-| D10 | W11 녹화는 git(LFS)에 올리지 않고 <SERVER_HOST> 로 직접 보낸다 (`tools/send_to_oasys.py`). 저장소 LFS 가 이미 GitHub 한도를 넘었다. 근거 8-2 | 사용자 · 11/10 |
+| D10 | W11 녹화는 git(LFS)에 올리지 않고 OASYS 로 직접 보낸다 (`tools/send_to_oasys.py`). 저장소 LFS 가 이미 GitHub 한도를 넘었다. 근거 8-2 | 사용자 · 11/10 |
 | D8 | 자동 수집은 미리보기 없이 찍는다 (`--preview` 빼기). 미리보기가 켜져 있으면 카메라 저장이 초당 6.5–6.8장으로 떨어질 때가 있다. 근거 7-2·7-3 | 사용자 · 11/10 |
 
 작업 규칙(사용자): 로봇을 움직이는 명령(호밍, `--execute` 녹화, 집게 열기·닫기)은 사용자가 직접 실행한다. 단계마다 결과를 보고하고 확인을 받은 뒤 다음으로 간다.
@@ -492,7 +492,7 @@ W10 사람 시연 90개는 모두 같은 순서로 움직였다 — Y 이동 →
 | 2 | 코드 — 경로 계산 + 가상 키보드 + `capture.py --auto`, 단위 테스트 | 없음 | 끝 (5절, D7) |
 | 3 | 재현 검사 — 식에 쓰지 않은 L21–L30 에서 계획한 닫는 위치 vs 사람의 실제 닫는 위치 | 없음 | 끝 (6절) |
 | 4 | 실물 시험 — ⓐ 경로만 출력 → ⓑ 빨강 1개 → ⓒ 한 배치 세 색 | ⓐ Claude (움직임 없음), ⓑⓒ 사용자 실행 | 끝 — ⓐ 7-1, ⓑ 7-2·7-3, ⓒ L31 세 색 모두 정렬 통과 7-5 (성공 판정 대기) |
-| 5 | 수집 — L31 부터 배치마다 세 색, 정렬, <SERVER_HOST> 로 전송 (D10) | 사용자 실행 | 진행 중 — L31 끝·전송, L32–L40 배치 계획 (8절) |
+| 5 | 수집 — L31 부터 배치마다 세 색, 정렬, OASYS 로 전송 (D10) | 사용자 실행 | 진행 중 — L31 끝·전송, L32–L40 배치 계획 (8절) |
 
 
 <a name="doc-auto-collect--4-1단계--w10-시연-90개-측정-1110"></a>
@@ -899,13 +899,13 @@ D8 뒤 사용자가 빨강을 미리보기 없이 다시 찍었다(`Mirobot_data
 
 <a name="doc-auto-collect--8-2--로-보내기-d10"></a>
 
-#### 8-2. <SERVER_HOST> 로 보내기 (D10)
+#### 8-2. OASYS 로 보내기 (D10)
 
 저장소 LFS 는 `origin/main` 기준 26,782개 · 12.32 GiB 로, GitHub Free·Pro 한도(LFS 저장 10 GiB, 한 달 내려받기 10 GiB —
 [Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs))를 이미 넘었다. 결제 수단이 없으면 새 파일을 올릴 수 없고, 있으면 넘은 만큼 요금이 나온다 (계정 요금제는 확인 안 함).
 자동 녹화는 하나에 약 100 MB(L31: 116 · 96 · 96 MB)라 30배치면 약 9 GB 가 더해진다.
 
-그래서 W11 녹화는 `tools/send_to_oasys.py` 로 <SERVER_HOST> `~/UROP/Mirobot_data/W11/` 에 직접 보낸다 (SSH 로 tar 스트림, 보낸 뒤 파일마다 SHA-256 비교).
+그래서 W11 녹화는 `tools/send_to_oasys.py` 로 OASYS `~/UROP/Mirobot_data/W11/` 에 직접 보낸다 (SSH 로 tar 스트림, 보낸 뒤 파일마다 SHA-256 비교).
 `.gitignore` 에 `Mirobot_data/W1[1-9]/` 를 넣었다. 절차는 [Mirobot_data/README.md](../../Mirobot_data/README.md) 7번.
 
 | 보낸 것 (11/10) | 파일 | 크기 | 확인 |
@@ -914,7 +914,7 @@ D8 뒤 사용자가 빨강을 미리보기 없이 다시 찍었다(`Mirobot_data
 | L31_green | 222 | 96 MB | 같음 |
 | L31_blue | 215 | 96 MB | 같음 |
 
-<SERVER_HOST> `/mnt/hdd` 여유 444 GB (11/10).
+OASYS `/mnt/hdd` 여유 444 GB (11/10).
 
 
 <a name="doc-auto-collect--9-남은-결정"></a>
@@ -929,7 +929,7 @@ D8 뒤 사용자가 빨강을 미리보기 없이 다시 찍었다(`Mirobot_data
 | 미리보기로 찍은 L31 정리 (7-4) | 4단계 | 사용자 결정 (11/10) — 미리보기 없는 녹화로 통일, 옛것은 `Mirobot_data/trash/W11/` (7-5) |
 | L31 세 색 성공 판정 (`review.mp4`) | 5단계 전 | **대기** (D3) — 받으면 `layout.json` `real_success` 를 채운다 |
 | 모을 개수 — ① W10 처럼 30배치(L31–L60, 90개) / ② 먼저 10배치 모아 학습해 보고 정하기 | 5단계 전 | 결정 D9 (11/10) — ① 성공 시연만 30배치 |
-| 녹화를 서버로 옮기는 방법 — git(LFS) / <SERVER_HOST> 직접 | 5단계 | 결정 D10 (11/10) — <SERVER_HOST> 직접 |
+| 녹화를 서버로 옮기는 방법 — git(LFS) / OASYS 직접 | 5단계 | 결정 D10 (11/10) — OASYS 직접 |
 | 지금까지 코드·문서 커밋 | 5단계 전 | **대기** (사용자 확인 뒤 커밋) |
 
 
@@ -1314,7 +1314,7 @@ T1–T5 15개 녹화(일부 T6)의 외부 카메라 첫 프레임에서 색 블�
 
 
 > **절차** · 확인 2026-11-11 · 기준 이 문서가 들어간 커밋 이후 코드 (`--views two_view`)
-> 노트북에서 <SERVER_HOST> 로 보낸 W11 녹화 T1–T30 × 세 색(90개)을 손목 + 외부 두 카메라 Cosmos Policy 학습 데이터로 바꾸는 순서. 모든 명령은 <SERVER_HOST> `<USER_PATH>/UROP` 에서 실행한다. 로봇·GPU 는 2-6 dryrun 말고는 쓰지 않는다.
+> 노트북에서 OASYS 로 보낸 W11 녹화 T1–T30 × 세 색(90개)을 손목 + 외부 두 카메라 Cosmos Policy 학습 데이터로 바꾸는 순서. 모든 명령은 OASYS `<USER_PATH>/UROP` 에서 실행한다. 로봇·GPU 는 2-6 dryrun 말고는 쓰지 않는다.
 
 이번 주(수정한 1주차) 학습은 **W11 의 90개 모두, 두 카메라**로 한다 ([../meetings/2026-11-09.md](../meetings/2026-11-09.md) 수정한 3주 계획). W10 의 90개는 섞지 않는다.
 
@@ -1801,7 +1801,7 @@ CUDA_VISIBLE_DEVICES=2 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 cosmos-policy/.ve
 | 4 | 최적화 배치 H 12–18개 | `docs/W11/plan_tune_layouts_wide.py` (개수 늘리기), 수집 범위 안쪽 1–2 cm |
 | 5 | 새 범위 최적화 (지금 b32 체크포인트) | `docs/W11/remote_eval/tune_batch.sh`, `WIDE=1 LAYOUTS="H1 …"`. 정책 밖 원인 실패가 0 이 될 때까지, 결과 `Mirobot_data/W11/OPTIMIZATION.md` |
 | 6 | T31부터 수집 | 배치 다시 뽑기 `docs/W11/plan_train_layouts_wide.py` → `collect_wide_check.py` → 로봇 노트북 `Start-ScheduledTask MirobotCollect` (`collect_wide.ps1 -All`). 재배치는 될 때까지, 녹화마다 `check_grasp.py`로 확인해 놓친 건 버리고 다시 찍는다 |
-| 7 | 재학습 | <SERVER_HOST> 서버 접속이 될 때. T31 이후 데이터로 |
+| 7 | 재학습 | OASYS 서버 접속이 될 때. T31 이후 데이터로 |
 | 8 | 정리 | `bridge_x_min.txt` 지우기, `$20=1` 다시 확인, 두 노트북 커밋 · push (민감 정보 제외) |
 
 
@@ -1914,7 +1914,7 @@ cd C:\mirobot-vla; git pull
 [../W10/DEPLOY_MIROBOT.md](../W10/README.md#doc-deploy-mirobot) 1절과 같다. 설치 명령이 그 시점의 서버 코드를 보내고, 기존 SSH 키는 그대로 둔다.
 
 ```bash
-# <SERVER_HOST>
+# OASYS
 cd <USER_PATH>/UROP
 bash tools/connect_windows.sh        # 출력되는 irm ... | iex 한 줄을 Windows PowerShell 에 붙여 넣는다
 ```

@@ -7,7 +7,7 @@ Mirobot_data/W12/pick_place/rearrange.py (로봇 노트북에만 있는 놓기 �
 docs/W9/d405/auto_pick.plan_pick 이 common/workspace.py 안전 범위(X 145–265, Y ±175 mm)와 초기 높이 도달 반경
 277 mm 를 검사한 뒤에만 간다. 파일 이름이 rearrange.py 로 끝나서 docs/W11/remote_eval/estop.sh 가 이 프로그램도 멈춘다.
 
-usage (training-server, 저장소 폴더, 브리지 터널 127.0.0.1:8891): urop/bin/python <this> '<{"red": [세로, 가로], ...}>' [이름]
+usage (OASYS, 저장소 폴더, 브리지 터널 127.0.0.1:8891): urop/bin/python <this> '<{"red": [세로, 가로], ...}>' [이름]
 """
 import itertools
 import json

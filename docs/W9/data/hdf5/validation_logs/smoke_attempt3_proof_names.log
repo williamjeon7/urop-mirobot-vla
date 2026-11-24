@@ -692,7 +692,7 @@ Failures:
 Root Cause (first observed failure):
 [0]:
   time      : 2026-10-30_13:45:33
-  host      : <SERVER_HOST>
+  host      : OASYS
   rank      : 2 (local_rank: 2)
   exitcode  : 1 (pid: 2163827)
   error_file: <N/A>

@@ -4,7 +4,7 @@ tools/run_mirobot_policy.sh 대신 이 폴더의 run_policy.sh (집기 자동 �
 tools.run_mirobot_remote.run 을 이 프로세스 안에서만 이 파일의 run 으로 바꾼 뒤 main() 을 부른다 (파일은 안 바꾼다).
   PYTHONPATH=<저장소> urop/bin/python docs/W13/place_human/run_remote.py --remote --execute ...
 
-원본 설명: Control a Windows USB bridge from the training-server Bash terminal over its SSH tunnel."""
+원본 설명: Control a Windows USB bridge from the OASYS Bash terminal over its SSH tunnel."""
 import json
 from pathlib import Path
 import os
@@ -65,7 +65,7 @@ def _run(args, policy_args):
             "VS Code의 원격 Bash는 노트북 USB를 직접 볼 수 없습니다."
         ) from error
     if args.devices:
-        print(json.dumps(dict(connection="Windows USB bridge → SSH → training-server", **health),
+        print(json.dumps(dict(connection="Windows USB bridge → SSH → OASYS", **health),
                          ensure_ascii=False, indent=2))
         return 0
     policy = ["bash", str(W13_POLICY_SH), *policy_args,

@@ -1,5 +1,5 @@
 # 2026-11-21 디스크 확보로 지운 outputs 폴더 5개 (사용자 지시). 옆의 .log 파일은 남김.
-# 기록 시각 2026-11-21 23:00:44 · 서버 <SERVER_HOST> · 저장소 맨 위 <USER_PATH>/UROP
+# 기록 시각 2026-11-21 23:00:44 · 서버 OASYS · 저장소 맨 위 <USER_PATH>/UROP
 
 ## 지우기 전 df
 Filesystem      Size  Used Avail Use% Mounted on

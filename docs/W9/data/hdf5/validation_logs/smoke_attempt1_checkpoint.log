@@ -877,7 +877,7 @@ Failures:
 Root Cause (first observed failure):
 [0]:
   time      : 2026-10-30_13:37:07
-  host      : <SERVER_HOST>
+  host      : OASYS
   rank      : 1 (local_rank: 1)
   exitcode  : 1 (pid: 2157790)
   error_file: <N/A>

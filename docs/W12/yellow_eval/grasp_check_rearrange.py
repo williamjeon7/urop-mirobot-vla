@@ -1,6 +1,6 @@
 """노랑이 섞인 세 블록을 규칙 기반으로 하나씩 집어 보는 시험. 모델과 GPU 를 쓰지 않는다.
 
-usage (training-server, 저장소 폴더에서):
+usage (OASYS, 저장소 폴더에서):
   urop/bin/python docs/W12/yellow_eval/grasp_check_rearrange.py --colors yellow green blue             # 사진만 (로봇 안 움직임)
   urop/bin/python docs/W12/yellow_eval/grasp_check_rearrange.py --colors yellow green blue --execute --only yellow
   urop/bin/python docs/W12/yellow_eval/grasp_check_rearrange.py --colors yellow green blue --execute --repeat 3

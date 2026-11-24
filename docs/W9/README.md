@@ -681,7 +681,7 @@ Mini는 표준 Classic 24패치 배열의 소형 제품입니다. 기준값은 �
 
 ### 2. 색상표를 3초 촬영 — [로컬: Windows PowerShell]
 
-이 문서의 1~6절은 D405가 연결된 **Windows 노트북에서 실행**합니다. 1~4절(색 보정)은 카메라만 있으면 되고, 5~6절(조작 녹화)은 D405와 Mirobot이 **같은 노트북**에 연결돼 있어야 합니다. 노트북의 시작 메뉴에서 PowerShell을 여세요. VS Code Remote의 <SERVER_HOST> 터미널은 서버 작업용입니다.
+이 문서의 1~6절은 D405가 연결된 **Windows 노트북에서 실행**합니다. 1~4절(색 보정)은 카메라만 있으면 되고, 5~6절(조작 녹화)은 D405와 Mirobot이 **같은 노트북**에 연결돼 있어야 합니다. 노트북의 시작 메뉴에서 PowerShell을 여세요. VS Code Remote의 OASYS 터미널은 서버 작업용입니다.
 
 로컬 저장소는 `C:\mirobot-vla`라고 가정하며, 다르면 실제 경로로 바꿉니다. 민수 노트북은 `C:\mirobot-vla`가 실제 저장소로 연결돼 있어 그대로 씁니다([부록 C](#doc-colorchecker-mini--%EB%B6%80%EB%A1%9D-c-team-a-notebook--%EC%B9%B4%EB%A9%94%EB%9D%BC-%EC%B4%AC%EC%98%81-%EC%A0%84%EC%9A%A9)).
 
@@ -854,7 +854,7 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.prepare docs/W9/data/raw/red_s2
 
 <a name="doc-colorchecker-mini--7-서버로-전환--로컬--"></a>
 
-### 7. 서버로 전환 — [로컬 → <SERVER_HOST>]
+### 7. 서버로 전환 — [로컬 → OASYS]
 
 **여기까지 로컬에서 끝낸 뒤 서버 작업으로 전환합니다.** `review.mp4`와 `alignment_report.json`을 확인한 후 원본 에피소드 폴더 전체와 `data/calibration/`을 OASYS로 보냅니다. `data/`는 Git으로 전송되지 않습니다.
 
@@ -969,7 +969,7 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.color_calibration apply --image
 
 **가지고 계신 Calibrite ColorChecker Classic Mini와 `inverse_kinematics.py`를 사용하는 주 절차는 [COLORCHECKER_MINI.md](#doc-colorchecker-mini)입니다.** 이 문서는 설치·데이터 변환 전체를 설명합니다.
 처음에는 **1~3번으로 카메라만 확인**하세요. 실물 학습 데이터는 4번부터 만듭니다.
-**1~5절은 [로컬: Windows PowerShell], 6~8절은 [서버: <SERVER_HOST> Bash]**입니다. 로컬 저장소는 `C:\mirobot-vla`(실제 경로에 맞춰 변경), 서버 저장소는 `~/UROP`입니다. 6절의 전송 명령만 로컬 PowerShell에서 실행합니다. 새 코드·환경·녹화 결과는 `docs/W9` 안에 둡니다.
+**1~5절은 [로컬: Windows PowerShell], 6~8절은 [서버: OASYS Bash]**입니다. 로컬 저장소는 `C:\mirobot-vla`(실제 경로에 맞춰 변경), 서버 저장소는 `~/UROP`입니다. 6절의 전송 명령만 로컬 PowerShell에서 실행합니다. 새 코드·환경·녹화 결과는 `docs/W9` 안에 둡니다.
 
 
 <a name="doc-d405-guide--0-무엇을-설치하고-만들었나"></a>
@@ -1148,9 +1148,9 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.prepare docs/W9/data/raw/red_s2
 
 <a name="doc-d405-guide--6-1-서버--bash-받을-폴더-준비"></a>
 
-#### 6-1. [서버: <SERVER_HOST> Bash] 받을 폴더 준비
+#### 6-1. [서버: OASYS Bash] 받을 폴더 준비
 
-VS Code Remote의 <SERVER_HOST> 터미널 또는 SSH 접속 후 실행합니다.
+VS Code Remote의 OASYS 터미널 또는 SSH 접속 후 실행합니다.
 
 ```bash
 cd ~/UROP
@@ -1174,7 +1174,7 @@ scp -r docs/W9/data/raw docs/W9/data/calibration <SERVER_USER>@OASYS_HOST:~/UROP
 
 <a name="doc-d405-guide--6-3-서버--bash-원본-확인--시뮬-추종hdf5-생성"></a>
 
-#### 6-3. [서버: <SERVER_HOST> Bash] 원본 확인 → 시뮬 추종·HDF5 생성
+#### 6-3. [서버: OASYS Bash] 원본 확인 → 시뮬 추종·HDF5 생성
 
 ```bash
 cd ~/UROP
@@ -1223,7 +1223,7 @@ data/demo_0/robot_states          (T,9)          손가락2+위치3+쿼터니언
 
 <a name="doc-d405-guide--7-hdf5-검사와-학습-데이터-준비-완료--서버--bash"></a>
 
-### 7. HDF5 검사와 학습 데이터 준비 완료 — [서버: <SERVER_HOST> Bash]
+### 7. HDF5 검사와 학습 데이터 준비 완료 — [서버: OASYS Bash]
 
 OASYS의 기존 Cosmos 환경에서 구조 확인:
 
@@ -1245,7 +1245,7 @@ Panda 시뮬 HDF5도 섞는다면 `docs/W9/data/hdf5/panda_sim/` 아래에 둡�
 
 <a name="doc-d405-guide--8-테스트와-현재-검증-범위--서버--bash"></a>
 
-### 8. 테스트와 현재 검증 범위 — [서버: <SERVER_HOST> Bash]
+### 8. 테스트와 현재 검증 범위 — [서버: OASYS Bash]
 
 서버 보조 W9 환경에서 장비 없이 실행합니다. 필요한 경우 먼저 `bash docs/W9/d405/setup.sh`로 준비합니다. 이때 D405 0대 조회는 현재 연결 구성에서 정상입니다.
 
@@ -1272,13 +1272,13 @@ docs/W9/.venv/bin/python -m docs.W9.d405.test_pipeline
 ### 현재 작업 분담 (2026-10-29)
 
 - **[로컬: Windows 노트북]**: D405가 실제 연결된 장비입니다. 수집·색 보정·로봇 조작·영상 검토·시간 정렬을 수행합니다. 로컬의 현재 연결 상태는 노트북에서 다시 조회해야 합니다.
-- **[서버: <SERVER_HOST> Linux]**: 로컬에서 전송받은 원본으로 시뮬 추종·HDF5·T5·학습을 수행합니다. 서버에 D405를 연결할 필요가 없으며 `RealSense devices: 0`은 현재 구성에서 정상입니다.
+- **[서버: OASYS Linux]**: 로컬에서 전송받은 원본으로 시뮬 추종·HDF5·T5·학습을 수행합니다. 서버에 D405를 연결할 필요가 없으며 `RealSense devices: 0`은 현재 구성에서 정상입니다.
 - 로컬 녹화·검토 후 원본을 전송하는 지점에서 서버 터미널로 전환합니다. 자세한 순서는 [통합 수집 가이드](#doc-mirobot-data-collection)를 따릅니다.
 
 
 <a name="doc-d405-installation--서버--보조-검사-환경-확인-2026-10-29"></a>
 
-### [서버: <SERVER_HOST>] 보조 검사 환경 확인 (2026-10-29)
+### [서버: OASYS] 보조 검사 환경 확인 (2026-10-29)
 
 - 저장소: `~/UROP` (`<USER_PATH>/UROP`). 이 절의 검사 명령은 서버 저장소 루트에서 실행합니다.
 - 보조 CPU 검사 환경: `docs/W9/.venv/bin/python`, Python 3.12.3.
@@ -1380,14 +1380,14 @@ ColorChecker의 실제 촬영 데이터와 로봇 에피소드가 아직 없어 
 
 **현재 작업은 1~3절의 학습 데이터 준비·검사까지입니다.** HDF5·정규화 통계·실제 지시문 T5 임베딩을 준비한 뒤 멈춥니다. 4절 이후 정책 체크포인트 다운로드·파인튜닝·평가는 후속 작업으로 남겨 둡니다.
 
-**이 문서는 전부 [서버: <SERVER_HOST> Linux Bash]에서 실행합니다.** Windows 노트북에서 촬영·색 보정·키보드 녹화·영상 검토를 마치고, 원본 `raw/`와 `calibration/`을 전송한 다음 시작합니다. 전송 절차는 [D405_GUIDE.md 6절](#doc-d405-guide--6-%EC%84%9C%EB%B2%84%EC%97%90%EC%84%9C-%EC%99%B8%EB%B6%80-%EC%98%81%EC%83%81action-%EC%83%9D%EC%84%B1--hdf5)을 따릅니다.
+**이 문서는 전부 [서버: OASYS Linux Bash]에서 실행합니다.** Windows 노트북에서 촬영·색 보정·키보드 녹화·영상 검토를 마치고, 원본 `raw/`와 `calibration/`을 전송한 다음 시작합니다. 전송 절차는 [D405_GUIDE.md 6절](#doc-d405-guide--6-%EC%84%9C%EB%B2%84%EC%97%90%EC%84%9C-%EC%99%B8%EB%B6%80-%EC%98%81%EC%83%81action-%EC%83%9D%EC%84%B1--hdf5)을 따릅니다.
 
 서버에서 `cd ~/UROP` 후 기존 `cosmos-policy/.venv/bin/python`으로 실행합니다. 로컬의 `Scripts/python.exe`나 수집용 W9 환경으로 학습하지 않습니다. W9 수집 환경 설치는 CUDA·모델 가중치 준비와 별개입니다.
 
 
 <a name="doc-d405-training--1-서버-환경--서버--bash"></a>
 
-### 1. 서버 환경 — [서버: <SERVER_HOST> Bash]
+### 1. 서버 환경 — [서버: OASYS Bash]
 
 기존 `cosmos-policy/.venv`와 LIBERO 에셋이 있는 서버라면 재설치하지 말고 그 환경을 쓰세요. 이 저장소와 `docs/W6/rgb_blocks` 및 에셋이 필요합니다. CPU용 W9 requirements로 Cosmos 환경을 덮어쓰지 마세요.
 
@@ -1411,7 +1411,7 @@ uv sync --extra cu128 --group libero --python 3.10
 
 <a name="doc-d405-training--2-hdf5-만들기와-실제-로더-확인--서버--bash"></a>
 
-### 2. HDF5 만들기와 실제 로더 확인 — [서버: <SERVER_HOST> Bash]
+### 2. HDF5 만들기와 실제 로더 확인 — [서버: OASYS Bash]
 
 Windows 노트북에서 전송한 원본이 OASYS의 `docs/W9/data/raw/`에 있는지 확인합니다. 이후 모든 명령은 서버 저장소 루트에서 실행합니다:
 
@@ -1431,7 +1431,7 @@ cosmos-policy/.venv/bin/python -m tools.check_cosmos_dataset \
 
 <a name="doc-d405-training--3-실제-지시문-t5-임베딩--서버--bash"></a>
 
-### 3. 실제 지시문 T5 임베딩 — [서버: <SERVER_HOST> Bash]
+### 3. 실제 지시문 T5 임베딩 — [서버: OASYS Bash]
 
 새로운 지시문(예: `pick up the red block on the table`)은 기존 LIBERO 임베딩에 없을 수 있습니다. 단어·대소문자·마침표까지 일치해야 합니다.
 
@@ -1459,7 +1459,7 @@ cosmos-policy/.venv/bin/python -m docs.W9.d405.check_dataset docs/W9/data/hdf5 \
 
 <a name="doc-d405-training--4-libero-policy-체크포인트--서버--bash"></a>
 
-### 4. LIBERO Policy 체크포인트 — [서버: <SERVER_HOST> Bash]
+### 4. LIBERO Policy 체크포인트 — [서버: OASYS Bash]
 
 기존 서버 캐시의 가중치가 있다면 그 로컬 `.pt` 경로를 사용합니다. 새로 받아야 하면 서버에서:
 
@@ -1474,7 +1474,7 @@ hf download nvidia/Cosmos-Policy-LIBERO-Predict2-2B \
 
 <a name="doc-d405-training--5-명령을-먼저-확인한-뒤-실행--서버--bash"></a>
 
-### 5. 명령을 먼저 확인한 뒤 실행 — [서버: <SERVER_HOST> Bash]
+### 5. 명령을 먼저 확인한 뒤 실행 — [서버: OASYS Bash]
 
 ```bash
 cosmos-policy/.venv/bin/python -m docs.W9.d405.train \
@@ -1493,7 +1493,7 @@ cosmos-policy/.venv/bin/python -m docs.W9.d405.train \
 
 <a name="doc-d405-training--6-실행-전에-남겨둘-것--서버--bash"></a>
 
-### 6. 실행 전에 남겨둘 것 — [서버: <SERVER_HOST> Bash]
+### 6. 실행 전에 남겨둘 것 — [서버: OASYS Bash]
 
 - 데이터 구분은 프레임이 아닌 **에피소드·배치(seed) 단위**로 합니다. 같은 에피소드의 이웃 프레임을 검증 데이터로 나누면 안 됩니다. 검증 에피소드는 학습 폴더 밖에 두세요.
 - 데이터·T5·통계·색 보정 프로필·카메라 설정·학습 config·checkpoint를 함께 보관합니다.
@@ -1501,7 +1501,7 @@ cosmos-policy/.venv/bin/python -m docs.W9.d405.train \
 - 추론에서도 D405 RGB에 같은 색 보정→crop/회전→resize를 적용합니다. 시뮬용 이미지 flip을 실물 RGB에 무조건 적용하지 마세요.
 - loss 감소와 실제 집기 성공률을 따로 확인합니다. 학습된 action은 Panda OSC_POSE이며 Mirobot 관절각이나 G-code로 바로 보내지 않습니다. 기존 변환·실행 파이프라인을 사용합니다.
 
-서버에서의 실제 학습·시뮬 검증은 아직 실행하지 않았습니다. 현재 <SERVER_HOST> 설치·검증 결과와 이전 Windows 시험 기록은 [D405_INSTALLATION.md](#doc-d405-installation)를 보세요.
+서버에서의 실제 학습·시뮬 검증은 아직 실행하지 않았습니다. 현재 OASYS 설치·검증 결과와 이전 Windows 시험 기록은 [D405_INSTALLATION.md](#doc-d405-installation)를 보세요.
 
 ---
 
@@ -2863,7 +2863,7 @@ docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.register_depth_table docs/W9/da
 
 영상1~10의 `metadata.json`에서 로봇 포트와 카메라 일련번호를 확인했다. **D405는 COM 포트를 사용하지 않는다.** 코드 일부의 `COM4`는 자동 G-code 수집 기본값이며 이번 촬영 장치의 연결값이 아니다.
 
-장치 조회와 촬영은 USB가 연결된 **Windows 노트북 PowerShell**에서 한다. 데이터 변환·로더 검사·학습은 **<SERVER_HOST> Bash**에서 한다. 예제의 `C:\mirobot-vla`는 실제 노트북 저장소 경로로 바꾼다.
+장치 조회와 촬영은 USB가 연결된 **Windows 노트북 PowerShell**에서 한다. 데이터 변환·로더 검사·학습은 **OASYS Bash**에서 한다. 예제의 `C:\mirobot-vla`는 실제 노트북 저장소 경로로 바꾼다.
 
 촬영 직전에 다음 명령으로 COM 번호와 USB 연결 위치를 확인한다. 장치를 조회하며 로봇을 움직이지 않는다.
 
@@ -3002,7 +3002,7 @@ cosmos-policy/.venv/bin/python docs/W9/data/postprocess/finish_local.py --max-fr
 
 <a name="doc-mirobot-data-collection--5-windows---전송"></a>
 
-### 5. Windows → <SERVER_HOST> 전송
+### 5. Windows → OASYS 전송
 
 PNG·MP4·NPZ·검토 JPG는 Git LFS로 관리한다. 양쪽 PC에서 Git LFS를 설치한다.
 
@@ -3016,7 +3016,7 @@ git commit -m "Add Mirobot recordings"
 git push
 ```
 
-<SERVER_HOST> Bash, 같은 브랜치의 깨끗한 작업 트리에서:
+OASYS Bash, 같은 브랜치의 깨끗한 작업 트리에서:
 
 ```bash
 cd ~/UROP
@@ -3112,7 +3112,7 @@ Cosmos에는 MP4를 직접 넣지 않는다. 아래 세 입력을 `docs/W9/data/
 | 실제 언어 임베딩 | `t5_embeddings.pkl` | 지시문을 T5-11B로 인코딩한 값 |
 | 공식 LIBERO 정규화 통계 | `dataset_statistics.json` | 사전학습 모델의 상태·action 스케일 유지 |
 
-<SERVER_HOST> Bash에서 저장소 루트로 이동한 뒤 실행한다. `--steps 1000 --run`은 본학습을 시작하므로 GPU를 사용할 수 있을 때 실행한다.
+OASYS Bash에서 저장소 루트로 이동한 뒤 실행한다. `--steps 1000 --run`은 본학습을 시작하므로 GPU를 사용할 수 있을 때 실행한다.
 
 ```bash
 cd ~/UROP
@@ -3428,12 +3428,12 @@ cosmos-policy/.venv/bin/python tools/w9_report_figures.py
 
 
 10/29
-현재 연결 구성은 **D405·Mirobot USB → Windows 노트북(로컬)**, **데이터 변환용 시뮬·검사 → <SERVER_HOST> 서버**입니다. 이번 작업은 촬영·0.05초 타임스텝 정렬 후 Cosmos Policy LIBERO 학습용 HDF5·통계·실제 T5 임베딩을 준비하는 데까지이며, 모델 학습은 후속 작업입니다.
+현재 연결 구성은 **D405·Mirobot USB → Windows 노트북(로컬)**, **데이터 변환용 시뮬·검사 → OASYS 서버**입니다. 이번 작업은 촬영·0.05초 타임스텝 정렬 후 Cosmos Policy LIBERO 학습용 HDF5·통계·실제 T5 임베딩을 준비하는 데까지이며, 모델 학습은 후속 작업입니다.
 
 - **[로컬: Windows PowerShell] Mirobot**: 저장소 루트에서 `docs/W9/.venv/Scripts/python.exe -m serial.tools.list_ports -v`로 실제 포트를 확인하고 `--port COM3`처럼 지정합니다. COM3는 예시이며 장치 관리자와 조회 결과를 따릅니다.
 - **[로컬: Windows PowerShell] D405**: RealSense SDK의 USB 장치입니다. COM 포트를 쓰지 않으며 `docs/W9/.venv/Scripts/python.exe -m docs.W9.d405.capture --list`로 확인합니다. 이전 메모의 D405 COM4 표기는 사용하지 않습니다.
 - **[로컬 → 서버]**: 촬영·색 보정·로봇 녹화·영상 검토까지 노트북에서 끝내고 원본 폴더를 OASYS로 전송합니다.
-- **[서버: <SERVER_HOST> Bash]**: 전송받은 기록으로 시뮬 추종·HDF5 변환·로더 검사·실제 T5 임베딩 준비까지 수행합니다. 서버의 카메라 0대 조회는 현재 구성에서 정상입니다.
+- **[서버: OASYS Bash]**: 전송받은 기록으로 시뮬 추종·HDF5 변환·로더 검사·실제 T5 임베딩 준비까지 수행합니다. 서버의 카메라 0대 조회는 현재 구성에서 정상입니다.
 
 설치·촬영·색 보정·조작·자동 번호 저장과 데이터 변환은 [통합 수집 가이드](#doc-mirobot-data-collection)를 따릅니다.
 

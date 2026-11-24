@@ -588,7 +588,7 @@ action 재학습이어도 실물 배치의 기준과 시뮬 평가에 쓴다. �
 #### 곁가지
 
 - [ ] **HF 접근 — 9/28 에 `Cosmos-Policy-LIBERO-Predict2-2B` 가 `GatedRepoError: 401`** (W4 9절).
-  다만 [../MODELS.md](../MODELS.md) 에는 9/9 에 <SERVER_HOST> 캐시에 **이미 받아져 있다**고 적혀 있다 — 권한 문제인지, 캐시·토큰이 다른 환경이었는지부터 본다.
+  다만 [../MODELS.md](../MODELS.md) 에는 9/9 에 OASYS 캐시에 **이미 받아져 있다**고 적혀 있다 — 권한 문제인지, 캐시·토큰이 다른 환경이었는지부터 본다.
   **2-3 의 둘째 출발점 `Cosmos-Predict2-2B-Video2World` 도 받을 수 있는지** 같이 확인한다
   - **9/30 확인 — tokenizer 가 video model 저장소(gated)에 있다.** LIBERO policy 에서 출발해도 받아야 하고, 401 이 여기서 났을 가능성이 있다 (추정).
     서버 로그에서 어느 파일을 받다 막혔는지 본다 → [CHECKPOINT.md](#doc-checkpoint) 6절
@@ -1652,11 +1652,11 @@ MiRobot에서는 사람이 Controller로 목표 위치·자세를 입력하고, 
 
 <a name="doc-lerobot--3-실행-환경과--서버-활용"></a>
 
-#### 3. 실행 환경과 <SERVER_HOST> 서버 활용
+#### 3. 실행 환경과 OASYS 서버 활용
 
 영상에서는 Ubuntu 가상 머신과 Conda 환경을 사용하다가 카메라·USB 문제로 Dual Boot로 전환했다. 이후 Windows와 Ubuntu 사이의 시간 설정 등에서도 문제가 발생했다.
 
-우리는 <SERVER_HOST> 서버의 Conda 환경에서 학습과 모델 실행을 진행하려고 한다. 프로젝트 문서에는 주 정책으로 **Cosmos Policy(Cosmos-Predict2-2B 기반)**가 정리되어 있으며, LIBERO용 체크포인트는 `nvidia/Cosmos-Policy-LIBERO-Predict2-2B`이다. 로컬 운영체제와 관계없이 SSH로 서버에 접속할 수 있다는 점에서 편리할 것 같다. [Cosmos Policy 공식 코드](https://github.com/NVlabs/cosmos-policy)
+우리는 OASYS 서버의 Conda 환경에서 학습과 모델 실행을 진행하려고 한다. 프로젝트 문서에는 주 정책으로 **Cosmos Policy(Cosmos-Predict2-2B 기반)**가 정리되어 있으며, LIBERO용 체크포인트는 `nvidia/Cosmos-Policy-LIBERO-Predict2-2B`이다. 로컬 운영체제와 관계없이 SSH로 서버에 접속할 수 있다는 점에서 편리할 것 같다. [Cosmos Policy 공식 코드](https://github.com/NVlabs/cosmos-policy)
 
 다만 서버에서 모델이 실행되는 것과 실제 로봇까지 연결된 전체 과정이 동작하는 것은 별도로 확인해야 한다. 특히 로컬에 연결된 MiRobot과 카메라의 데이터를 서버로 전달하고, 서버의 Action 출력을 로봇에 적용하는 흐름과 지연을 검토해야 한다. 서버 접속을 위한 SSH 연결과 실시간 로봇 제어를 위한 데이터 통신 방식도 구분해서 설계해야 한다.
 
@@ -4530,7 +4530,7 @@ E의 `CenteredUprightOn`은 기존 `On`에 **접시 중심과의 XY 거리 ≤ 1
 ## 파이프라인 policy 에서 Mirobot 까지
 
 
-> **절차** · 확인 2026-10-01 · **갱신 2026-10-05** · 기준 `cosmos-policy@18a2acc`, `nvidia/Cosmos-Policy-LIBERO-Predict2-2B@cb689ec`, 서버(<SERVER_HOST>)
+> **절차** · 확인 2026-10-01 · **갱신 2026-10-05** · 기준 `cosmos-policy@18a2acc`, `nvidia/Cosmos-Policy-LIBERO-Predict2-2B@cb689ec`, 서버(OASYS)
 > action 번역으로 정한 뒤(9/30) 그 길을 실제로 이어 붙이고 어디까지 도는지 적는다. `→` 뒤 빈칸은 **미리 채우지 않는다**.
 
 **왜 action 번역인가, 왜 번역기가 시뮬 Panda 인가**는 여기 적지 않는다 — 판단은 [ACTION_MEANING.md](#doc-action-meaning) 1-9, 출발 가중치는 [CHECKPOINT.md](#doc-checkpoint).

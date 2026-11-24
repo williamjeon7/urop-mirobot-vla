@@ -14,7 +14,7 @@
 # 끊은 뒤에는 bash docs/W12/place_return.sh 로 초기 자세로 되돌린다 (그대로 쓴다).
 #
 # 아래는 W12 원본 설명:
-# 석환 놓기 모델 실물 추론 한 번 (사람이 블록을 놓고 부른다). **로봇이 움직인다.** 서버 training-server 에서, 노트북 브리지가 켜져 있어야 한다.
+# 석환 놓기 모델 실물 추론 한 번 (사람이 블록을 놓고 부른다). **로봇이 움직인다.** 서버 OASYS 에서, 노트북 브리지가 켜져 있어야 한다.
 # bash docs/W12/place_infer.sh <모델 1|2> <red|green|blue> [기록용 이름표, 예: 회 번호 1 — 실행에는 영향 없음]
 # 모델 1 = 학습 1: LIBERO → 놓기 60개 (w12_place_t01_t20_two_view_b32_3000)
 # 모델 2 = 학습 2: W11 b32(집기 90개) → 놓기 60개 (w12_from_w11b32_place60_b32_3000)
@@ -46,7 +46,7 @@ for f in build_summary.json external_color_profile.json dataset_statistics.json 
 done
 curl -s -m 5 --noproxy '*' http://127.0.0.1:8891/health | grep -q '"fault": *""' \
   || { echo "브리지 응답이 없거나 fault 상태다 — ssh robot \"Start-ScheduledTask -TaskName MirobotBridge\" 뒤 다시"; exit 1; }
-# 느린 망 (11/23, training-server 는 다른 곳에 있다. 사용자: 로봇이 느려지는 것은 괜찮다).
+# 느린 망 (11/23, OASYS 는 다른 곳에 있다. 사용자: 로봇이 느려지는 것은 괜찮다).
 # 관측(사진 두 장, 약 1.15 MB) 왕복이 원래는 사진 나이와 합쳐 0.5 s 안이어야 해서 11/23 10:00 두 회가 'stale' 로 멈췄다
 # (주말 새벽 중앙값 0.16 s, 그때 1.4–2.5 s). MIROBOT_MAX_RTT_S 를 주면 server/policy_client.py 가 전송 시간을 따로 본다.
 # 사진 나이 0.5 s · 사진-상태 시각 차 0.15 s 검사는 그대로이고, 관측은 로봇이 멈춘(Idle) 뒤에 받는다.

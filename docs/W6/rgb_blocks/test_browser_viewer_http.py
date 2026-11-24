@@ -137,7 +137,7 @@ class BrowserViewerHTTPTests(unittest.TestCase):
         self.assertIn("시뮬레이터", body.decode("utf-8"))
         self.assertIn('src="/stream.mjpg"', body.decode("utf-8"))
         self.assertNotIn('class="note"', body.decode("utf-8"))
-        self.assertNotIn("training-server에서 실제 물리 시뮬레이션을 실행해", body.decode("utf-8"))
+        self.assertNotIn("OASYS에서 실제 물리 시뮬레이션을 실행해", body.decode("utf-8"))
 
     def test_page_route_ignores_query_string(self):
         code, _, body = self.request("/?cache_bust=123")

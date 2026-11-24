@@ -1636,7 +1636,7 @@ red seed 0 단계별 EEF (`xyz_m`, `rxyz_deg`):
 
 <a name="doc-rgb-blocks-readme--11--서버에서-실행"></a>
 
-#### 1.1. <SERVER_HOST> 서버에서 실행
+#### 1.1. OASYS 서버에서 실행
 
 OASYS의 Bash 터미널에서 실행한다:
 
@@ -1698,7 +1698,7 @@ W5의 `libero` 환경이 없다면 [NewTaskBDDL.md](../W5/README.md#doc-newtaskb
 ```
 
 브라우저에서 http://localhost:8766을 연다. 화면과 조작은 1.1과 같고, 로컬 실행에는 포트 전달이 필요 없다.
-`8766`이 <SERVER_HOST> 포트 전달이나 다른 프로그램에서 사용 중이면 다음처럼 실행하고 http://localhost:8767을 연다.
+`8766`이 OASYS 포트 전달이나 다른 프로그램에서 사용 중이면 다음처럼 실행하고 http://localhost:8767을 연다.
 
 ```powershell
 .\docs\W6\rgb_blocks\run_local.cmd -Port 8767
@@ -1709,7 +1709,7 @@ OpenCV 배치 확인 창은 `-OpenCV`, 창 없는 검증은 6절의 `-Headless`�
 
 <a name="doc-rgb-blocks-readme--2--화면을-로컬-브라우저로-보기"></a>
 
-### 2. <SERVER_HOST> 화면을 로컬 브라우저로 보기
+### 2. OASYS 화면을 로컬 브라우저로 보기
 
 VS Code 하단 PORTS에서 포트 전달을 눌러 `8766`을 추가한다.
 로컬 PC 브라우저에서 http://localhost:8766을 연다.
@@ -1724,7 +1724,7 @@ VS Code 하단 PORTS에서 포트 전달을 눌러 `8766`을 추가한다.
 
 #### 3.1. 실행기 종료
 
-<SERVER_HOST>·로컬 서버는 실행한 터미널에서 `Ctrl+C`로 종료한다. 브라우저 탭만 닫으면 서버는 계속 실행된다.
+OASYS·로컬 서버는 실행한 터미널에서 `Ctrl+C`로 종료한다. 브라우저 탭만 닫으면 서버는 계속 실행된다.
 다른 터미널에서 종료하려면:
 
 ```bash

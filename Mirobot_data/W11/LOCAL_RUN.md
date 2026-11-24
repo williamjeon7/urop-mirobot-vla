@@ -2,7 +2,7 @@
 
 > 절차 · 확인 2026-11-13 · 노트북 RTX 5070 Laptop (8 GB) · Windows 11 + WSL2 Ubuntu
 
-카메라 두 대와 Mirobot을 이 노트북에 직접 꽂고, <SERVER_HOST> 없이 이 노트북 하나로 W11 체크포인트를 돌리는 순서다. 체크포인트는 `w11_t01_t30_two_view_b16_3000`과 `..._b32_3000`이고 둘 다 `iter_000003000`을 쓴다. 환경을 옮긴 과정은 [LOCAL_SETUP.md](LOCAL_SETUP.md)에, 원래 <SERVER_HOST> 절차는 [W11 두 카메라 모델을 실물 Mirobot 에서 돌리기 바꾼 것과 실행 순서](../../docs/W11/README.md#doc-run-two-view)(<SERVER_HOST> 저장소)와 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot)에 있다.
+카메라 두 대와 Mirobot을 이 노트북에 직접 꽂고, OASYS 없이 이 노트북 하나로 W11 체크포인트를 돌리는 순서다. 체크포인트는 `w11_t01_t30_two_view_b16_3000`과 `..._b32_3000`이고 둘 다 `iter_000003000`을 쓴다. 환경을 옮긴 과정은 [LOCAL_SETUP.md](LOCAL_SETUP.md)에, 원래 OASYS 절차는 [W11 두 카메라 모델을 실물 Mirobot 에서 돌리기 바꾼 것과 실행 순서](../../docs/W11/README.md#doc-run-two-view)(OASYS 저장소)와 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot)에 있다.
 
 11/14부터는 카메라와 로봇을 연구실의 다른 노트북에 꽂아 두고 원격으로 돌린다. 그 방법은 [REMOTE_RUN.md](REMOTE_RUN.md)를 본다. 모델 명령과 옵션은 이 문서와 같다.
 
@@ -150,7 +150,7 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 -
 | `--reach-by-height --max-radius 301` | 목표를 실측 도달 한계(높이별 반경, 3 mm 안쪽)까지는 그대로 보내고, 그 너머만 끝에 맞춘다 | 범위 밖 목표 때문에 로봇이 멈추지 않으면서 범위도 좁히지 않으려고 (TUNING.md 5절). 브리지는 `start_bridge.ps1`이 `--full-reach`로 켠다 |
 | `--denoising-steps 3` (b32), 기본 5 (b16) | 확산 모델이 동작을 다듬는 횟수 | b32에서 3으로 5회 모두 집었고 추론이 약 20% 빠르다 |
 | `--no-record-video` | 영상(MP4)을 저장하지 않는다 | 사용자 요청 (11/13) |
-| `--output-root Mirobot_data/W11_local` | 시행 기록 위치 (WSL `<USER_PATH>/UROP` 아래) | <SERVER_HOST> `Mirobot_data/W11`의 `I<n><색>` 번호와 섞이지 않게 따로 둔다 |
+| `--output-root Mirobot_data/W11_local` | 시행 기록 위치 (WSL `<USER_PATH>/UROP` 아래) | OASYS `Mirobot_data/W11`의 `I<n><색>` 번호와 섞이지 않게 따로 둔다 |
 | `--no-save` | 시행 기록도 남기지 않는다 | 확인용 실행에만 쓴다 |
 
 집기가 확인되거나 시간이 다 되거나 안전 정지로 끝나면 로봇은 초기 위치로 돌아가고, 그리퍼는 닫힌 채로 있다. Ctrl+C로 멈추면 사람이 멈춘 것으로 보고 다시 움직이지 않는다.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the localhost viewer on training-server; no Windows launcher or saved media.
+# Start the localhost viewer on OASYS; no Windows launcher or saved media.
 set -eo pipefail
 
 rgb_script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

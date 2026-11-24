@@ -1,4 +1,4 @@
-# Keep USB on Windows; control inference from the existing VS Code training-server Bash.
+# Keep USB on Windows; control inference from the existing VS Code OASYS Bash.
 # CmdletBinding: unknown arguments (e.g. -Stop on an old copy) stop with an error instead of being ignored.
 [CmdletBinding()]
 param(
@@ -53,10 +53,10 @@ $bridgeProcess = $null
 $tunnelProcess = $null
 try {
     if (!$ServerAddress -or !$ServerUser -or $SshPort -le 0) {
-        # The training-server SSH address/user/port stay out of Git; the one-time pairing writes this file.
+        # The OASYS SSH address/user/port stay out of Git; the one-time pairing writes this file.
         $connectionFile = Join-Path $repo "config\connection.local.json"
         if (!(Test-Path $connectionFile)) {
-            throw "Missing $connectionFile. Run the one-time pairing again (training-server: bash tools/connect_windows.sh) or pass -ServerAddress, -SshPort and -ServerUser."
+            throw "Missing $connectionFile. Run the one-time pairing again (OASYS: bash tools/connect_windows.sh) or pass -ServerAddress, -SshPort and -ServerUser."
         }
         $connection = Get-Content -LiteralPath $connectionFile -Raw | ConvertFrom-Json
         if (!$ServerAddress) { $ServerAddress = [string]$connection.server_address }
@@ -89,7 +89,7 @@ try {
         }
         Write-Host "KEY REGISTRATION REQUIRED: paste ONLY the public key below into the chat:"
         Get-Content "$key.pub"
-        throw "Register this public key on training-server, then run this launcher again. No password login is attempted."
+        throw "Register this public key on OASYS, then run this launcher again. No password login is attempted."
     }
     $python = Join-Path $repo "urop\Scripts\python.exe"
     if (!(Test-Path $python)) {
@@ -131,7 +131,7 @@ try {
     }
     if (!$ready) { throw "USB bridge did not become ready." }
     Write-Host "Bridge stays active until stopped with start_mirobot_windows.cmd -Stop."
-    Write-Host "In the existing training-server VS Code Bash run:"
+    Write-Host "In the existing OASYS VS Code Bash run:"
     Write-Host "bash tools/run_mirobot_local.sh --devices"
     Write-Host "bash tools/run_mirobot_local.sh --color red --max-steps 4"
     $sshOptions += @("-o", "ExitOnForwardFailure=yes", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3")
