@@ -47,6 +47,8 @@ Cosmos Policy와 관련 시뮬레이터는 [외부 저장소 설치](docs/VENDOR
 
 ## 수집과 실행
 
+Hugging Face 의 데이터로 학습하고 실물에서 평가하는 순서는 [학습 · 평가 튜토리얼](docs/TUTORIAL.md)에 처음부터 끝까지 있다. 학습은 `scripts/train.sh`, 평가는 `scripts/eval.sh` 로 한다.
+
 1. 로봇 노트북에서 `docs.W9.d405.capture`로 영상과 로봇 상태를 기록한다. W11부터 손목과 외부 영상의 프레임을 함께 저장한다. 촬영 장치 설정과 배치별 기록 규칙은 [두 카메라 수집 절차](Mirobot_data/W11/multicamera_dataset.md)에 있다.
 2. 학습 서버에서 `tools.build_real_dataset`의 `--views two_view`로 두 카메라 시연을 변환한다. HDF5에서 `agentview_rgb`는 외부 영상이고 `eye_in_hand_rgb`는 손목 영상이다. 로더로 확인한 뒤 `docs.W9.d405.train`으로 파인튜닝한다. [HDF5 변환](docs/W11/README.md#doc-hdf5-convert), [학습 실행](docs/W11/README.md#doc-trainingbatch)
 3. 체크포인트와 대응하는 데이터로 `python -m server.run_policy --offline-smoke`를 실행하면 녹화된 관측 한 건에서 명령을 미리 볼 수 있다. 실물 연결은 브리지와 카메라가 준비된 뒤 실행 절차를 따른다. `--task place`는 놓기 지시문을 사용하고 실물 실행에서 집기와 놓기 진행을 확인한다. [두 카메라 집기 실행](docs/W11/README.md#doc-run-two-view), [놓기 실행](docs/W12/README.md#doc-place-commands)
@@ -78,6 +80,7 @@ python -m server.run_policy --checkpoint "$CHECKPOINT" --data-dir "$DATA_DIR" \
 
 ## 문서
 
+- [학습 · 평가 튜토리얼](docs/TUTORIAL.md)
 - [프로젝트 주차별 요약](docs/PROJECT_SUMMARY.md)
 - [문서 색인](docs/README.md)
 - [Linux 실행 환경](docs/SETUP_LINUX.md)
