@@ -151,7 +151,7 @@ W12 놓기 시험은 손목 영상에서 목표 위치 3 cm 안, 외부 영상�
 | W12 이어 학습 A와 B | A `w12_from_w11b32_t31_t51_b32_3000`, B `w12_from_w11b32_t01_t51_b32_3000`. W11 b32 ck3000에서 시작. 1,000, 2,000, 3,000 update 저장 설정 | [작업 이름과 설정](W12/TRAIN_FROM_W11.md) |
 | W12 팀원 A 놓기 | `place_t01_t20_b32_lr3e-5_3000`, batch 32와 학습률 `3e-5`. ck1000, ck2000, ck3000을 실물 시험에 사용 | [놓기 모델과 실물 시험](W12/PLACE_OPT.md) |
 
-Hugging Face에서는 주차별 녹화, HDF5, 체크포인트의 이전 현황과 내려받는 방법을 안내한다. [데이터 카드](https://huggingface.co/datasets/MinsuKim-AI/mirobot-vla-data), [모델 카드](https://huggingface.co/MinsuKim-AI/mirobot-vla-models)
+Hugging Face에서는 주차별 학습 HDF5와 체크포인트의 구성과 내려받는 방법을 안내한다. [데이터 카드](https://huggingface.co/datasets/MinsuKim-AI/mirobot-vla-data), [모델 카드](https://huggingface.co/MinsuKim-AI/mirobot-vla-models)
 
 ## 남은 과제
 
