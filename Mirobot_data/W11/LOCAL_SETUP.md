@@ -102,7 +102,7 @@
 
 ## 8. 남은 것
 
-- W11 `--motion-scale` 오프라인 측정은 아직 안 했다. `docs/W11/MOTION_SCALE.md` 4절 `eval_offline` 은 W11 HDF5 90개가 필요한데 노트북에는 T1 하나뿐이다 (전부 약 8 GB). 실물로는 11/13에 정했다 ([TUNING.md](TUNING.md))
+- W11 `--motion-scale` 오프라인 측정은 아직 안 했다. [실물 실행의 위치 배율 2배 대신 데이터로 재기](../../docs/W11/README.md#doc-motion-scale) 4절 `eval_offline` 은 W11 HDF5 90개가 필요한데 노트북에는 T1 하나뿐이다 (전부 약 8 GB). 실물로는 11/13에 정했다 ([TUNING.md](TUNING.md))
 - `server/live_view.py` 변경은 11/14 커밋 `ad57c85d` 로 이 저장소에 넣었다. <SERVER_HOST> 저장소에 넣을지는 정하지 않았다
 - 시행 기록 `W11_local/I1red`, `I2red` 는 WSL 안에만 있다. <SERVER_HOST> `Mirobot_data/W11` 로 옮길지, 번호를 어떻게 할지 정하지 않았다
 - WSL 디스크는 약 26 GB 를 쓴다. `<USER_PATH>/UROP` 12 GB (코드 · 체크포인트 7.8 · 좌표 기준 · T1), `/root/cosmos-venv` 13 GB, LIBERO 0.4 GB, HF 0.5 GB. WSL 여유 955 GB 기준

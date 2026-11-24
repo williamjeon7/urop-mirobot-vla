@@ -11,9 +11,9 @@ Mirobot 에 보낼 `G0` 명령 목록. 영상·기록(`rollouts/`, `data/`)은 g
 | `2026_09_21-mirobot-origin.gcode` | **Mirobot 에서 출발하는 궤적** (5-1 (나)). 앞 7줄은 한 축씩(A20/B20/C25, 사이사이 홈), 뒤 9줄은 블록 → 그릇 흉내. 각도는 **절대값** — 읽는 쪽도 `--orientation absolute`. **9/21 실물 실행 완료** — 16/16 도착, 거부된 줄 0, 0.306mm |
 
 원본은 서버의 `data/compound/2026_09_17-10_44_39.jsonl`, 영상은 `rollouts/2026_09_17/compound/10_44_39--compound.mp4`.
-만든 도구는 `tools/libero_to_mirobot_gcode.py`, 규약은 [../docs/W3/LIBERO_AXES.md](../docs/W3/LIBERO_AXES.md) 4절.
+만든 도구는 `tools/libero_to_mirobot_gcode.py`, 규약은 [../docs/W3/LIBERO_AXES.md](../docs/W3/README.md#doc-libero-axes) 4절.
 `measured` 파일을 만들고 LIBERO 로 되돌려 원본과 대 보는 것은 `tools/roundtrip_check.py`,
-왕복이 무엇을 잡고 무엇을 못 잡는지는 [../docs/W3/CHECKLIST.md](../docs/W3/CHECKLIST.md) 5-1 (가).
+왕복이 무엇을 잡고 무엇을 못 잡는지는 [../docs/W3/CHECKLIST.md](../docs/W3/README.md#doc-checklist) 5-1 (가).
 
 **실행기** — `tools/run_gcode.py` (로봇 노트북, 시리얼 직결)
 

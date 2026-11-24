@@ -2,7 +2,7 @@
 
 > 절차 · 확인 2026-11-13 · 노트북 RTX 5070 Laptop (8 GB) · Windows 11 + WSL2 Ubuntu
 
-카메라 두 대와 Mirobot을 이 노트북에 직접 꽂고, <SERVER_HOST> 없이 이 노트북 하나로 W11 체크포인트를 돌리는 순서다. 체크포인트는 `w11_t01_t30_two_view_b16_3000`과 `..._b32_3000`이고 둘 다 `iter_000003000`을 쓴다. 환경을 옮긴 과정은 [LOCAL_SETUP.md](LOCAL_SETUP.md)에, 원래 <SERVER_HOST> 절차는 `docs/W11/RUN_TWO_VIEW.md`(<SERVER_HOST> 저장소)와 `docs/W10/DEPLOY_MIROBOT.md`에 있다.
+카메라 두 대와 Mirobot을 이 노트북에 직접 꽂고, <SERVER_HOST> 없이 이 노트북 하나로 W11 체크포인트를 돌리는 순서다. 체크포인트는 `w11_t01_t30_two_view_b16_3000`과 `..._b32_3000`이고 둘 다 `iter_000003000`을 쓴다. 환경을 옮긴 과정은 [LOCAL_SETUP.md](LOCAL_SETUP.md)에, 원래 <SERVER_HOST> 절차는 [W11 두 카메라 모델을 실물 Mirobot 에서 돌리기 바꾼 것과 실행 순서](../../docs/W11/README.md#doc-run-two-view)(<SERVER_HOST> 저장소)와 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot)에 있다.
 
 11/14부터는 카메라와 로봇을 연구실의 다른 노트북에 꽂아 두고 원격으로 돌린다. 그 방법은 [REMOTE_RUN.md](REMOTE_RUN.md)를 본다. 모델 명령과 옵션은 이 문서와 같다.
 
@@ -31,7 +31,7 @@ WSL의 `127.0.0.1`은 Windows를 가리키지 않아서, `fwd.py`가 WSL `127.0.
 | --- | --- |
 | Mirobot | USB 직결, CH340 (`1A86:7523`). USB 포트를 바꾸면 COM 번호가 바뀐다 (11/13: COM9 → COM10). `start_bridge.ps1`이 알아서 찾는다 |
 | 손목 D405 `262422272124` | USB 3.2 |
-| 외부 D405 `262422270733` | USB 3.2. W11 학습 때 자리 그대로 둔다 (`docs/W11/RUN_TWO_VIEW.md` 2-2 카메라 맞추기) |
+| 외부 D405 `262422270733` | USB 3.2. W11 학습 때 자리 그대로 둔다 ([W11 두 카메라 모델을 실물 Mirobot 에서 돌리기 바꾼 것과 실행 순서](../../docs/W11/README.md#doc-run-two-view) 2-2 카메라 맞추기) |
 
 ```powershell
 # Windows PowerShell — 장치 확인 (로봇 안 움직임)
@@ -160,7 +160,7 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 -
 - 실행 중에 멈추려면 실행한 창에서 Ctrl+C. 창이 없으면 `wsl -d Ubuntu -- pkill -INT -f server.run_policy`.
 - 끝낼 때는 창 2(`fwd.py`), 창 1(브리지) 순서로 Ctrl+C.
 - 시행 기록은 WSL `<USER_PATH>/UROP/Mirobot_data/W11_local/I<n>red/`에 있다. `result.md`, `predictions.csv`, `commands.csv`, `robot_trajectory.csv`와 `policy/`의 추론별 손목·외부 사진이 들어 있다. Windows 탐색기에서는 `\\wsl$\Ubuntu\root\UROP\Mirobot_data\W11_local`.
-- 사람 판정은 `docs/W10/DEPLOY_MIROBOT.md` 4-1절의 `tools.annotate_mirobot_result`로 적는다 (WSL `<USER_PATH>/UROP`에서 `urop/bin/python -m ...`).
+- 사람 판정은 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot) 4-1절의 `tools.annotate_mirobot_result`로 적는다 (WSL `<USER_PATH>/UROP`에서 `urop/bin/python -m ...`).
 
 ## 6. 11/13 실행 결과 (빨강, 배율 2)
 

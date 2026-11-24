@@ -1,6 +1,6 @@
 # Mirobot VLA
 
-WLKATA Mirobot에 지정한 색의 블록을 집고 정해진 위치에 놓도록 NVIDIA Cosmos Policy를 파인튜닝한 학부 연구 프로젝트다. 실물 정책은 카메라 RGB 영상, 지시문, 로봇 상태를 받아 동작을 예측한다. Panda 좌표계에서 예측한 동작은 Mirobot이 실행할 절대 좌표 명령으로 바꾼다. [정책과 좌표 변환](docs/W5/PIPELINE.md)
+WLKATA Mirobot에 지정한 색의 블록을 집고 정해진 위치에 놓도록 NVIDIA Cosmos Policy를 파인튜닝한 학부 연구 프로젝트다. 실물 정책은 카메라 RGB 영상, 지시문, 로봇 상태를 받아 동작을 예측한다. Panda 좌표계에서 예측한 동작은 Mirobot이 실행할 절대 좌표 명령으로 바꾼다. [정책과 좌표 변환](docs/W5/README.md#doc-pipeline)
 
 ## 실물 평가
 
@@ -11,13 +11,13 @@ WLKATA Mirobot에 지정한 색의 블록을 집고 정해진 위치에 놓도�
 | W11 | 두 카메라 집기, b32 ck3000 | 20/45 (44%) |
 | W12 | 노랑 블록을 섞은 놓기, ck2000 | 4/13 (31%) |
 
-W10은 시행 도중 이동 한계 처리 규칙을 바꿨다. W11 집기는 독립 배치에서 평가했고 W12 놓기는 실행 설정을 고르는 과정에서 측정했다. [W10 집기](docs/W10/ExperimentResult.md), [W11 집기](Mirobot_data/W11/EVAL_BASELINE.md), [W12 놓기](docs/W12/PLACE_OPT.md)
+W10은 시행 도중 이동 한계 처리 규칙을 바꿨다. W11 집기는 독립 배치에서 평가했고 W12 놓기는 실행 설정을 고르는 과정에서 측정했다. [W10 집기](docs/W10/README.md#doc-experimentresult), [W11 집기](Mirobot_data/W11/EVAL_BASELINE.md), [W12 놓기](docs/W12/README.md#doc-place-opt)
 
 ## 하드웨어
 
 - WLKATA Mirobot 6축 로봇팔과 그리퍼
 - Intel RealSense D405 손목 카메라. W11부터 D405 한 대를 외부 고정 카메라로 추가했다.
-- 로봇과 카메라를 연결하는 Windows 노트북, 정책 학습과 추론을 실행하는 Linux GPU 서버. W10과 W11 학습은 작업당 RTX 4090 두 장을 사용했다. [학습 설정](docs/W11/Trainingbatch.md)
+- 로봇과 카메라를 연결하는 Windows 노트북, 정책 학습과 추론을 실행하는 Linux GPU 서버. W10과 W11 학습은 작업당 RTX 4090 두 장을 사용했다. [학습 설정](docs/W11/README.md#doc-trainingbatch)
 
 ## 설치
 
@@ -48,8 +48,8 @@ Cosmos Policy와 관련 시뮬레이터는 [외부 저장소 설치](docs/VENDOR
 ## 수집과 실행
 
 1. 로봇 노트북에서 `docs.W9.d405.capture`로 영상과 로봇 상태를 기록한다. W11부터 손목과 외부 영상의 프레임을 함께 저장한다. 촬영 장치 설정과 배치별 기록 규칙은 [두 카메라 수집 절차](Mirobot_data/W11/multicamera_dataset.md)에 있다.
-2. 학습 서버에서 `tools.build_real_dataset`의 `--views two_view`로 두 카메라 시연을 변환한다. HDF5에서 `agentview_rgb`는 외부 영상이고 `eye_in_hand_rgb`는 손목 영상이다. 로더로 확인한 뒤 `docs.W9.d405.train`으로 파인튜닝한다. [HDF5 변환](docs/W11/HDF5_CONVERT.md), [학습 실행](docs/W11/Trainingbatch.md)
-3. 체크포인트와 대응하는 데이터로 `python -m server.run_policy --offline-smoke`를 실행하면 녹화된 관측 한 건에서 명령을 미리 볼 수 있다. 실물 연결은 브리지와 카메라가 준비된 뒤 실행 절차를 따른다. `--task place`는 놓기 지시문을 사용하고 실물 실행에서 집기와 놓기 진행을 확인한다. [두 카메라 집기 실행](docs/W11/RUN_TWO_VIEW.md), [놓기 실행](docs/W12/PLACE_COMMANDS.md)
+2. 학습 서버에서 `tools.build_real_dataset`의 `--views two_view`로 두 카메라 시연을 변환한다. HDF5에서 `agentview_rgb`는 외부 영상이고 `eye_in_hand_rgb`는 손목 영상이다. 로더로 확인한 뒤 `docs.W9.d405.train`으로 파인튜닝한다. [HDF5 변환](docs/W11/README.md#doc-hdf5-convert), [학습 실행](docs/W11/README.md#doc-trainingbatch)
+3. 체크포인트와 대응하는 데이터로 `python -m server.run_policy --offline-smoke`를 실행하면 녹화된 관측 한 건에서 명령을 미리 볼 수 있다. 실물 연결은 브리지와 카메라가 준비된 뒤 실행 절차를 따른다. `--task place`는 놓기 지시문을 사용하고 실물 실행에서 집기와 놓기 진행을 확인한다. [두 카메라 집기 실행](docs/W11/README.md#doc-run-two-view), [놓기 실행](docs/W12/README.md#doc-place-commands)
 
 ## 데이터와 모델
 
@@ -81,7 +81,7 @@ python -m server.run_policy --checkpoint "$CHECKPOINT" --data-dir "$DATA_DIR" \
 - [프로젝트 주차별 요약](docs/PROJECT_SUMMARY.md)
 - [문서 색인](docs/README.md)
 - [Linux 실행 환경](docs/SETUP_LINUX.md)
-- [W10 실물 배포 절차](docs/W10/DEPLOY_MIROBOT.md)
+- [W10 실물 배포 절차](docs/W10/README.md#doc-deploy-mirobot)
 - [구현 설명](explain/)
 
 ## 참고 프로젝트

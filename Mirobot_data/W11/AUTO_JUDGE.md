@@ -84,7 +84,7 @@
 | 안전 한계 정지 (바닥 Z, 한 칸 이동 한계, 도착 확인 실패 등) | `failed` | 비움 |
 | 사람이 Ctrl+C | `interrupted` | 비움 |
 
-자동 판정이 비어 있으면 성공도 실패도 아직 정해지지 않은 것이다. 최종 판정은 사람이 적는다 (`result.md` "사람의 최종 판정", `tools.annotate_mirobot_result`, `docs/W10/DEPLOY_MIROBOT.md` 4-1절).
+자동 판정이 비어 있으면 성공도 실패도 아직 정해지지 않은 것이다. 최종 판정은 사람이 적는다 (`result.md` "사람의 최종 판정", `tools.annotate_mirobot_result`, [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot) 4-1절).
 판정 칸은 셋이고, 사람 → 영상 검토(Claude) → 자동 순서로 앞의 것이 있으면 그것을 쓴다 (`ground_truth.json` 의 `verdict_source`). 사람 판정 전이면 `result.md` 결과 옆에 "(자동 판정, 사람의 최종 판정 전)" 이 붙는다.
 
 11/13 예: b32 (`W11_local/I2red`) 는 ① – ⑤ 를 통과해 "그리퍼 닫힘, 21.5 mm 상승, red 영역 3회 연속 확인" 으로 자동 성공. 그때 값은 색 덩어리 31,131 px (기준 26,000), 손가락 접촉 1,554 px (기준 800) — 3절 표의 "실제로 쥐고 있던 경우" 범위 안이지만 넓이는 기준선에 꽤 가깝다. b16 (`I1red`) 은 Ctrl+C 로 멈춰 자동 판정이 비어 있다.

@@ -1,7 +1,7 @@
 # 넓은 범위 확인과 T31부터 데이터 수집 (인수인계, 11/16)
 
 > 이 문서는 같이 작업하는 분과, 그분이 쓰는 Claude 가 맥락 없이 이어서 작업할 수 있게 쓴 것이다.
-> 관련 문서: [WORKSPACE_RANGE.md](WORKSPACE_RANGE.md) (범위 측정), [COLLECT_WIDE.md](COLLECT_WIDE.md) (수집 스크립트 설명), [../../docs/W11/RESUME_PLAN.md](../../docs/W11/RESUME_PLAN.md) (전체 할 일 순서)
+> 관련 문서: [WORKSPACE_RANGE.md](WORKSPACE_RANGE.md) (범위 측정), [COLLECT_WIDE.md](COLLECT_WIDE.md) (수집 스크립트 설명), [../../docs/W11/RESUME_PLAN.md](../../docs/W11/README.md#doc-resume-plan) (전체 할 일 순서)
 
 ## 부탁드리는 것
 
@@ -132,7 +132,7 @@ Start-ScheduledTask MirobotCollect
 ## 끝나면
 
 1. `collect_wide_log.jsonl`에서 `capture_ok` 개수를 센다. 42 배치를 모두 모으면 126개다.
-2. HDF5로 바꾼다. 방법은 [../../docs/W11/HDF5_CONVERT.md](../../docs/W11/HDF5_CONVERT.md)에 있다. 학습에는 HDF5와, T1–T30 학습 때 쓴 통계 파일(`dataset_statistics.json`), T5 임베딩(`t5_embeddings.pkl`)이 필요하다. 통계와 T5는 녹화와 상관없이 같은 파일이라 그대로 복사한다. 로더 검사에서 `training_ready: true`가 나오면 학습에 넣을 수 있다.
+2. HDF5로 바꾼다. 방법은 [../../docs/W11/HDF5_CONVERT.md](../../docs/W11/README.md#doc-hdf5-convert)에 있다. 학습에는 HDF5와, T1–T30 학습 때 쓴 통계 파일(`dataset_statistics.json`), T5 임베딩(`t5_embeddings.pkl`)이 필요하다. 통계와 T5는 녹화와 상관없이 같은 파일이라 그대로 복사한다. 로더 검사에서 `training_ready: true`가 나오면 학습에 넣을 수 있다.
 3. <SERVER_HOST> 서버에서 b32 `iter_000003000`에 이어서 학습한다.
 
 ## 남은 일 (참고)
