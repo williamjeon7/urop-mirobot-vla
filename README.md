@@ -53,7 +53,7 @@ Cosmos Policy와 관련 시뮬레이터는 [외부 저장소 설치](docs/VENDOR
 
 ## 데이터와 모델
 
-Hugging Face에 W10~W12 학습용 HDF5와 실험별 체크포인트를 둔다. 데이터 카드에서 시연 범위와 준비 파일을, 모델 카드에서 실행에 쓰는 체크포인트와 실물 평가 결과를 확인한다. [데이터 저장소](https://huggingface.co/datasets/MinsuKim-AI/mirobot-vla-data), [모델 저장소](https://huggingface.co/MinsuKim-AI/mirobot-vla-models)
+Hugging Face에 W10~W12 학습용 HDF5와 실험별 체크포인트를 둔다. 데이터 카드에서 시연 범위와 준비 파일을, 모델 카드에서 실행에 쓰는 체크포인트와 실물 평가 결과를 확인한다. [데이터 저장소](https://huggingface.co/datasets/MinsuKim-AI/mirobot-vla-training-data), [모델 저장소](https://huggingface.co/MinsuKim-AI/mirobot-vla-models)
 
 학습이나 오프라인 추론을 재현할 때는 정책과 같은 실험의 `hdf5_*_full.tar`를 내려받아 저장소의 `data/` 아래에 푼다. 변환 결과를 받으면 해당 디렉터리를 `--data-dir`에 지정한다.
 
