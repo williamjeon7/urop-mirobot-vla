@@ -13,7 +13,7 @@
 # 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 늘 모델 1 → 모델 2. 사이에 블록을 원래 자리로 다시 놓는다.
 # 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
 # 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
-# 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/PLACE_EVAL_2026-11-23.md 3절에 적는다.
+# 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/README.md 의 '석환 놓기 모델 1, 2 노랑 섞기 평가' 3번(실행 순서와 결과)에 적는다.
 set -uo pipefail
 M=${1:-}; C=${2:-}; LAYOUT=${3:--}
 case "$M" in
