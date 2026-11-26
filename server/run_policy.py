@@ -790,7 +790,6 @@ def main():
     p.add_argument("--data-dir", type=Path, default=W10_DATA,
                    help="Training data folder: statistics, T5, observation mode (W11: data/hdf5_w11 → two_view)")
     p.add_argument("--offline-episode", help="--offline-smoke episode id (default L01 for wrist_only, T1 for two_view)")
-    p.add_argument("--task", choices=("pick", "place"), default="pick", help="pick (기본) 또는 place 지시문")
     modes = p.add_mutually_exclusive_group()
     modes.add_argument("--execute", action="store_true", help="Send validated commands to the armed bridge")
     modes.add_argument("--offline-smoke", action="store_true", help="Infer one recorded observation and preview actions")
