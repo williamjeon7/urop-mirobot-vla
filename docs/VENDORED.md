@@ -56,6 +56,14 @@ mujoco 3.3.2, bddl 등) 가 필요하다. 리눅스 기준으로 만들어진 �
 
 이 코드가 쓰는 **모델 가중치는 또 별개**다. `docs/MODELS.md` 참조.
 
+### 서버에서 고친 곳 (2026-11-26)
+
+OASYS 의 `cosmos-policy` 에서 `cosmos_policy/_src/imaginaire/utils/checkpoint_db.py` 의 `get_checkpoint_by_hf` 한 곳을 고쳤다.
+
+실험 설정(`cosmos_policy/config/experiment/cosmos_policy_experiment_configs.py` 148, 404줄)은 불러올 때 Predict2 기본 가중치 `model-480p-16fps.pt` 와 ALOHA 가중치를 Hugging Face 캐시에서 찾는다. 우리 학습과 추론은 이 자리를 자기 `.pt` 로 바꾸므로 두 파일을 읽지 않는다. 그런데 오프라인(`HF_HUB_OFFLINE=1`)에서 캐시에 없으면 찾는 단계에서 `LocalEntryNotFoundError` 로 멈췄다. 서버는 11/25 정리 때 두 파일(각 3.91 GB)을 지웠고, [TUTORIAL.md](TUTORIAL.md) 2절도 LIBERO 가중치와 `tokenizer.pth` 만 받는다.
+
+고친 뒤에는 오프라인이고 캐시에 없으면 경고를 남기고 `hf://` 주소를 그대로 돌려준다. 온라인이면 원래대로 받는다. 파일을 실제로 읽는 실행은 읽는 시점에 그 주소와 함께 실패한다. 이 폴더는 우리 저장소가 추적하지 않아서, 새로 clone 하면 이 수정이 없다. 바꾼 내용은 `git -C cosmos-policy diff cosmos_policy/_src/imaginaire/utils/checkpoint_db.py` 로 본다.
+
 > **주의** — `server/replay_with_mujoco.py` 는 `cosmos_policy.experiments.robot.mirobot`
 > 을 import 하지만 이 모듈은 **업스트림에 없다** (`experiments/robot/` 에는 `aloha`,
 > `libero`, `robocasa` 뿐). 재배치 전 이 파일들이 참조하던 `cosmos-policy_tj/` 경로도

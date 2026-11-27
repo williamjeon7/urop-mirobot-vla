@@ -11,9 +11,12 @@
 #   집은 뒤 가로 이동이 한 번에 약 5 cm 씩 가서 가로 0 을 넘었다 돌아오기만 되풀이한 것을 시험한다 (explain/학습과_추론.md 9절).
 #   AFTER_PICK_SCALE=1 bash docs/W13/place_human/place_infer.sh 2 blue 25
 #   runs.tsv 표시는 W13_place_human_after_pick_s1. 주지 않으면 배율은 처음부터 끝까지 2 다.
-# 끊은 뒤에는 bash docs/W12/place_return.sh 로 초기 자세로 되돌린다 (그대로 쓴다).
+# 끊은 뒤에는 bash docs/W13/place_human/place_return.sh 로 초기 자세로 되돌린다 (11/26 W13 사본: 베이스 가까이 높이 떠 있으면 밖으로 먼저 옮긴다).
+# 11/26 바뀜: 3000 스텝은 서버 정리(11/25)로 지워서 2000 스텝(iter_000002000)을 쓴다. ITER=3000 처럼 바꿀 수 있다
+#   (그 체크포인트가 서버에 있어야 한다). 시행 기록은 11/23 3000 기록과 섞이지 않게 Mirobot_data/W13/place_infer_ck<스텝>/
+#   (model<번호>/I<n><색>/, runs.tsv) 로 간다. 결과 표는 docs/W13/PLACE_EVAL_2026-11-26.md.
 #
-# 아래는 W12 원본 설명:
+# 아래는 W12 원본 설명 (체크포인트 3000 과 기록 위치는 11/23 기준):
 # 석환 놓기 모델 실물 추론 한 번 (사람이 블록을 놓고 부른다). **로봇이 움직인다.** 서버 OASYS 에서, 노트북 브리지가 켜져 있어야 한다.
 # bash docs/W12/place_infer.sh <모델 1|2> <red|green|blue> [기록용 이름표, 예: 회 번호 1 — 실행에는 영향 없음]
 # 모델 1 = 학습 1: LIBERO → 놓기 60개 (w12_place_t01_t20_two_view_b32_3000)
@@ -34,12 +37,14 @@ M=${1:-}; C=${2:-}; LAYOUT=${3:--}
 case "$M" in
   1) J=w12_place_t01_t20_two_view_b32_3000; D=data/hdf5_w12_place_seokhwan;;
   2) J=w12_from_w11b32_place60_b32_3000;    D=data/hdf5_w12_place_from_w11_seokhwan;;
-  *) echo "사용법: bash docs/W12/place_infer.sh <1|2> <red|green|blue> [배치]"; exit 1;;
+  *) echo "사용법: [ITER=2000] bash docs/W13/place_human/place_infer.sh <1|2> <red|green|blue> [이름표]"; exit 1;;
 esac
 case "$C" in red|green|blue) ;; *) echo "색은 red, green, blue 중 하나"; exit 1;; esac
 cd "$HOME/UROP" || exit 1
-CKPT=outputs/seokhwan/cosmos_policy/w9_mirobot/$J/checkpoints/iter_000003000/model_consolidated.pt
-ROOT=Mirobot_data/W12/place_infer_seokhwan
+ITER=${ITER:-2000}
+case "$ITER" in ''|*[!0-9]*) echo "ITER 는 스텝 수 (예: 2000)"; exit 1;; esac
+CKPT=outputs/seokhwan/cosmos_policy/w9_mirobot/$J/checkpoints/iter_$(printf '%09d' "$ITER")/model_consolidated.pt
+ROOT=Mirobot_data/W13/place_infer_ck$ITER
 [ -f "$CKPT" ] || { echo "체크포인트가 없다: $CKPT"; exit 1; }
 for f in build_summary.json external_color_profile.json dataset_statistics.json t5_embeddings.pkl; do
   [ -e "$D/$f" ] || { echo "실행용 파일이 없다: $D/$f"; exit 1; }
@@ -64,7 +69,7 @@ echo "관측 왕복 $(echo $times | tr ' ' '/') s (가운데 값 $med s, 기준 
 awk -v m="$med" -v t="${MAX_OBS_S:-3}" 'BEGIN { exit !(m != "" && m <= t) }' \
   || { echo "서버 ↔ 노트북 전송이 MAX_OBS_S 보다 느리다 — 망이 나아진 뒤 다시 (또는 MAX_OBS_S · MAX_RTT_S 를 올린다)"; exit 1; }
 mkdir -p "$ROOT/model$M"
-echo "== [W13 사본: 집기 자동 판정 끔, 사람이 판단${AFTER_PICK_SCALE:+, 집은 뒤 배율 $AFTER_PICK_SCALE}] 모델 $M ($J) | 목표 $C | 배치 $LAYOUT | $(date '+%F %T')"
+echo "== [W13 사본: 집기 자동 판정 끔, 사람이 판단${AFTER_PICK_SCALE:+, 집은 뒤 배율 $AFTER_PICK_SCALE}] 모델 $M ($J, 스텝 $ITER) | 목표 $C | 배치 $LAYOUT | $(date '+%F %T')"
 start=$(date +%s)
 CUDA_VISIBLE_DEVICES=${GPU:-3} NO_BROWSER=1 PYTHONPATH="$PWD" urop/bin/python docs/W13/place_human/run_remote.py --remote --execute \
   --task place --color "$C" --checkpoint "$CKPT" --data-dir "$D" \
