@@ -31,7 +31,7 @@ pyserial이 없으면 `python -m pip install pyserial`.
 ## 창 2 — 로봇 노트북 (윈도우), 역터널
 
 **노트북과 서버가 다른 망이라서 필요하다.** 창 1은 COM3를 노트북 안에서만 열어 줄 뿐,
-서버(192.168.50.x)에서 노트북(192.168.0.x)으로 갈 경로가 없다. 그래서 닿을 수 있는
+서버(`<LAN_RANGE>`)에서 노트북(`<LAPTOP_LAN_RANGE>`)으로 갈 경로가 없다. 그래서 닿을 수 있는
 노트북 쪽에서 먼저 연결을 건다. 이걸 빼면 `--execute`가 접속 단계에서 죽고 로봇은
 아무것도 하지 않는다.
 
@@ -41,10 +41,10 @@ ssh -p <SSH_PORT> -R 8765:127.0.0.1:8765 <SERVER_USER>@<SERVER_IP>
 
 Ubuntu 인사말 뜨면 성공. **창 유지.**
 
-- 포트는 **<SSH_PORT>**이다 (22 아님).
+- 포트는 `<SSH_PORT>`이다 (22 아님).
 - 목적지는 **`127.0.0.1`**이다. `localhost`로 쓰면 안 된다.
 
-> **노트북을 서버와 같은 랜(192.168.50.x)에 붙이면 이 창은 통째로 생략된다.**
+> **노트북을 서버와 같은 랜(`<LAN_RANGE>`)에 붙이면 이 창은 통째로 생략된다.**
 > 창 1만 띄우고 서버에서 `--bridge-host <노트북IP>`로 바로 가면 된다.
 > 창이 하나 줄고 터널이 끊길 걱정도 없으니, 가능하면 이쪽이 낫다.
 
@@ -85,6 +85,29 @@ python -m server.replay_network --bridge-host 127.0.0.1 --demo all --home-each-d
 주변을 치우고 비상정지에 손이 닿는 위치에서 시작할 것. 멈춤은 `Ctrl+C`.
 
 터널·브리지가 계속 떠 있어야 하므로 서버 작업은 tmux 안에서.
+
+---
+
+## 자리표시에 넣을 값
+
+명령과 설정에 `<...>`로 적은 값은 실행하는 사람의 환경에 맞춰 바꾼다. 스크립트가 읽는 값은
+`config/connection.example.json`을 `config/connection.local.json`으로 복사해 채운다. 이 파일은 Git에 올라가지 않는다.
+
+| 자리표시 | 넣을 값 | `connection.local.json` 항목 |
+|---|---|---|
+| `<SERVER_IP>` | GPU 서버 주소 | `server_address` |
+| `<SERVER_USER>`, `<USER>` | GPU 서버에 로그인하는 계정 | `server_user` |
+| `<SSH_PORT>` | GPU 서버의 SSH 포트. 따로 바꾸지 않았으면 22 | `ssh_port` |
+| `<TUNNEL_PORT>` | 서버에서 로봇 노트북 SSH로 이어지는 역터널 포트. 서버에서 쓰지 않는 1024 이상 번호를 고른다 | `tunnel_port` |
+| `<USER_PATH>` | 저장소를 둔 폴더까지의 경로. 보통 Linux는 `/home/계정`, Windows는 `C:\Users\계정` | |
+| `<LAPTOP_HOST>`, `<로봇 노트북>` | 로봇 노트북의 컴퓨터 이름. `hostname`으로 확인한다 | |
+| `<LAPTOP_USER>` | 로봇 노트북의 Windows 계정 | |
+| `<ROBOT_KEY>` | 로봇 노트북에 접속할 때 쓰는 SSH 개인 키 파일 이름 | |
+| `<KEY_COMMENT>`, `<KEY_FINGERPRINT>` | SSH 키의 설명과 지문. `ssh-keygen -lf 공개키파일`로 확인한다 | |
+| `<HOST_KEY_ALIAS>` | `known_hosts`에 로봇 노트북의 호스트 키를 저장할 이름 | |
+| `<WSL_IP>` | WSL에서 Windows로 접속할 때 쓰는 주소. WSL의 `ip route show default`에 나오는 게이트웨이 | |
+| `<LAN_RANGE>`, `<LAPTOP_LAN_RANGE>` | 서버와 노트북이 각각 속한 사설망 대역 | |
+| `<GPU Tailscale IP>`, `<로봇 Tailscale IP>` | 각 기기에서 `tailscale ip -4`로 확인한 주소 | |
 
 ---
 

@@ -29,7 +29,7 @@
 | 로봇 노트북 와이파이 | `<연구실 와이파이>` 자동 연결 | 충전기를 꽂아 두고 로그아웃하지 않는다 |
 | 로봇 노트북 SSH | OpenSSH 10.4 (winget `Microsoft.OpenSSH.Preview`), sshd 자동 시작, 기본 셸 PowerShell | 사용자 `user` |
 | 방화벽 | SSH 허용 규칙이 개인(Private) 프로필에만 걸려 있다 | Tailscale(개인)로는 열리고 연구실 와이파이(공용)로는 막힌다. 일부러 그대로 뒀다 |
-| SSH 키 | WSL `/root/.ssh/id_robot` (터널용), Windows `~\.ssh\id_robot` (VS Code용). 로봇 노트북 `C:\ProgramData\ssh\administrators_authorized_keys`에 공개키 2개 | `user`가 관리자라서 이 파일을 쓴다. `~\.ssh\authorized_keys`는 무시된다 |
+| SSH 키 | WSL `/root/.ssh/<ROBOT_KEY>` (터널용), Windows `~\.ssh\<ROBOT_KEY>` (VS Code용). 로봇 노트북 `C:\ProgramData\ssh\administrators_authorized_keys`에 공개키 2개 | `user`가 관리자라서 이 파일을 쓴다. `~\.ssh\authorized_keys`는 무시된다 |
 | SSH 이름 | 양쪽 `~/.ssh/config`에 `Host robot` | `ssh robot`, VS Code Remote-SSH에서도 `robot` |
 | 로봇 노트북 절전 | AC 절전, 최대 절전, 화면 끄기 모두 0. 덮개를 닫아도 아무 일 없음, USB 선택적 절전 끔, 업데이트 자동 재시작 막음 (사용 시간 06–24) | |
 | 스마트 앱 컨트롤 | 끔 | 켜져 있으면 `pyrealsense2` DLL이 막힌다 (`ImportError: DLL load failed … 애플리케이션 제어 정책`). 끄고 재부팅해야 적용됐고, 다시 켤 수 없다 |
@@ -154,7 +154,7 @@ Get-Content -Encoding UTF8 Mirobot_data\W11\inference\batch.log -Tail 5
 
 | | 로컬 (LOCAL_RUN) | 원격 (이 문서) |
 | --- | --- | --- |
-| 브리지 | 이 노트북 Windows, WSL 주소(<WSL_IP>) | 로봇 노트북, 127.0.0.1 |
+| 브리지 | 이 노트북 Windows, WSL 주소(`<WSL_IP>`) | 로봇 노트북, 127.0.0.1 |
 | WSL 8891 | `fwd.py` | `tunnel.sh` (SSH) |
 | 관측 한 번 (두 카메라 PNG 약 1.2 MB) | | 0.12 s (연구실 같은 공유기, 11/14), 0.10 s (집, 11/14 밤) |
 | `--check` 왕복 | | 0.17 s (11/14) |
@@ -217,8 +217,8 @@ WSL `/root/.ssh/config`:
 ```
 Host robot
   HostName <로봇 Tailscale IP>
-  User user
-  IdentityFile /root/.ssh/id_robot
+  User <LAPTOP_USER>
+  IdentityFile /root/.ssh/<ROBOT_KEY>
   ServerAliveInterval 15
   ServerAliveCountMax 3
   ExitOnForwardFailure yes

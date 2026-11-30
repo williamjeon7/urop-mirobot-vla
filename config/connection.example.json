@@ -1,5 +1,6 @@
 {
   "server_address": "<SERVER_IP>",
   "server_user": "<USER>",
-  "ssh_port": 22
+  "ssh_port": 22,
+  "tunnel_port": 2222
 }

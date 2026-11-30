@@ -76,7 +76,7 @@
 ### 11/16 4. 로봇 노트북 원격 접속 — OASYS 역터널
 
 - **왜** — 동료가 넘긴 T31부터 넓은 범위 수집(5–6시간)을 연구실에 없어도 돌리려고. 수집은 GPU 가 필요 없어 로봇 노트북에서 돌고, OASYS 는 명령 · 기록 보는 자리로 쓰기로 함 (사용자 결정, Tailscale 대신 역터널). 오른쪽(+Y) 범위는 케이블 정리가 어려워 넓히지 않음 (사용자 결정)
-- **한 것** — 로봇 노트북 Claude 채팅과 이 채팅을 Remote Control 로 연결(확인은 이 채팅에서만). OASYS 전용 키 · `Host robot`, 노트북 터널 키 22122 허용, 노트북에 OASYS 키 등록(사용자, 관리자) · 예약 작업 `OasysTunnel` · `EnsureSshd`. 재부팅으로 시험
+- **한 것** — 로봇 노트북 Claude 채팅과 이 채팅을 Remote Control 로 연결(확인은 이 채팅에서만). OASYS 전용 키 · `Host robot`, 노트북 터널 키 `<TUNNEL_PORT>` 허용, 노트북에 OASYS 키 등록(사용자, 관리자) · 예약 작업 `OasysTunnel` · `EnsureSshd`. 재부팅으로 시험
 - **결과** — 재부팅 뒤 로그인 없이 터널이 열림. sshd 는 OpenSSH 두 가지가 꼬여 재부팅 때 사라졌고, OpenSSH 10.4 로 다시 등록해 `ssh robot` 됨. 수집 예약 작업은 로그인해 있어야 돈다
 - **문서** — [ROBOT_REMOTE.md](#doc-robot-remote)
 
@@ -701,7 +701,7 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 ## 로봇 노트북 원격 접속 OASYS 역터널 (`ssh robot`)
 
 
-> **절차** · 확인 2026-11-16 · 로봇 노트북 `kmucs_laptop` (Windows 11, Mirobot COM6, D405 두 대) · OASYS
+> **절차** · 확인 2026-11-16 · 로봇 노트북 `<LAPTOP_HOST>` (Windows 11, Mirobot COM6, D405 두 대) · OASYS
 > 연구실에 로봇 노트북만 켜 두고, 어디서든 OASYS 에 들어가 로봇 노트북의 스크립트(수집 등)를 실행하려고 만든 연결. 민수의 Tailscale 연결([../../Mirobot_data/W11/REMOTE_RUN.md](../../Mirobot_data/W11/REMOTE_RUN.md))과는 따로이고, 같은 sshd 로 들어간다.
 
 **지금 상태 (11/16 12:50)** — 재부팅 뒤 로그인 없이 터널이 열리고, OASYS 에서 `ssh robot` 이 된다. sshd 는 재부팅 때 사라져서 다시 등록했다(4절).
@@ -713,11 +713,11 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 ```
 아무 컴퓨터 ── SSH ──▶ OASYS
-                        └─ ssh robot = 127.0.0.1:22122 ◀── 역터널 ── 로봇 노트북 (OasysTunnel 예약 작업)
+                        └─ ssh robot = 127.0.0.1:<TUNNEL_PORT> ◀── 역터널 ── 로봇 노트북 (OasysTunnel 예약 작업)
                                                                      └─ sshd(22) → PowerShell → collect_wide.ps1 등 → Mirobot · D405
 ```
 
-- 연결은 로봇 노트북이 먼저 OASYS 로 건다(SSH 포트 100). 연구실 망에서 OASYS 로는 나갈 수 있지만, OASYS 에서 노트북으로는 길이 없어서다.
+- 연결은 로봇 노트북이 먼저 OASYS 로 건다(SSH 포트 `<SSH_PORT>`). 연구실 망에서 OASYS 로는 나갈 수 있지만, OASYS 에서 노트북으로는 길이 없어서다.
 - OASYS 는 명령을 보내고 기록 · 사진을 보는 자리다. 로봇과 카메라는 로봇 노트북이 직접 잡는다.
 - `ssh robot` 은 노트북 `<USER>`(관리자) 권한, 높은 무결성 수준으로 들어간다. 관리자 작업도 여기서 된다.
 
@@ -733,9 +733,9 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 
 | 파일 | 내용 |
 | --- | --- |
-| `~/.ssh/id_robot` | OASYS → 노트북 전용 키 (11/16 새로 만듦, `oasys-to-robot-laptop`) |
-| `~/.ssh/config` | `Host robot` → `127.0.0.1:22122`, `User user`, `IdentityFile ~/.ssh/id_robot`, `HostKeyAlias robot-laptop` |
-| `~/.ssh/authorized_keys` | 노트북 터널 키(`mirobot-windows-tunnel`, W10 에 등록, 지문 `SHA256:L0BPPna…`) 줄에 `permitlisten="127.0.0.1:22122"` 추가. 포트 전달만 되고 로그인 · 명령은 막혀 있다. 바꾸기 전 파일 `authorized_keys.bak_20261116` |
+| `~/.ssh/<ROBOT_KEY>` | OASYS → 노트북 전용 키 (11/16 새로 만듦, `<KEY_COMMENT>`) |
+| `~/.ssh/config` | `Host robot` → `127.0.0.1:<TUNNEL_PORT>`, `User <LAPTOP_USER>`, `IdentityFile ~/.ssh/<ROBOT_KEY>`, `HostKeyAlias <HOST_KEY_ALIAS>` |
+| `~/.ssh/authorized_keys` | 노트북 터널 키(`mirobot-windows-tunnel`, W10 에 등록, 지문 `<KEY_FINGERPRINT>`) 줄에 `permitlisten="127.0.0.1:<TUNNEL_PORT>"` 추가. 포트 전달만 되고 로그인 · 명령은 막혀 있다. 바꾸기 전 파일 `authorized_keys.bak_20261116` |
 
 
 <a name="doc-robot-remote--로봇-노트북"></a>
@@ -749,7 +749,9 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 | 예약 작업 `EnsureSshd` | SYSTEM, 켜질 때 + 5분마다. `C:\ProgramData\mirobot-tunnel\ensure_sshd.ps1` 이 sshd 를 자동 시작으로 맞추고 꺼져 있으면 켠다. 기록 `ensure_sshd.log` |
 | sshd 서비스 | `C:\Program Files\OpenSSH\sshd.exe` (OpenSSH 10.4, 민수가 winget 으로 설치), 자동 시작 |
 
-로봇 노트북에서 `config/connection.local.json`을 작성한 뒤 관리자 PowerShell에서 `robot_remote/install_tasks.ps1`을 실행한다. 터널은 로봇 계정의 `~\.ssh\mirobot_oasys` 키와 `mirobot_oasys_known_hosts`를 쓴다. [설치 스크립트](robot_remote/install_tasks.ps1)
+`<...>` 로 적은 값은 [자리표시에 넣을 값](../SETUP_LINUX.md#자리표시에-넣을-값)을 보고 자기 환경의 값으로 바꾼다.
+
+로봇 노트북에서 `config/connection.local.json`을 `tunnel_port` 까지 채워 작성한 뒤 관리자 PowerShell에서 `robot_remote/install_tasks.ps1`을 실행한다. 터널은 로봇 계정의 `~\.ssh\mirobot_oasys` 키와 `mirobot_oasys_known_hosts`를 쓴다. [설치 스크립트](robot_remote/install_tasks.ps1)
 
 
 <a name="doc-robot-remote--3-쓰는-법--에서"></a>
@@ -757,7 +759,7 @@ ck1000 은 9회 모두 목표 근처에도 못 가(외부 카메라 9–18 cm) �
 ### 3. 쓰는 법 (OASYS 에서)
 
 ```bash
-ssh robot hostname                                   # kmucs_laptop
+ssh robot hostname                                   # <LAPTOP_HOST>
 ssh robot "cd C:\mirobot-vla; git pull"
 ssh robot "Start-ScheduledTask MirobotCollect"       # 로봇이 움직인다 — 사용자가 직접
 ssh robot "Get-Content C:\mirobot-vla\Mirobot_data\W11\collect_wide_log.jsonl -Tail 5"
@@ -771,7 +773,7 @@ ssh robot "Get-Content C:\mirobot-vla\Mirobot_data\W11\collect_wide_log.jsonl -T
 
 ### 4. 11/16 sshd 가 사라진 일
 
-- **증상** — 관리자 PowerShell 에서 `Set-Service sshd -StartupType Automatic` 가 "지정된 서비스가 지워진 것으로 표시되었습니다"(1072)로 실패. 재부팅 뒤 `ssh robot` 이 `Connection closed by 127.0.0.1 port 22122` 로 바로 끊겼다.
+- **증상** — 관리자 PowerShell 에서 `Set-Service sshd -StartupType Automatic` 가 "지정된 서비스가 지워진 것으로 표시되었습니다"(1072)로 실패. 재부팅 뒤 `ssh robot` 이 `Connection closed by 127.0.0.1 port <TUNNEL_PORT>` 로 바로 끊겼다.
 - **원인** — OpenSSH 가 두 가지 깔려 있었다. 11/14 20:07 winget 의 OpenSSH 10.4(`C:\Program Files\OpenSSH`)가 sshd 를 자동 시작으로 등록해 돌고 있었고, 그 뒤 Windows 기본 OpenSSH Server(9.5) 설치가 재부팅 대기(`InstallPending`)로 남아 sshd 서비스를 삭제 예정으로 바꿔 놓았다. 재부팅하자 기본 OpenSSH 는 `Installed` 가 됐지만 sshd 서비스는 없어졌다. 터널은 로그인 없이 정상으로 열렸다(12:43:52).
 - **고친 것** (관리자 PowerShell) — `install-sshd.ps1` 은 돌고 있는 ssh-agent 까지 지웠다 다시 만들어 같은 꼬임이 날 수 있어 쓰지 않았다.
 
@@ -790,9 +792,9 @@ ssh robot "Get-Content C:\mirobot-vla\Mirobot_data\W11\collect_wide_log.jsonl -T
 
 | 증상 | 볼 것 |
 | --- | --- |
-| `Connection closed by 127.0.0.1 port 22122` | 터널은 있고 노트북 sshd 가 없다/꺼졌다. `ensure_sshd.log` 에 `sshd service missing` 이면 4절처럼 다시 등록 (연구실에서) |
-| `Connection refused` (22122) | 터널이 없다. 노트북이 꺼졌거나 인터넷이 끊겼다. 켜지면 5분 안에 다시 열린다 |
-| `ssh robot` 이 멈춰서 안 끝남 | 노트북 망이 갑자기 끊겨 OASYS 쪽에 죽은 터널이 남은 경우. OASYS sshd 가 알아챌 때까지(최대 약 2시간) 22122 를 잡고 있어 새 터널이 못 붙는다. 세션의 `[priv]` 프로세스는 root 소유지만, 그 아래 `sshd: <SERVER_USER>` 프로세스는 우리 계정이라 끝낼 수 있다(11/23 12:24, 노트북에 랜선을 꽂아 Wi-Fi 터널이 죽었을 때). `ss -ltne 'sport = :22122'` 의 `session-<번호>.scope` 를 보고, `/proc/<pid>/cgroup` 이 같은 세션인 `sshd: <SERVER_USER>`(셸 없이 포트만 전달해 `@notty` 가 붙지 않는다)에 `kill -TERM`. 포트가 곧바로 풀리고 노트북 터널이 10초 안에 다시 붙었다. 브리지가 꺼져 있으면 `ssh robot "Start-ScheduledTask -TaskName MirobotBridge"` |
+| `Connection closed by 127.0.0.1 port <TUNNEL_PORT>` | 터널은 있고 노트북 sshd 가 없다/꺼졌다. `ensure_sshd.log` 에 `sshd service missing` 이면 4절처럼 다시 등록 (연구실에서) |
+| `Connection refused` (`<TUNNEL_PORT>`) | 터널이 없다. 노트북이 꺼졌거나 인터넷이 끊겼다. 켜지면 5분 안에 다시 열린다 |
+| `ssh robot` 이 멈춰서 안 끝남 | 노트북 망이 갑자기 끊겨 OASYS 쪽에 죽은 터널이 남은 경우. OASYS sshd 가 알아챌 때까지(최대 약 2시간) `<TUNNEL_PORT>` 를 잡고 있어 새 터널이 못 붙는다. 세션의 `[priv]` 프로세스는 root 소유지만, 그 아래 `sshd: <SERVER_USER>` 프로세스는 우리 계정이라 끝낼 수 있다(11/23 12:24, 노트북에 랜선을 꽂아 Wi-Fi 터널이 죽었을 때). `ss -ltne 'sport = :<TUNNEL_PORT>'` 의 `session-<번호>.scope` 를 보고, `/proc/<pid>/cgroup` 이 같은 세션인 `sshd: <SERVER_USER>`(셸 없이 포트만 전달해 `@notty` 가 붙지 않는다)에 `kill -TERM`. 포트가 곧바로 풀리고 노트북 터널이 10초 안에 다시 붙었다. 브리지가 꺼져 있으면 `ssh robot "Start-ScheduledTask -TaskName MirobotBridge"` |
 | 브리지가 `WriteFile failed (PermissionError(13 …))` | 로봇 USB(COM6)가 다시 연결돼 브리지가 끊긴 포트를 잡고 있다(11/17 09:26, 로봇 전원을 껐다 켬 등). 브리지를 다시 켠다(`Stop-ScheduledTask MirobotBridge`, 브리지 python 종료, `Start-ScheduledTask MirobotBridge`). 전원을 껐다 켰으면 `Alarm` 이라 호밍도 한다 |
 | 노트북 쪽 확인 | 로그인해서 `Get-Content <USER_PATH>\AppData\Local\mirobot-tunnel\tunnel-runs.log -Tail 5` (`start` 뒤에 `exit 255` 가 반복되면 OASYS 에 못 붙는 것) |
 

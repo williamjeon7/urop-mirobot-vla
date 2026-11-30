@@ -6,23 +6,26 @@ $ErrorActionPreference = 'Stop'
 $tdir = (Join-Path $env:LOCALAPPDATA 'mirobot-tunnel')
 $sdir = 'C:\ProgramData\mirobot-tunnel'
 New-Item -ItemType Directory -Force $tdir, $sdir | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\..\..\config\connection.local.json') -Destination $tdir -Force
+$connectionFile = Join-Path $PSScriptRoot '..\..\..\config\connection.local.json'
+if (-not (Get-Content -Raw -LiteralPath $connectionFile | ConvertFrom-Json).tunnel_port) { throw 'config/connection.local.json needs tunnel_port' }
+Copy-Item -LiteralPath $connectionFile -Destination $tdir -Force
 
 # 1. tunnel loop (runs as user, S4U). One ssh at a time; restarts 10 s after it exits.
 @'
-# OASYS 역터널: OASYS 127.0.0.1:22122 -> 이 노트북 sshd(22). 예약 작업 OasysTunnel 이 실행한다 (docs/W12).
+# OASYS 역터널: OASYS 127.0.0.1:<tunnel_port> -> 이 노트북 sshd(22). 예약 작업 OasysTunnel 이 실행한다 (docs/W12).
 $dir = (Join-Path $env:LOCALAPPDATA 'mirobot-tunnel')
 $ssh = @('C:\Program Files\OpenSSH\ssh.exe', 'C:\Windows\System32\OpenSSH\ssh.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
 $runs = Join-Path $dir 'tunnel-runs.log'
 $connection = Get-Content -Raw (Join-Path $dir 'connection.local.json') | ConvertFrom-Json
 $destination = "$($connection.server_user)@$($connection.server_address)"
+if (-not $connection.tunnel_port) { throw 'connection.local.json needs tunnel_port' }
 while ($true) {
     $log = Join-Path $dir ('tunnel-' + (Get-Date -Format yyyyMMdd) + '.log')
     Add-Content $runs "$(Get-Date -Format s) start $ssh"
     & $ssh -i "$env:USERPROFILE\.ssh\mirobot_oasys" -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes `
         -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o ConnectTimeout=8 `
         -o "UserKnownHostsFile=$env:USERPROFILE\.ssh\mirobot_oasys_known_hosts" -o StrictHostKeyChecking=yes `
-        -E $log -p $connection.ssh_port -N -R 127.0.0.1:22122:127.0.0.1:22 $destination
+        -E $log -p $connection.ssh_port -N -R "127.0.0.1:$($connection.tunnel_port):127.0.0.1:22" $destination
     Add-Content $runs "$(Get-Date -Format s) exit $LASTEXITCODE"
     Start-Sleep -Seconds 10
 }
@@ -51,7 +54,7 @@ $a1 = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -E
 $p1 = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$env:USERNAME" -LogonType S4U -RunLevel Limited
 Register-ScheduledTask -TaskName OasysTunnel -Action $a1 -Principal $p1 -Settings $settings `
     -Trigger @((New-ScheduledTaskTrigger -AtStartup), (Every5MinTrigger)) `
-    -Description 'OASYS reverse tunnel 127.0.0.1:22122 -> sshd 22 (docs/W12)' -Force | Out-Null
+    -Description 'OASYS reverse tunnel -> sshd 22 (docs/W12)' -Force | Out-Null
 
 $a2 = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$sdir\ensure_sshd.ps1`""
 $p2 = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
