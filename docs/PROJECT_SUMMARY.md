@@ -78,7 +78,7 @@ Windows 노트북에 D405를 연결하고 RealSense Viewer의 설치와 촬영 �
 
 외부 카메라가 움직인 뒤에는 재배치할 때 원점 위치를 다시 재는 방식으로 바꿨다. T31~T34부터 촬영하고 설명 자료를 정리했다. 최종 집기 데이터는 T31~T51의 63개였다. 도달 한계 때문에 T51에서 수집을 끝냈다. 11/18 W11 b32 가중치를 불러와 새 배치 63개로 A, 기존 것을 합한 153개로 B를 시작했다. 학습 종료와 독립 평가는 남았다.
 
-11/19 민수와 석환은 놓기 시연 P1~P20을 합쳐 60개를 만들었다. 11/22~23 노랑 방해물을 섞은 실물 시험에서 민수 모델의 ck1000은 0/9, ck2000은 4/13(31%), ck3000은 2/13(15%)였다. ck2000의 설정을 골랐고 추가 반복은 seed 중복 전달로 멈췄다. 고른 설정의 반복 시험과 노랑을 섞은 별도 집기 평가를 남겼다. [작업 기록](W12/README.md#doc-worklog), [이어 학습](W12/README.md#doc-train-from-w11), [위치 배율 분석](W12/README.md#doc-motion-scale-gap), [놓기 최적화](W12/README.md#doc-place-opt), [놓기 수집](../Mirobot_data/W12/COLLECT_PLACE.md)
+11/19 민수와 석환은 놓기 시연 P1~P20을 합쳐 60개를 만들었다. 11/22~23 민수 모델로 노랑 방해물을 섞은 장면에서 실행 설정을 회마다 바꿔 시험했고, ck1000은 9회 중 0회, ck2000은 13회 중 4회, ck3000은 13회 중 2회 놓았다. ck2000의 설정을 골랐고 추가 반복은 seed 중복 전달로 멈췄다. 11/23 석환 모델 두 개를 같은 조건 12가지에서 한 설정으로 평가했다. 모델 1(LIBERO에서 시작)은 3회 집고 1회 놓았고, 모델 2(W11 b32에서 시작)는 6회 집고 1회 놓았다. 고른 설정의 반복 시험과 노랑을 섞은 별도 집기 평가를 남겼다. [작업 기록](W12/README.md#doc-worklog), [이어 학습](W12/README.md#doc-train-from-w11), [위치 배율 분석](W12/README.md#doc-motion-scale-gap), [놓기 최적화](W12/README.md#doc-place-opt), [석환 모델 놓기 평가](W12/README.md#doc-place-eval-2026-11-23), [놓기 수집](../Mirobot_data/W12/COLLECT_PLACE.md)
 
 ## 한눈에 보기
 
@@ -89,7 +89,8 @@ UROP의 최소 목표는 로봇의 움직임과 카메라 영상을 모아 기�
 - W10은 실물 시연 90개로 학습해 지시한 블록을 15회 중 6회 집었다(40%). [W10 실물 평가](W10/README.md#doc-experimentresult)
 - W11 두 카메라 모델의 독립 집기 평가에서 batch 16은 1/45(2%), batch 32는 20/45(44%)였다. [W11 기준 평가](../Mirobot_data/W11/EVAL_BASELINE.md)
 - W12는 넓은 배치의 집기 63개를 더 모아 W11 b32에서 이어 학습을 시작했고, 놓기 시연은 따로 60개를 모았다. [W12 작업 기록](W12/README.md#doc-worklog)
-- 노랑 블록을 섞은 W12 놓기 시험에서 민수 모델의 ck2000이 4/13(31%)으로 가장 높았다. 고른 설정으로 반복하는 단계는 실행 중 오류로 끝났다. [W12 놓기 최적화](W12/README.md#doc-place-opt)
+- 대표 체크포인트는 석환 놓기 모델 2인 `w12_from_w11b32_place60_b32_3000`의 3,000스텝이다. 노랑 블록을 섞은 12회를 한 실행 설정으로 돌려 6회 집고 1회 놓았다. [W12 놓기 평가](W12/README.md#doc-place-eval-2026-11-23)
+- 민수 놓기 모델의 ck2000은 실행 설정 13가지를 한 번씩 시험하는 동안 6회 집고 4회 놓았다. 고른 설정으로 반복하는 단계가 실행 중 오류로 끝나 그 설정의 성공률은 없다. [W12 놓기 최적화](W12/README.md#doc-place-opt)
 
 ## 주요 결정과 근거
 
@@ -117,7 +118,8 @@ W10과 W11은 시행이 끝났을 때 지시한 색을 들고 있으면 집기 �
 | W11 1차 설정 비교 | O1~O4, b32 배율 2와 디노이징 3, 한 번에 16스텝 실행 | 이 설정에서 5/5를 집었다. 성공 시행의 집기 시간 중앙값은 174초였다. | [설정별 시행](../Mirobot_data/W11/TUNING.md) |
 | W11 실물 집기 기준 평가 | ck3000 두 모델, 독립 배치 15개에서 모델당 45회 | b16 1/45(2%), b32 20/45(44%). b32는 빨강 9/15, 초록 5/15, 파랑 6/15였다. | [90회 기준 평가](../Mirobot_data/W11/EVAL_BASELINE.md) |
 | W12 집기 이어 학습 | W11 batch 32의 ck3000에서 시작. A는 W12 집기 63개만, B는 W11 집기 90개와 W12 집기 63개를 합쳐 153개로 학습했다. | 두 모델의 3,000스텝 체크포인트를 공개했다. 최종 loss와 별도 실물 평가 결과는 기록에 없다. | [학습 설정과 데이터](W12/README.md#doc-train-from-w11) |
-| W12 실물 놓기 최적화 | W12 놓기 60개만으로 학습한 민수 모델. 노랑 방해물을 두고 체크포인트별 실행 설정을 비교했다. | ck1000 0/9, ck2000 4/13(31%), ck3000 2/13(15%). 노랑이 평가 범위 안에 있던 시행에서 ck2000은 4/11(36%)이었다. | [밤샘 최적화 결과](W12/README.md#doc-place-opt) |
+| W12 실물 놓기 최적화 | W12 놓기 60개만으로 학습한 민수 모델. 노랑 방해물을 두고 체크포인트마다 실행 설정을 회마다 바꿔 시험했다. | 놓기 성공은 ck1000 9회 중 0회, ck2000 13회 중 4회, ck3000 13회 중 2회다. 설정이 모두 달라 한 설정의 성공률은 아니다. | [밤샘 최적화 결과](W12/README.md#doc-place-opt) |
+| W12 실물 놓기 평가 | 석환 놓기 모델 두 개의 ck3000. 노랑을 섞은 조건 12가지를 한 번에 16동작, 디노이징 3, 위치 배율 2로 한 번씩 돌리고 사람이 판정했다. | 모델 1 놓기 1/12, 집기 3/12. 모델 2(대표) 놓기 1/12, 집기 6/12. | [12가지 조건 평가](W12/README.md#doc-place-eval-2026-11-23) |
 
 W11 기준 평가에서 b16은 33회에서 그리퍼를 한 번도 닫지 못했다. b32는 목표 근처에서 닫고도 놓치는 경우가 많았고, 블록 4 cm 안에서 놓친 15회는 Y 방향으로 평균 +7 mm 치우쳤다. 외부 카메라 화면이 학습 때와 어긋난 것도 확인했다. 카메라 정렬과 위치 배율이 이 치우침에 얼마나 영향을 줬는지는 실물에서 다시 비교할 계획이다. [기준 평가의 실패 분석](../Mirobot_data/W11/EVAL_BASELINE.md), [2차 최적화 기록](../Mirobot_data/W11/OPTIMIZATION.md)
 
@@ -151,6 +153,8 @@ W12 놓기 시험은 손목 영상에서 목표 위치 3 cm 안, 외부 영상�
 | W12 집기 A | `w12_from_w11b32_t31_t51_b32_3000` | [3,000스텝 체크포인트](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/w12_from_w11b32_t31_t51_b32_3000/iter_000003000) |
 | W12 집기 B | `w12_from_w11b32_t01_t51_b32_3000` | [3,000스텝 체크포인트](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/w12_from_w11b32_t01_t51_b32_3000/iter_000003000) |
 | W12 민수 놓기 | `place_t01_t20_b32_lr3e-5_3000`, batch 32와 학습률 `3e-5`. ck1000, ck2000, ck3000을 실물 시험에 사용 | [체크포인트 3개](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/place_t01_t20_b32_lr3e-5_3000), [실물 시험](W12/README.md#doc-place-opt) |
+| W12 석환 놓기 1 | `w12_place_t01_t20_two_view_b32_3000`, LIBERO 가중치에서 시작. ck2000, ck3000 | [3,000스텝 체크포인트](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/w12_place_t01_t20_two_view_b32_3000/iter_000003000), [실물 평가](W12/README.md#doc-place-eval-2026-11-23) |
+| W12 석환 놓기 2 (대표) | `w12_from_w11b32_place60_b32_3000`, W11 b32의 ck3000에서 시작. 대표는 ck3000이고 ck2000도 공개했다 | [3,000스텝 체크포인트](https://huggingface.co/MinsuKim-AI/mirobot-vla-models/tree/main/W12/w12_from_w11b32_place60_b32_3000/iter_000003000), [실물 평가](W12/README.md#doc-place-eval-2026-11-23) |
 
 Hugging Face에서는 주차별 학습 HDF5와 체크포인트의 구성과 내려받는 방법을 안내한다. [데이터 카드](https://huggingface.co/datasets/MinsuKim-AI/mirobot-vla-training-data), [모델 카드](https://huggingface.co/MinsuKim-AI/mirobot-vla-models)
 
