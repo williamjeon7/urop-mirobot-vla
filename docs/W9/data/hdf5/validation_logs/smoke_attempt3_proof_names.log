@@ -1,4 +1,4 @@
-Working directory: ~/UROP/cosmos-policy
+Working directory: <USER_PATH>/UROP/cosmos-policy
 Train data: {
   "files": 10,
   "episodes": 10,
@@ -11,7 +11,7 @@ Train data: {
   ]
 }
 Observation mode: wrist_only
-~/UROP/cosmos-policy/.venv/bin/python -m torch.distributed.run --nproc_per_node=4 --master_port=12341 -m tools.train_cosmos_libero --config=cosmos_policy/config/config.py -- experiment=cosmos_predict2_2b_480p_libero 'checkpoint.load_path="~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"' checkpoint.load_training_state=False checkpoint.load_ema_to_reg=False dataloader_train.batch_size=1 dataloader_train.num_workers=2 trainer.grad_accum_iter=1 trainer.max_iter=1 optimizer.lr=1e-5 job.group=w9_mirobot 'job.name="d405_libero_smoke_d8179520c14d"' 'job.wandb_mode="disabled"' model.config.fsdp_shard_size=4 model.config.state_t=7 model.config.min_num_conditional_frames=3 model.config.max_num_conditional_frames=3 model.config.tokenizer.chunk_duration=25 '+trainer.callbacks.w9_smoke._target_="tools.w9_training_smoke.TrainingProof"' '+trainer.callbacks.w9_smoke.proof_dir="~/UROP/docs/W9/data/hdf5/training_smoke_runs/d8179520c14d"' '+trainer.callbacks.w9_smoke.pretrained_checkpoint="~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"' 'dataloader_train.dataset.data_dir="~/UROP/docs/W9/data/hdf5"' 'dataloader_train.dataset.t5_text_embeddings_path="~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.dataset.rollout_data_dir=""' dataloader_train.dataset.demonstration_sampling_prob=1.0 dataloader_train.dataset.success_rollout_sampling_prob=0.0 dataloader_train.dataset.use_wrist_images=true dataloader_train.dataset.use_proprio=true dataloader_train.dataset.use_third_person_images=false 'dataloader_train.sampler.dataset.data_dir="~/UROP/docs/W9/data/hdf5"' 'dataloader_train.sampler.dataset.t5_text_embeddings_path="~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.sampler.dataset.rollout_data_dir=""' dataloader_train.sampler.dataset.demonstration_sampling_prob=1.0 dataloader_train.sampler.dataset.success_rollout_sampling_prob=0.0 dataloader_train.sampler.dataset.use_wrist_images=true dataloader_train.sampler.dataset.use_proprio=true dataloader_train.sampler.dataset.use_third_person_images=false
+<USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m torch.distributed.run --nproc_per_node=4 --master_port=12341 -m tools.train_cosmos_libero --config=cosmos_policy/config/config.py -- experiment=cosmos_predict2_2b_480p_libero 'checkpoint.load_path="<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"' checkpoint.load_training_state=False checkpoint.load_ema_to_reg=False dataloader_train.batch_size=1 dataloader_train.num_workers=2 trainer.grad_accum_iter=1 trainer.max_iter=1 optimizer.lr=1e-5 job.group=w9_mirobot 'job.name="d405_libero_smoke_d8179520c14d"' 'job.wandb_mode="disabled"' model.config.fsdp_shard_size=4 model.config.state_t=7 model.config.min_num_conditional_frames=3 model.config.max_num_conditional_frames=3 model.config.tokenizer.chunk_duration=25 '+trainer.callbacks.w9_smoke._target_="tools.w9_training_smoke.TrainingProof"' '+trainer.callbacks.w9_smoke.proof_dir="<USER_PATH>/UROP/docs/W9/data/hdf5/training_smoke_runs/d8179520c14d"' '+trainer.callbacks.w9_smoke.pretrained_checkpoint="<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"' 'dataloader_train.dataset.data_dir="<USER_PATH>/UROP/docs/W9/data/hdf5"' 'dataloader_train.dataset.t5_text_embeddings_path="<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.dataset.rollout_data_dir=""' dataloader_train.dataset.demonstration_sampling_prob=1.0 dataloader_train.dataset.success_rollout_sampling_prob=0.0 dataloader_train.dataset.use_wrist_images=true dataloader_train.dataset.use_proprio=true dataloader_train.dataset.use_third_person_images=false 'dataloader_train.sampler.dataset.data_dir="<USER_PATH>/UROP/docs/W9/data/hdf5"' 'dataloader_train.sampler.dataset.t5_text_embeddings_path="<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"' 'dataloader_train.sampler.dataset.rollout_data_dir=""' dataloader_train.sampler.dataset.demonstration_sampling_prob=1.0 dataloader_train.sampler.dataset.success_rollout_sampling_prob=0.0 dataloader_train.sampler.dataset.use_wrist_images=true dataloader_train.sampler.dataset.use_proprio=true dataloader_train.sampler.dataset.use_third_person_images=false
 Initial settings are a smoke-run starting point, not a validated training recipe.
 [10-30 13:44:47|CRITICAL|cosmos_policy/_src/predict2/checkpointer/dcp.py:188:<module>] for the back comptiable pytorch! New DefaultLoadPlanner class is created.
 [10-30 13:44:47|CRITICAL|cosmos_policy/_src/predict2/checkpointer/dcp.py:188:<module>] for the back comptiable pytorch! New DefaultLoadPlanner class is created.
@@ -243,13 +243,13 @@ Config is saved using omegaconf at /tmp/imaginaire4-output/cosmos_policy/w9_miro
  SKip {'every_n': 5000, 'use_negative_prompt': True, 'latent_video_length': 7}
 [10-30 13:44:54|CRITICAL|cosmos_policy/_src/imaginaire/utils/callback.py:77:__init__] Callback ema_model_image2video_vbench_val_sampling is missing the '_target_' field. 
  SKip {'every_n': 5000, 'use_negative_prompt': True, 'latent_video_length': 7}
-[10-30 13:44:54|CRITICAL|cosmos_policy/_src/imaginaire/utils/callback.py:81:__init__] Instantiating callback w9_smoke: {'_target_': 'tools.w9_training_smoke.TrainingProof', 'proof_dir': '~/UROP/docs/W9/data/hdf5/training_smoke_runs/d8179520c14d', 'pretrained_checkpoint': '~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt'}
+[10-30 13:44:54|CRITICAL|cosmos_policy/_src/imaginaire/utils/callback.py:81:__init__] Instantiating callback w9_smoke: {'_target_': 'tools.w9_training_smoke.TrainingProof', 'proof_dir': '<USER_PATH>/UROP/docs/W9/data/hdf5/training_smoke_runs/d8179520c14d', 'pretrained_checkpoint': '<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt'}
 [10-30 13:44:54|WARNING|cosmos_policy/_src/imaginaire/utils/launch.py:98:log_reproducible_setup] S3 credentials not found. Skipping easy_io S3 setup.
 [10-30 13:44:54|WARNING|cosmos_policy/_src/imaginaire/utils/launch.py:100:log_reproducible_setup] Job path: cosmos_policy/w9_mirobot/d405_libero_smoke_d8179520c14d
 [10-30 13:44:54|CRITICAL|cosmos_policy/_src/imaginaire/utils/launch.py:105:log_reproducible_setup] Job local path: /tmp/imaginaire4-output/cosmos_policy/w9_mirobot/d405_libero_smoke_d8179520c14d
 [10-30 13:44:54|WARNING|cosmos_policy/_src/predict2/models/text2world_model.py:145:__init__] DiffusionModel: precision torch.bfloat16
 [10-30 13:44:54|INFO|cosmos_policy/_src/imaginaire/utils/checkpoint_db.py:927:get_checkpoint_by_hf] Downloading checkpoint from HuggingFace: nvidia/Cosmos-Predict2-2B-Video2World/tokenizer/tokenizer.pth
-[10-30 13:44:55|INFO|cosmos_policy/tokenizers/wan2pt1.py:165:_policy_video_vae] loading ~/.cache/huggingface/hub/models--nvidia--Cosmos-Predict2-2B-Video2World/snapshots/f50c09f5d8ab133a90cac3f4886a6471e9ba3f18/tokenizer/tokenizer.pth
+[10-30 13:44:55|INFO|cosmos_policy/tokenizers/wan2pt1.py:165:_policy_video_vae] loading <USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Predict2-2B-Video2World/snapshots/f50c09f5d8ab133a90cac3f4886a6471e9ba3f18/tokenizer/tokenizer.pth
 [10-30 13:44:55|INFO|cosmos_policy/_src/imaginaire/utils/distributed.py:398:sync_model_states] Synchronizing model states from rank 0 to all ranks in process group [0, 1, 2, 3].
 [10-30 13:44:55|INFO|cosmos_policy/_src/imaginaire/utils/timer.py:143:_log] Time spent on DiffusionModel: set_up_tokenizer: 0.78 s
 [10-30 13:44:55|CRITICAL|cosmos_policy/_src/predict2/models/text2world_model.py:173:__init__] Using mean loss reduce with loss scale 10.0
@@ -317,7 +317,7 @@ Config is saved using omegaconf at /tmp/imaginaire4-output/cosmos_policy/w9_miro
 [10-30 13:44:55|INFO|cosmos_policy/_src/imaginaire/utils/timer.py:143:_log] Time spent on Creating PyTorch model: 0.57 s
 [10-30 13:44:55|INFO|cosmos_policy/_src/imaginaire/utils/timer.py:143:_log] Time spent on Creating PyTorch model and ema if enabled: 0.57 s
 [10-30 13:44:55|INFO|cosmos_policy/_src/imaginaire/utils/timer.py:143:_log] Time spent on DiffusionModel: set_up_model: 0.57 s
-[10-30 13:44:55|INFO|cosmos_policy/_src/predict2/utils/model_loader.py:227:load_model_state_dict_from_checkpoint] Loading model cached locally from ~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt
+[10-30 13:44:55|INFO|cosmos_policy/_src/predict2/utils/model_loader.py:227:load_model_state_dict_from_checkpoint] Loading model cached locally from <USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt
 [10-30 13:45:20|CRITICAL|cosmos_policy/_src/predict2/models/text2world_model.py:839:load_state_dict] load model in non-strict mode
 [10-30 13:45:20|WARNING|cosmos_policy/_src/imaginaire/utils/checkpointer.py:451:non_strict_load_model] Skipping key blocks.0.self_attn.q_norm._extra_state introduced by TransformerEngine for FP8 in the checkpoint.
 [10-30 13:45:20|WARNING|cosmos_policy/_src/imaginaire/utils/checkpointer.py:451:non_strict_load_model] Skipping key blocks.0.self_attn.k_norm._extra_state introduced by TransformerEngine for FP8 in the checkpoint.
@@ -551,46 +551,46 @@ Config is saved using omegaconf at /tmp/imaginaire4-output/cosmos_policy/w9_miro
   0%|          | 0/1 [00:00<?, ?it/s][A
 100%|██████████| 1/1 [00:00<00:00,  1.24it/s][A100%|██████████| 1/1 [00:00<00:00,  1.24it/s]
 100%|██████████| 10/10 [00:06<00:00,  1.41it/s]100%|██████████| 10/10 [00:06<00:00,  1.46it/s]
-Loaded dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics.json
-Loaded post-normalization dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
+Loaded dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics.json
+Loaded post-normalization dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
 
 100%|██████████| 1/1 [00:00<00:00,  1.23it/s][A100%|██████████| 1/1 [00:00<00:00,  1.23it/s]
 100%|██████████| 10/10 [00:06<00:00,  1.41it/s]100%|██████████| 10/10 [00:06<00:00,  1.45it/s]
-Loaded dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics.json
-Loaded post-normalization dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
+Loaded dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics.json
+Loaded post-normalization dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
 
 100%|██████████| 1/1 [00:00<00:00,  1.23it/s][A100%|██████████| 1/1 [00:00<00:00,  1.23it/s]
 100%|██████████| 10/10 [00:06<00:00,  1.40it/s]100%|██████████| 10/10 [00:06<00:00,  1.45it/s]
-Loaded dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics.json
-Loaded post-normalization dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
+Loaded dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics.json
+Loaded post-normalization dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
 
 100%|██████████| 1/1 [00:00<00:00,  1.23it/s][A100%|██████████| 1/1 [00:00<00:00,  1.23it/s]
 100%|██████████| 10/10 [00:06<00:00,  1.40it/s]100%|██████████| 10/10 [00:06<00:00,  1.45it/s]
-Loaded dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics.json
-Loaded post-normalization dataset statistics from: ~/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
+Loaded dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics.json
+Loaded post-normalization dataset statistics from: <USER_PATH>/UROP/docs/W9/data/hdf5/dataset_statistics_post_norm.json
 [10-30 13:45:30|INFO|cosmos_policy/_src/imaginaire/utils/timer.py:143:_log] Time spent on init_data_loader: 6.89 s
 [10-30 13:45:31|CRITICAL|cosmos_policy/_src/predict2/utils/optim_instantiate.py:51:get_base_optimizer] total num parameters : 1,956,413,440
 [10-30 13:45:31|WARNING|cosmos_policy/_src/predict2/utils/fused_adam_dtensor.py:93:__init__] FusedAdam master_weights: True capturable: True
 [10-30 13:45:31|CRITICAL|cosmos_policy/_src/predict2/checkpointer/dcp.py:540:load] Resuming ckpt None with keys: []
 [10-30 13:45:31|INFO|cosmos_policy/_src/predict2/checkpointer/dcp.py:601:load] Training from scratch.
 [rank2]: Traceback (most recent call last):
-[rank2]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+[rank2]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
 [rank2]:     return _run_code(code, main_globals, None,
-[rank2]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
+[rank2]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
 [rank2]:     exec(code, run_globals)
-[rank2]:   File "~/UROP/tools/train_cosmos_libero.py", line 67, in <module>
+[rank2]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 67, in <module>
 [rank2]:     main()
-[rank2]:   File "~/UROP/tools/train_cosmos_libero.py", line 60, in main
+[rank2]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 60, in main
 [rank2]:     launch(config, args)
-[rank2]:   File "~/UROP/tools/train_cosmos_libero.py", line 50, in launch
+[rank2]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 50, in launch
 [rank2]:     trainer.train(model, train, validation)
-[rank2]:   File "~/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
+[rank2]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
 [rank2]:     self.callbacks.on_train_start(model, iteration=iteration)
-[rank2]:   File "~/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
+[rank2]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
 [rank2]:     _ = method(*args, **kwargs)
-[rank2]:   File "~/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
+[rank2]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
 [rank2]:     self.pretrained_proof = verify_pretrained_weights(model, self.pretrained_checkpoint)
-[rank2]:   File "~/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
+[rank2]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
 [rank2]:     raise ValueError(f'Pretrained checkpoint is missing or has a wrong shape for {name}')
 [rank2]: ValueError: Pretrained checkpoint is missing or has a wrong shape for net.blocks.0._checkpoint_wrapped_module.self_attn.q_proj.weight
 [10-30 13:45:31|INFO|cosmos_policy/_src/imaginaire/utils/timer.py:143:_log] Time spent on checkpoint loading: 0.12 s
@@ -602,85 +602,85 @@ Config is saved using omegaconf at /tmp/imaginaire4-output/cosmos_policy/w9_miro
 [10-30 13:45:31|INFO|cosmos_policy/_src/imaginaire/utils/wandb_util.py:58:init_wandb] Resuming with existing wandb ID: 98td78hp
 Config is saved using omegaconf at /tmp/imaginaire4-output/cosmos_policy/w9_mirobot/d405_libero_smoke_d8179520c14d/config.yaml.
 [rank1]: Traceback (most recent call last):
-[rank1]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+[rank1]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
 [rank1]:     return _run_code(code, main_globals, None,
-[rank1]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
+[rank1]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
 [rank1]:     exec(code, run_globals)
-[rank1]:   File "~/UROP/tools/train_cosmos_libero.py", line 67, in <module>
+[rank1]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 67, in <module>
 [rank1]:     main()
-[rank1]:   File "~/UROP/tools/train_cosmos_libero.py", line 60, in main
+[rank1]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 60, in main
 [rank1]:     launch(config, args)
-[rank1]:   File "~/UROP/tools/train_cosmos_libero.py", line 50, in launch
+[rank1]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 50, in launch
 [rank1]:     trainer.train(model, train, validation)
-[rank1]:   File "~/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
+[rank1]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
 [rank1]:     self.callbacks.on_train_start(model, iteration=iteration)
-[rank1]:   File "~/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
+[rank1]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
 [rank1]:     _ = method(*args, **kwargs)
-[rank1]:   File "~/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
+[rank1]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
 [rank1]:     self.pretrained_proof = verify_pretrained_weights(model, self.pretrained_checkpoint)
-[rank1]:   File "~/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
+[rank1]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
 [rank1]:     raise ValueError(f'Pretrained checkpoint is missing or has a wrong shape for {name}')
 [rank1]: ValueError: Pretrained checkpoint is missing or has a wrong shape for net.blocks.0._checkpoint_wrapped_module.self_attn.q_proj.weight
 [rank0]: Traceback (most recent call last):
-[rank0]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+[rank0]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
 [rank0]:     return _run_code(code, main_globals, None,
-[rank0]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
+[rank0]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
 [rank0]:     exec(code, run_globals)
-[rank0]:   File "~/UROP/tools/train_cosmos_libero.py", line 67, in <module>
+[rank0]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 67, in <module>
 [rank0]:     main()
-[rank0]:   File "~/UROP/tools/train_cosmos_libero.py", line 60, in main
+[rank0]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 60, in main
 [rank0]:     launch(config, args)
-[rank0]:   File "~/UROP/tools/train_cosmos_libero.py", line 50, in launch
+[rank0]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 50, in launch
 [rank0]:     trainer.train(model, train, validation)
-[rank0]:   File "~/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
+[rank0]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
 [rank0]:     self.callbacks.on_train_start(model, iteration=iteration)
-[rank0]:   File "~/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
+[rank0]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
 [rank0]:     _ = method(*args, **kwargs)
-[rank0]:   File "~/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
+[rank0]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
 [rank0]:     self.pretrained_proof = verify_pretrained_weights(model, self.pretrained_checkpoint)
-[rank0]:   File "~/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
+[rank0]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
 [rank0]:     raise ValueError(f'Pretrained checkpoint is missing or has a wrong shape for {name}')
 [rank0]: ValueError: Pretrained checkpoint is missing or has a wrong shape for net.blocks.0._checkpoint_wrapped_module.self_attn.q_proj.weight
 [rank3]: Traceback (most recent call last):
-[rank3]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+[rank3]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
 [rank3]:     return _run_code(code, main_globals, None,
-[rank3]:   File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
+[rank3]:   File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
 [rank3]:     exec(code, run_globals)
-[rank3]:   File "~/UROP/tools/train_cosmos_libero.py", line 67, in <module>
+[rank3]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 67, in <module>
 [rank3]:     main()
-[rank3]:   File "~/UROP/tools/train_cosmos_libero.py", line 60, in main
+[rank3]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 60, in main
 [rank3]:     launch(config, args)
-[rank3]:   File "~/UROP/tools/train_cosmos_libero.py", line 50, in launch
+[rank3]:   File "<USER_PATH>/UROP/tools/train_cosmos_libero.py", line 50, in launch
 [rank3]:     trainer.train(model, train, validation)
-[rank3]:   File "~/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
+[rank3]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/trainer.py", line 81, in train
 [rank3]:     self.callbacks.on_train_start(model, iteration=iteration)
-[rank3]:   File "~/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
+[rank3]:   File "<USER_PATH>/UROP/cosmos-policy/cosmos_policy/_src/imaginaire/utils/callback.py", line 100, in multi_callback_wrapper
 [rank3]:     _ = method(*args, **kwargs)
-[rank3]:   File "~/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
+[rank3]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 62, in on_train_start
 [rank3]:     self.pretrained_proof = verify_pretrained_weights(model, self.pretrained_checkpoint)
-[rank3]:   File "~/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
+[rank3]:   File "<USER_PATH>/UROP/tools/w9_training_smoke.py", line 26, in verify_pretrained_weights
 [rank3]:     raise ValueError(f'Pretrained checkpoint is missing or has a wrong shape for {name}')
 [rank3]: ValueError: Pretrained checkpoint is missing or has a wrong shape for net.blocks.0._checkpoint_wrapped_module.self_attn.q_proj.weight
 W1030 13:45:33.786000 2163785 .venv/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2163825 closing signal SIGTERM
 W1030 13:45:33.786000 2163785 .venv/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2163826 closing signal SIGTERM
 W1030 13:45:33.787000 2163785 .venv/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py:900] Sending process 2163828 closing signal SIGTERM
-E1030 13:45:34.201000 2163785 .venv/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 2 (pid: 2163827) of binary: ~/UROP/cosmos-policy/.venv/bin/python
+E1030 13:45:34.201000 2163785 .venv/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/api.py:874] failed (exitcode: 1) local_rank: 2 (pid: 2163827) of binary: <USER_PATH>/UROP/cosmos-policy/.venv/bin/python
 Traceback (most recent call last):
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
     return _run_code(code, main_globals, None,
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
     exec(code, run_globals)
-  File "~/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/run.py", line 896, in <module>
+  File "<USER_PATH>/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/run.py", line 896, in <module>
     main()
-  File "~/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
+  File "<USER_PATH>/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 355, in wrapper
     return f(*args, **kwargs)
-  File "~/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/run.py", line 892, in main
+  File "<USER_PATH>/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/run.py", line 892, in main
     run(args)
-  File "~/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/run.py", line 883, in run
+  File "<USER_PATH>/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/run.py", line 883, in run
     elastic_launch(
-  File "~/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
+  File "<USER_PATH>/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 139, in __call__
     return launch_agent(self._config, self._entrypoint, list(args))
-  File "~/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
+  File "<USER_PATH>/UROP/cosmos-policy/.venv/lib/python3.10/site-packages/torch/distributed/launcher/api.py", line 270, in launch_agent
     raise ChildFailedError(
 torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
 ============================================================
@@ -699,14 +699,14 @@ Root Cause (first observed failure):
   traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
 ============================================================
 Traceback (most recent call last):
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 196, in _run_module_as_main
     return _run_code(code, main_globals, None,
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/runpy.py", line 86, in _run_code
     exec(code, run_globals)
-  File "~/UROP/docs/W9/d405/train.py", line 201, in <module>
+  File "<USER_PATH>/UROP/docs/W9/d405/train.py", line 201, in <module>
     main()
-  File "~/UROP/docs/W9/d405/train.py", line 180, in main
+  File "<USER_PATH>/UROP/docs/W9/d405/train.py", line 180, in main
     subprocess.run(cmd, cwd=cosmos, env=env, check=True)
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/subprocess.py", line 526, in run
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/subprocess.py", line 526, in run
     raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['~/UROP/cosmos-policy/.venv/bin/python', '-m', 'torch.distributed.run', '--nproc_per_node=4', '--master_port=12341', '-m', 'tools.train_cosmos_libero', '--config=cosmos_policy/config/config.py', '--', 'experiment=cosmos_predict2_2b_480p_libero', 'checkpoint.load_path="~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"', 'checkpoint.load_training_state=False', 'checkpoint.load_ema_to_reg=False', 'dataloader_train.batch_size=1', 'dataloader_train.num_workers=2', 'trainer.grad_accum_iter=1', 'trainer.max_iter=1', 'optimizer.lr=1e-5', 'job.group=w9_mirobot', 'job.name="d405_libero_smoke_d8179520c14d"', 'job.wandb_mode="disabled"', 'model.config.fsdp_shard_size=4', 'model.config.state_t=7', 'model.config.min_num_conditional_frames=3', 'model.config.max_num_conditional_frames=3', 'model.config.tokenizer.chunk_duration=25', '+trainer.callbacks.w9_smoke._target_="tools.w9_training_smoke.TrainingProof"', '+trainer.callbacks.w9_smoke.proof_dir="~/UROP/docs/W9/data/hdf5/training_smoke_runs/d8179520c14d"', '+trainer.callbacks.w9_smoke.pretrained_checkpoint="~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"', 'dataloader_train.dataset.data_dir="~/UROP/docs/W9/data/hdf5"', 'dataloader_train.dataset.t5_text_embeddings_path="~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"', 'dataloader_train.dataset.rollout_data_dir=""', 'dataloader_train.dataset.demonstration_sampling_prob=1.0', 'dataloader_train.dataset.success_rollout_sampling_prob=0.0', 'dataloader_train.dataset.use_wrist_images=true', 'dataloader_train.dataset.use_proprio=true', 'dataloader_train.dataset.use_third_person_images=false', 'dataloader_train.sampler.dataset.data_dir="~/UROP/docs/W9/data/hdf5"', 'dataloader_train.sampler.dataset.t5_text_embeddings_path="~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"', 'dataloader_train.sampler.dataset.rollout_data_dir=""', 'dataloader_train.sampler.dataset.demonstration_sampling_prob=1.0', 'dataloader_train.sampler.dataset.success_rollout_sampling_prob=0.0', 'dataloader_train.sampler.dataset.use_wrist_images=true', 'dataloader_train.sampler.dataset.use_proprio=true', 'dataloader_train.sampler.dataset.use_third_person_images=false']' returned non-zero exit status 1.
+subprocess.CalledProcessError: Command '['<USER_PATH>/UROP/cosmos-policy/.venv/bin/python', '-m', 'torch.distributed.run', '--nproc_per_node=4', '--master_port=12341', '-m', 'tools.train_cosmos_libero', '--config=cosmos_policy/config/config.py', '--', 'experiment=cosmos_predict2_2b_480p_libero', 'checkpoint.load_path="<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"', 'checkpoint.load_training_state=False', 'checkpoint.load_ema_to_reg=False', 'dataloader_train.batch_size=1', 'dataloader_train.num_workers=2', 'trainer.grad_accum_iter=1', 'trainer.max_iter=1', 'optimizer.lr=1e-5', 'job.group=w9_mirobot', 'job.name="d405_libero_smoke_d8179520c14d"', 'job.wandb_mode="disabled"', 'model.config.fsdp_shard_size=4', 'model.config.state_t=7', 'model.config.min_num_conditional_frames=3', 'model.config.max_num_conditional_frames=3', 'model.config.tokenizer.chunk_duration=25', '+trainer.callbacks.w9_smoke._target_="tools.w9_training_smoke.TrainingProof"', '+trainer.callbacks.w9_smoke.proof_dir="<USER_PATH>/UROP/docs/W9/data/hdf5/training_smoke_runs/d8179520c14d"', '+trainer.callbacks.w9_smoke.pretrained_checkpoint="<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt"', 'dataloader_train.dataset.data_dir="<USER_PATH>/UROP/docs/W9/data/hdf5"', 'dataloader_train.dataset.t5_text_embeddings_path="<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"', 'dataloader_train.dataset.rollout_data_dir=""', 'dataloader_train.dataset.demonstration_sampling_prob=1.0', 'dataloader_train.dataset.success_rollout_sampling_prob=0.0', 'dataloader_train.dataset.use_wrist_images=true', 'dataloader_train.dataset.use_proprio=true', 'dataloader_train.dataset.use_third_person_images=false', 'dataloader_train.sampler.dataset.data_dir="<USER_PATH>/UROP/docs/W9/data/hdf5"', 'dataloader_train.sampler.dataset.t5_text_embeddings_path="<USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl"', 'dataloader_train.sampler.dataset.rollout_data_dir=""', 'dataloader_train.sampler.dataset.demonstration_sampling_prob=1.0', 'dataloader_train.sampler.dataset.success_rollout_sampling_prob=0.0', 'dataloader_train.sampler.dataset.use_wrist_images=true', 'dataloader_train.sampler.dataset.use_proprio=true', 'dataloader_train.sampler.dataset.use_third_person_images=false']' returned non-zero exit status 1.

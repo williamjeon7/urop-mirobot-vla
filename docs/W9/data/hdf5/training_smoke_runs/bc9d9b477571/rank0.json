@@ -18,7 +18,7 @@
   ],
   "pretrained_checkpoint_loaded": true,
   "pretrained_weight_proof": {
-    "checkpoint": "~/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
+    "checkpoint": "<USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Policy-LIBERO-Predict2-2B/snapshots/cb689ec0e3347c13667d70a78a3447388f5c3bb8/Cosmos-Policy-LIBERO-Predict2-2B.pt",
     "parameter_shapes_checked": 567,
     "tensors": [
       {

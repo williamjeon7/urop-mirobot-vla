@@ -1,6 +1,6 @@
 """`common/servo.py` 확인 테스트.
 
-목표를 고정하고 매 스텝 다시 계산하는 방식(docs/W3/CONTROL.md 3절 ③)의 계산 부분만 본다.
+목표를 고정하고 매 스텝 다시 계산하는 방식(docs/W3/README.md#doc-control 3절 ③)의 계산 부분만 본다.
 시뮬은 쓰지 않는다 — 실제로 수렴하는지는 tools 쪽 루프에서 확인한다.
 
     python -m tests.test_servo

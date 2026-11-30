@@ -98,6 +98,11 @@ Thumbs.db
 .env.local
 *.local.yaml
 *.local.json
+/docs/CODEX_HANDOFF.md
+/docs/W11/remote_eval/force_pick.py
+/Mirobot_data/W11/remote_run/LOCAL_VALUES.md
+/Mirobot_data/.cache/
+/.migration-work/
 
 # ─────────────────────────────────────────────────────────────
 # 쓰지 않기로 한 녹화 — 녹화 PC 에만 보관 (Mirobot_data/README.md)
@@ -109,6 +114,9 @@ Mirobot_data/**/.trial_numbers.lock
 # W11 부터 녹화는 git 에 올리지 않고 OASYS 로 직접 보낸다 (tools/send_to_oasys.py, 11/10)
 # 저장소 LFS 가 이미 GitHub 한도(10 GiB)를 넘었다. W10 은 지금처럼 git 에 남는다
 # ─────────────────────────────────────────────────────────────
+Mirobot_data/W10/*/
+/gcode_run.zip
+/data/hdf5_w1[0-2]*/
 Mirobot_data/W1[1-9]/*
 # 주차 폴더 안 설명 문서(.md)만 git 에 남긴다 (예: W11/multicamera_dataset.md)
 !Mirobot_data/W1[1-9]/*.md

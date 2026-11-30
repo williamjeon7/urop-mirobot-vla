@@ -32,7 +32,7 @@ WRIST_ONLY_OPTS = (
     "model.config.max_num_conditional_frames=3",
     "model.config.tokenizer.chunk_duration=25",
 )
-# W11 two-camera layout, same as the official LIBERO model (docs/W9/d405/train.py, docs/W11/HDF5_CONVERT.md):
+# W11 two-camera layout, same as the official LIBERO model (docs/W9/d405/train.py, docs/W11/README.md#doc-hdf5-convert):
 # [blank, proprio, wrist, external, action, future proprio, future wrist, future external, value]
 TWO_VIEW_OPTS = (
     "model.config.state_t=9",

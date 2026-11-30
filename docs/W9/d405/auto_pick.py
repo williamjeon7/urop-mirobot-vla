@@ -1,6 +1,6 @@
 """Automatic pick recording: press the keys a person pressed in W10, computed from the measured blocks.
 
-배경: W11 데이터 수집 자동화(docs/W11/AUTO_COLLECT.md). 사람 조작 스크립트(robot/inverse_kinematics.py)와 teleop
+배경: W11 데이터 수집 자동화(docs/W11/README.md#doc-auto-collect). 사람 조작 스크립트(robot/inverse_kinematics.py)와 teleop
 기록 코드는 그대로 두고, 키보드만 계산된 키를 누르는 객체(AutoKeyboard)로 바꾼다. 그래서 명령 생성·robot.jsonl
 기록·자동 종료·저장이 사람 시연과 같은 코드로 돈다.
 
@@ -25,22 +25,22 @@ COLORS = ('red', 'green', 'blue')
 INITIAL_POSE = (198.67, 0.0, 230.72, 0.0, 0.0, 0.0)  # robot/inverse_kinematics.py initial G0
 STEP_MM = 5.0                                         # robot/inverse_kinematics.py step_linear
 CLOSE_Z = 70.72                                       # D6 (11/10)
-# W10 90 demos: closing X·Y (mm) from layout.json `blocks` (cm). docs/W11/AUTO_COLLECT.md 4-2
+# W10 90 demos: closing X·Y (mm) from layout.json `blocks` (cm). docs/W11/README.md#doc-auto-collect 4-2
 FIT_X = (9.87, 292.7)
 FIT_Y = (10.15, -3.6)
-# W10 medians (s) before the first press of each run, docs/W11/AUTO_COLLECT.md 4-4. Presses inside a run
+# W10 medians (s) before the first press of each run, docs/W11/README.md#doc-auto-collect 4-4. Presses inside a run
 # need no delay: the script loop (ok wait + 0.1 s sleep) already gives the human 0.17 s interval.
 GAPS_S = dict(start=1.09, y_to_x=0.74, to_down=0.84, down_to_close=0.61, close_to_lift=0.76)
 PLACE_START_S = 0.3   # after the recording ends, before lowering the block back (D7; not from W10)
 W10_PAPER_RANGE_CM = dict(x=(18.0, 27.0), y=(-10.0, 14.0))  # 세로·가로 covered by W10 and the fit
 YAW_WARN_DEG = 10.0   # the automatic path never turns the wrist
 # The path moves X·Y at the initial height Z 230.72 before going down, where the arm reaches least far.
-# Measured 11/10 (docs/W11/REACH_LIMIT.md): at Z 230.72 every direction reaches 277.0 mm from the base axis and
+# Measured 11/10 (docs/W11/README.md#doc-reach-limit): at Z 230.72 every direction reaches 277.0 mm from the base axis and
 # 277.5 mm is refused (E118); lower heights reach 293-301 mm. The X/Y box in common/workspace.py misses this corner.
 TOP_REACH_MM = 277.0
 # --wide (11/15, Mirobot_data/W11/COLLECT_WIDE.md): blocks the path above cannot reach. A target whose path
 # corners lie beyond TOP_REACH_MM is approached lower: 16 down keys to Z 150.72, where the arm reaches farthest
-# (301.0 mm measured, docs/W11/REACH_LIMIT.md), then Y, then X, then the remaining down keys. The lift after the
+# (301.0 mm measured, docs/W11/README.md#doc-reach-limit), then Y, then X, then the remaining down keys. The lift after the
 # close stops at Z 150.72 again, and the return pulls X and Y in at that height before rising (teleop far_return).
 WIDE_TRANSIT_STEPS = 16
 WIDE_TRANSIT_Z = round(INITIAL_POSE[2] - STEP_MM*WIDE_TRANSIT_STEPS, 2)   # 150.72
@@ -224,7 +224,7 @@ def describe(plan, doc, gripper_seconds):
 def drain_typed_ahead():
     """Drop keys typed before the prompt: an Enter pressed during start-up must not confirm a plan unread.
 
-    L31_blue (11/10) was confirmed 0.02 s after the measurement by such an Enter (docs/W11/AUTO_COLLECT.md 7-3).
+    L31_blue (11/10) was confirmed 0.02 s after the measurement by such an Enter (docs/W11/README.md#doc-auto-collect 7-3).
     """
     try:
         if os.name == 'nt':
@@ -337,7 +337,7 @@ RECORDING_PHASES = {'moves', 'lift', 'after', 'place', 'release', 'release_wait'
 class AutoKeyboard:
     """Keyboard object for robot/inverse_kinematics.py: one planned key per script tick.
 
-    Flow (docs/W11/AUTO_COLLECT.md 2-3): open S40 at the initial pose -> measure -> print plan, wait Enter ->
+    Flow (docs/W11/README.md#doc-auto-collect 2-3): open S40 at the initial pose -> measure -> print plan, wait Enter ->
     F8 -> Y -> X -> down -> close -> up until the 3 s tail ends -> down to the close Z, open, wait -> q
     (teleop rises to the initial height and returns to the initial pose).
     wide=True (capture.py --wide): plan_pick(wide=True). A far target goes down 16 keys before Y and X, lifts
@@ -515,7 +515,7 @@ class AutoKeyboard:
             raise AutoStop('Cancelled after RESET.')
 
     def summary(self):
-        doc = dict(mode='virtual_keyboard', doc='docs/W11/AUTO_COLLECT.md', close_z=self.close_z,
+        doc = dict(mode='virtual_keyboard', doc='docs/W11/README.md#doc-auto-collect', close_z=self.close_z,
                    step_mm=STEP_MM, fit_mm_from_cm=dict(x=FIT_X, y=FIT_Y), gaps_s=self.gaps,
                    gripper_seconds=self.gripper_seconds, randomization=None,
                    recording_start='first motion command' if self.start_on_motion else 'F8 before the first gap',

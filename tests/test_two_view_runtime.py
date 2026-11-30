@@ -1,4 +1,4 @@
-"""W11 두 카메라(two_view) 실행 경로 — 연결 프로그램의 외부 사진, 서버 수신, 실행기 전처리, 관측 모드 (docs/W11/MOTION_SCALE.md 4절)."""
+"""W11 두 카메라(two_view) 실행 경로 — 연결 프로그램의 외부 사진, 서버 수신, 실행기 전처리, 관측 모드 (docs/W11/README.md#doc-motion-scale 4절)."""
 import base64
 import importlib.util
 import json
@@ -47,6 +47,7 @@ def png_camera(rgb, serial, age=.001, skew=-.001):
 
     class Camera:
         error = ""
+        video_dir = None
         metadata = {"serial": serial, "width": rgb.shape[1], "height": rgb.shape[0], "fps": 30,
                     "encoding": "png", "color_order": "RGB", "preprocessing": "none"}
 

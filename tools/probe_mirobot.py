@@ -13,7 +13,7 @@ G-code 파일 실행(`run`). 응답은 원문 그대로 찍고 data/probe/<시�
 집게를 닫은 채 작업대에 닿는 플랜지 Z 가 60.7mm 다 (10/5). 바꾸려면 `--z-floor` 로 띄운다.
 `send` 는 Z 를 절대 좌표로 읽는다 — `G91`(상대) 로 바꿔 쓰면 이 검사가 맞지 않는다.
 
-처음에는 W2 실물 확인용으로 만들었다(docs/W2/CHECKLIST.md §4). 그때의 실험 명령은 help 아래쪽에 묶어 남겼다.
+처음에는 W2 실물 확인용으로 만들었다(docs/W2/README.md#doc-checklist §4). 그때의 실험 명령은 help 아래쪽에 묶어 남겼다.
 `Probe` 클래스와 상태 줄 함수(`fields` 등)는 run_gcode·roundtrip_check 가 같이 쓴다 — 바꾸면 그쪽도 확인한다.
 """
 

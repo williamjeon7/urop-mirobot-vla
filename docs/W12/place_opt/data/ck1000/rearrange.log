@@ -44,13 +44,13 @@ REARRANGED S3 {"red": [19.8, -13.2], "green": [15.2, -0.6], "blue": [17.1, 12.5]
 배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
 측정 1: red 13.8cm/-4° green 12.6cm/-4° blue 28.6cm/-0° yellow 16.6cm/-1°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -58,13 +58,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
 배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
 측정 1: red 13.8cm/-6° green 12.6cm/-5° blue 28.6cm/0° yellow 16.6cm/-2°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -75,13 +75,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
     red: 든 채로 다시 재지 못함 (블록을 못 찾음: ['green'] ({'red': 'red: expected one block, found 0', 'green': 'poor cube fit (3.4 px)'}) — 사람 확인 필요) — 처음 정한 곳에 놓는다
 측정 2: red 0.1cm/-7° green 12.8cm/-4° blue 5.3cm/0° yellow 14.1cm/-2°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -89,13 +89,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
 배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
 측정 1: red 0.1cm/-6° green 12.8cm/-3° blue 5.3cm/-0° yellow 14.1cm/-1°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -103,13 +103,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
 배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
 측정 1: red 0.2cm/-5° green 12.8cm/-2° blue 5.2cm/1° yellow 14.1cm/-1°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -117,13 +117,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
 배치 S1 목표 red(세로 20.0, 가로 -15.0) green(세로 26.0, 가로 -7.0) blue(세로 19.0, 가로 8.0) yellow(세로 15.5, 가로 -6.0)
 측정 1: red 0.2cm/-4° green 12.8cm/-3° blue 5.2cm/1° yellow 14.1cm/-1°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -138,13 +138,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
   blue: (세로 16.8, 가로 12.8) → (세로 16.0, 가로 -10.0), 손목 C +0°
 측정 4: red 0.2cm/-5° green 13.9cm/-2° blue 10.1cm/-6° yellow 0.2cm/-3°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 346, in <module>
     for move_no in range(MAX_MOVES + 1):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 228, in carry
     print(f"    {color}: 놓을 자리 (세로 {dst[0]:.1f}, 가로 {dst[1]:.1f}) 가 막혀 빈 자리 (세로 {spot[0]:.1f}, 가로 {spot[1]:.1f}) 로", flush=True)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 94, in xy_of
     try:
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -152,13 +152,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
 배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
 측정 1: red 0.2cm/-4° green 13.8cm/-4° blue 10.1cm/-5° yellow 0.2cm/-3°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -166,13 +166,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
 배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
 측정 1: red 0.4cm/-6° green 14.0cm/-3° blue 10.3cm/-4° yellow 0.4cm/-4°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -180,13 +180,13 @@ ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (c
 배치 S2 목표 red(세로 22.0, 가로 -14.0) green(세로 19.0, 가로 13.0) blue(세로 15.5, 가로 0.0) yellow(세로 26.0, 가로 -7.0)
 측정 1: red 0.4cm/-6° green 14.0cm/-3° blue 10.3cm/-4° yellow 0.4cm/-3°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
     carry(color, found[color], dst, yaw[color], park=park)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 237, in carry
     a, b = xy_of(src, pick=True), xy_of(dst)
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 95, in xy_of
     plan = plan_pick("red", (paper[0] - SHIFT, paper[1]))
-  File "~/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
+  File "<USER_PATH>/UROP/docs/W9/d405/auto_pick.py", line 139, in plan_pick
     raise ValueError(f'{color}: target {name} {value} mm is outside the safe range {lo}..{hi} mm '
 ValueError: red: target X 143.67 mm is outside the safe range 145.0..265.0 mm (common/workspace.py)
 
@@ -214,18 +214,18 @@ REARRANGED S3 {"red": [19.7, -13.2], "green": [15.1, -0.4], "blue": [17.3, 12.6]
 측정 3: red 0.5cm/-1° green 7.3cm/16° blue 29.0cm/3° yellow 16.7cm/-1°
   blue: (세로 17.3, 가로 13.0) → (세로 17.0, 가로 -16.0), 손목 C +3°
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 353, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 353, in <module>
     found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 148, in measure
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 148, in measure
     raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
 RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 2'}) — 사람 확인 필요
 
 --- 11/22 21:22:07 S4 attempt 2 code 1
 배치 S4 목표 red(세로 15.5, 가로 0.0) green(세로 17.0, 가로 12.0) blue(세로 17.0, 가로 -16.0) yellow(세로 21.0, 가로 -10.0)
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 353, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 353, in <module>
     found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 148, in measure
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 148, in measure
     raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
 RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 2'}) — 사람 확인 필요
 

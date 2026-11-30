@@ -1,12 +1,12 @@
 """새 배치(블록 세 개 자리)를 고른다: 같은 색이 아직 놓인 적 없는 자리를 채우고, 평가용 배치와 겹치지 않게.
 
-배경: W11 자동 수집 5단계(docs/W11/AUTO_COLLECT.md 8절). 사람이 매번 자리를 정하면 W10 에서 많이 쓴 자리로 몰린다.
+배경: W11 자동 수집 5단계(docs/W11/README.md#doc-auto-collect 8절). 사람이 매번 자리를 정하면 W10 에서 많이 쓴 자리로 몰린다.
 기존 배치(W10 L01–L30, W11 L31)의 layout.json 만 읽는다. 로봇·카메라 없음.
 
     docs/W9/.venv/Scripts/python.exe docs/W11/plan_layouts.py 1      # 시드 1 → L32–L40 (11/10 표)
 
 11/12: 평가 배치에 W11 E1–E5 를 더했다. 그 전에도 OASYS 에서 시드 1 결과는 11/10 표와 달랐다 (원인 미확인).
-기존 배치에 W11 T1–T30 은 아직 없다 — 2주차 수집 배치를 고르기 전에 넣어야 한다 (docs/W11/EVAL_LAYOUTS.md 6절).
+기존 배치에 W11 T1–T30 은 아직 없다 — 2주차 수집 배치를 고르기 전에 넣어야 한다 (docs/W11/README.md#doc-eval-layouts 6절).
 
 규칙: 매트 가로 −9..13, 세로 19..26 cm 정수(W10 범위 안쪽 1 cm), 블록 사이 7 cm 이상, 기존·평가용(I1–I6, E1–E5) 배치와 배치 거리
 (같은 색끼리 거리의 최댓값) 4 cm 이상, 색마다 오른쪽·가운데·왼쪽 3번씩·가까운 쪽(세로 22 이하) 4–5번, 자동 경로가 작업 범위 안.
@@ -23,7 +23,7 @@ for p in sorted(glob.glob('Mirobot_data/W10/L*_*/layout.json')):
     old.setdefault(d['layout_id'], {c: (v[1], v[0] + 30) for c, v in d['blocks'].items()})
 d = json.load(open('Mirobot_data/W11/L31_red/layout.json', encoding='utf-8'))
 old['L31'] = {c: tuple(v) for c, v in d['blocks_mat_cm'].items()}
-evals = {  # (가로, 세로), docs/W10/ExperimentResult.md 6절 + I6 layout.json
+evals = {  # (가로, 세로), docs/W10/README.md#doc-experimentresult 6절 + I6 layout.json
     'I1': dict(red=(-2.0, 22.0), green=(3.9, 21.0), blue=(-7.9, 20.7)),
     'I2': dict(red=(3.9, 20.9), green=(-8.0, 20.7), blue=(-2.1, 21.8)),
     'I3': dict(red=(-8.0, 20.6), green=(-2.1, 21.7), blue=(3.9, 20.8)),
@@ -31,7 +31,7 @@ evals = {  # (가로, 세로), docs/W10/ExperimentResult.md 6절 + I6 layout.jso
     'I5': dict(red=(-9.1, 20.8), green=(8.9, 20.2), blue=(-0.3, 26.9)),
     'I6': dict(red=(5.14, 17.86), green=(-3.06, 22.78), blue=(-9.84, 19.65)),
 }
-# W11 독립 평가 배치 E1–E5 (11/12 확정, docs/W11/EVAL_LAYOUTS.md). 매주 평가는 이 자리에서 하므로 새 시연 수집 배치는 피한다.
+# W11 독립 평가 배치 E1–E5 (11/12 확정, docs/W11/README.md#doc-eval-layouts). 매주 평가는 이 자리에서 하므로 새 시연 수집 배치는 피한다.
 for i, lay in enumerate(json.load(open('docs/W11/data/eval_layouts_E1_E5.json', encoding='utf-8'))['layouts'], 1):
     evals[f'E{i}'] = {c: tuple(v) for c, v in lay.items()}
 G = range(-9, 14)   # 가로, margin inside W10 -10..14

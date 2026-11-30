@@ -1,6 +1,5 @@
 {
     "python-envs.defaultEnvManager": "ms-python.python:system",
-    "python.defaultInterpreterPath": "~/miniforge3/envs/urop/bin/python",
     "remote.autoForwardPorts": true,
     "remote.autoForwardPortsSource": "process",
     "remote.portsAttributes": {

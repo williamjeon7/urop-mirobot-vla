@@ -1,1 +1,0 @@
-{"kind": "return_failed", "error": "Bridge robot fault: Expected six finite Cartesian values: <Run,Ang3,-3.389,-0.293,Pump PWM:60,Valve PWM:0,Motion_MODE:1>"}

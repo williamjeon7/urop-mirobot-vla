@@ -1,20 +1,20 @@
 # OASYS → 이 노트북(WSL)으로 W11 모델 실행 환경을 옮긴 기록
 
 > 기록 · 2026-11-13 · 실행 방법은 [LOCAL_RUN.md](LOCAL_RUN.md)
-> OASYS(`~/UROP`, RTX 4090)에서 돌던 W11 두 카메라 실물 실행을 노트북(RTX 5070 Laptop 8 GB, Windows 11 + WSL2 Ubuntu)에서 돌리려고 옮긴 것, 바꾼 것, 막혔던 것.
+> OASYS(`<USER_PATH>/UROP`, RTX 4090)에서 돌던 W11 두 카메라 실물 실행을 노트북(RTX 5070 Laptop 8 GB, Windows 11 + WSL2 Ubuntu)에서 돌리려고 옮긴 것, 바꾼 것, 막혔던 것.
 
 ## 요약
 
 | 항목 | 위치 (WSL) | 출처 | 크기 | 검증 |
 | --- | --- | --- | --- | --- |
-| 코드 | `/root/UROP` | OASYS `UROP/` (git `9d2623e5` 작업 트리) | 약 3.5 GB (docs 그림 포함) | import · `--check` · 실물 실행 |
-| b16 체크포인트 | `/root/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b16_3000/checkpoints/iter_000003000/model_consolidated.pt` | OASYS 에서 DCP → `.pt` 로 합친 것 | 3,913,061,242 B | sha256 `933d5994…afe487` 양쪽 같음 |
+| 코드 | `<USER_PATH>/UROP` | OASYS `UROP/` (git `9d2623e5` 작업 트리) | 약 3.5 GB (docs 그림 포함) | import · `--check` · 실물 실행 |
+| b16 체크포인트 | `<USER_PATH>/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b16_3000/checkpoints/iter_000003000/model_consolidated.pt` | OASYS 에서 DCP → `.pt` 로 합친 것 | 3,913,061,242 B | sha256 `933d5994…afe487` 양쪽 같음 |
 | b32 체크포인트 | 같은 꼴 `..._b32_3000/...` | 같음 | 3,913,061,242 B | sha256 `4db65176…715804` 양쪽 같음 |
 | Python 환경 | `/root/cosmos-venv` (Python 3.10) | OASYS `cosmos-policy/uv.lock`, `--extra cu128` | | torch · flash-attn · TE 버전 OASYS 와 같음, GPU 에서 flash-attn 실행 |
 | HF 캐시 | `/root/hf/hub` | OASYS `cosmos-policy/models/hub` 중 필요한 것 | 약 0.5 GB | 토크나이저 실제 파일, 쓰지 않는 DiT 는 빈 자리표시 |
 | LIBERO 장면 | `/root/LIBERO/libero/libero` + `/root/.libero/config.yaml` | OASYS `~/LIBERO/openpi/third_party/libero/libero/libero` | 419 MB | 시뮬 Panda 변환기 시작 |
-| 좌표 기준 | `/root/UROP/Mirobot_data/W10/L01_red` (review.mp4 제외) | OASYS 같은 경로 | 109 MB | `reference.jsonl` sha256 `c6e1b9f3…`, `color_profile.json` `9b6f0dc9…` 양쪽 같음 |
-| W11 데이터 설정 | `/root/UROP/data/hdf5_w11/` (통계 · T5 · 외부 색 보정 · build_summary) + `MIROBOT_T1_red_*.hdf5` 하나 | OASYS 같은 경로 | T1 약 100 MB | 오프라인 확인에 T1 사용 |
+| 좌표 기준 | `<USER_PATH>/UROP/Mirobot_data/W10/L01_red` (review.mp4 제외) | OASYS 같은 경로 | 109 MB | `reference.jsonl` sha256 `c6e1b9f3…`, `color_profile.json` `9b6f0dc9…` 양쪽 같음 |
+| W11 데이터 설정 | `<USER_PATH>/UROP/data/hdf5_w11/` (통계 · T5 · 외부 색 보정 · build_summary) + `MIROBOT_T1_red_*.hdf5` 하나 | OASYS 같은 경로 | T1 약 100 MB | 오프라인 확인에 T1 사용 |
 | Windows 브리지 | 이 저장소 + `docs/W9/.venv` (Python 3.12) | 이미 있던 것 | | 두 카메라 · COM 확인 |
 
 옮긴 방법은 모두 `ssh OASYS 'tar cf - …' | wsl -d Ubuntu -- tar xf - -C …` (노트북 `~/.ssh/config` 의 `OASYS`). 속도 약 6 MB/s.
@@ -28,7 +28,7 @@
 
 ## 2. Python 환경 (`/root/cosmos-venv`)
 
-OASYS `.venv` 와 같게: Python 3.10, `uv sync --frozen --extra cu128 --no-install-project` (OASYS 의 `pyproject.toml` · `uv.lock` 를 `/root/envbuild` 에 받아서). 그 뒤 `uv pip install --no-deps -e /root/UROP/cosmos-policy`.
+OASYS `.venv` 와 같게: Python 3.10, `uv sync --frozen --extra cu128 --no-install-project` (OASYS 의 `pyproject.toml` · `uv.lock` 를 `/root/envbuild` 에 받아서). 그 뒤 `uv pip install --no-deps -e <USER_PATH>/UROP/cosmos-policy`.
 
 | 패키지 | OASYS | 노트북 |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ OASYS `.venv` 와 같게: Python 3.10, `uv sync --frozen --extra cu128 --no-inst
 - 시뮬: `libero` 0.1.1, `robosuite` 1.4.0, `mujoco` 3.3.2 (+ `mujoco.libs`), `bddl` 1.0.1, `robomimic` 0.2.0, `gym` 0.26.2, `gymnasium` 1.2.2, `egl_probe`, `easydict`, `OpenGL`, `numba` 0.63.1, `llvmlite` 0.46.0
 - 나머지 (두 site-packages 를 `comm` 으로 비교해 빠진 것 전부): absl, cloudpickle, draccus, etils, farama_notifications, fastjsonschema, future/past/libfuturize/libpasteurize, glfw, grpc, importlib_resources, jupyter_core, jupytext, markdown, mdit_py_plugins, mergedeep, mypy_extensions, nbformat, pyyaml_include(yamlinclude), tensorboard(+data_server), tensorboardX, thop, toml, typing_inspect, werkzeug
 
-실행 스크립트가 찾는 경로에 맞춰 링크: `/root/UROP/cosmos-policy/.venv → /root/cosmos-venv`, `/root/UROP/urop → /root/cosmos-venv` (OASYS 의 `urop/` 가벼운 환경 대신 같은 환경을 쓴다).
+실행 스크립트가 찾는 경로에 맞춰 링크: `<USER_PATH>/UROP/cosmos-policy/.venv → /root/cosmos-venv`, `<USER_PATH>/UROP/urop → /root/cosmos-venv` (OASYS 의 `urop/` 가벼운 환경 대신 같은 환경을 쓴다).
 
 `CUDA_HOME` 문제: transformer-engine 가 import 때 `libnvrtc` 를 `CUDA_HOME` → `ldconfig` 순으로 찾는다. WSL 에 시스템 CUDA 가 없어 실패해서 `CUDA_HOME=/root/cosmos-venv/lib/python3.10/site-packages/nvidia/cuda_nvrtc` (pip 의 nvrtc)로 정하고 `local_run/env.sh` 에 넣었다.
 
@@ -69,11 +69,11 @@ OASYS `cosmos-policy/models/hub` (74 GB) 중:
 
 | 파일 | 바꾼 것 | 반영 |
 | --- | --- | --- |
-| `server/live_view.py` | 관측에 `external_rgb` 가 있으면 손목(왼쪽) · 외부 D405(오른쪽)를 같은 높이로 붙여 보여 준다 (1280×480), 아래에 `wrist` / `external` 표시. 없으면 예전과 같다 | 이 저장소(11/14 커밋)와 WSL `/root/UROP` 둘 다. OASYS 에는 안 넣었다 |
+| `server/live_view.py` | 관측에 `external_rgb` 가 있으면 손목(왼쪽) · 외부 D405(오른쪽)를 같은 높이로 붙여 보여 준다 (1280×480), 아래에 `wrist` / `external` 표시. 없으면 예전과 같다 | 이 저장소(11/14 커밋)와 WSL `<USER_PATH>/UROP` 둘 다. OASYS 에는 안 넣었다 |
 
 그 밖의 코드는 OASYS 그대로다. 실행 방식 차이는 스크립트(`local_run/`)로만 맞췄다:
 
-- WSL 은 USB 를 못 보므로 기존 `--remote` 경로(Windows 브리지 + `PolicyClient("http://127.0.0.1:8891")`)를 쓴다. OASYS 는 SSH 역터널로 `127.0.0.1:8891` 을 만들었고, 노트북에서는 `fwd.py` 가 WSL `127.0.0.1:8891` → Windows `172.31.96.1:8891` 로 넘긴다
+- WSL 은 USB 를 못 보므로 기존 `--remote` 경로(Windows 브리지 + `PolicyClient("http://127.0.0.1:8891")`)를 쓴다. OASYS 는 SSH 역터널로 `127.0.0.1:8891` 을 만들었고, 노트북에서는 `fwd.py` 가 WSL `127.0.0.1:8891` → Windows `<WSL_IP>:8891` 로 넘긴다
 - Windows 브리지는 `start_mirobot_windows.ps1` 대신 `local_run/start_bridge.ps1` (SSH 터널 · 꾸러미 설치 없이 브리지만, 영상 저장 없음, WSL 가상 랜 주소에만 열기)
 
 ## 6. 확인한 것
@@ -102,7 +102,7 @@ OASYS `cosmos-policy/models/hub` (74 GB) 중:
 
 ## 8. 남은 것
 
-- W11 `--motion-scale` 오프라인 측정은 아직 안 했다. `docs/W11/MOTION_SCALE.md` 4절 `eval_offline` 은 W11 HDF5 90개가 필요한데 노트북에는 T1 하나뿐이다 (전부 약 8 GB). 실물로는 11/13에 정했다 ([TUNING.md](TUNING.md))
+- W11 `--motion-scale` 오프라인 측정은 아직 안 했다. [실물 실행의 위치 배율 2배 대신 데이터로 재기](../../docs/W11/README.md#doc-motion-scale) 4절 `eval_offline` 은 W11 HDF5 90개가 필요한데 노트북에는 T1 하나뿐이다 (전부 약 8 GB). 실물로는 11/13에 정했다 ([TUNING.md](TUNING.md))
 - `server/live_view.py` 변경은 11/14 커밋 `ad57c85d` 로 이 저장소에 넣었다. OASYS 저장소에 넣을지는 정하지 않았다
 - 시행 기록 `W11_local/I1red`, `I2red` 는 WSL 안에만 있다. OASYS `Mirobot_data/W11` 로 옮길지, 번호를 어떻게 할지 정하지 않았다
-- WSL 디스크는 약 26 GB 를 쓴다. `/root/UROP` 12 GB (코드 · 체크포인트 7.8 · 좌표 기준 · T1), `/root/cosmos-venv` 13 GB, LIBERO 0.4 GB, HF 0.5 GB. WSL 여유 955 GB 기준
+- WSL 디스크는 약 26 GB 를 쓴다. `<USER_PATH>/UROP` 12 GB (코드 · 체크포인트 7.8 · 좌표 기준 · T1), `/root/cosmos-venv` 13 GB, LIBERO 0.4 GB, HF 0.5 GB. WSL 여유 955 GB 기준

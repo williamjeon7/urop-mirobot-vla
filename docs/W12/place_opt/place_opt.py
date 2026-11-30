@@ -38,7 +38,7 @@ from docs.W9.d405.auto_pick import plan_pick  # noqa: E402
 from server.policy_client import PolicyClient  # noqa: E402
 
 OUT = REPO / "Mirobot_data/W12/place_opt"
-CKPT_ROOT = Path("~/wac_cosmos/place_hp/outputs/cosmos_policy/w9_mirobot/"
+CKPT_ROOT = Path.home().joinpath("wac_cosmos/place_hp/outputs/cosmos_policy/w9_mirobot/"
                  "place_t01_t20_b32_lr3e-5_3000/checkpoints")
 CKPTS = {"1000": CKPT_ROOT / "iter_000001000/model_consolidated.pt",
          "2000": CKPT_ROOT / "iter_000002000/model_consolidated.pt",

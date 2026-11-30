@@ -13,8 +13,8 @@
     "mirobot_real": 35264
   },
   "real_t5": true,
-  "t5_path": "~/UROP/data/hdf5_w12_place_from_w11_seokhwan/t5_embeddings.pkl",
-  "normalization_source": "~/UROP/data/hdf5_w12_place_from_w11_seokhwan/dataset_statistics.json",
+  "t5_path": "<USER_PATH>/UROP/data/hdf5_w12_place_from_w11_seokhwan/t5_embeddings.pkl",
+  "normalization_source": "<USER_PATH>/UROP/data/hdf5_w12_place_from_w11_seokhwan/dataset_statistics.json",
   "measured_ranges": {
     "actions_min": [
       -0.203190416097641,

@@ -13,7 +13,7 @@
 왕복  LIBERO 원본 ──변환──▶ Mirobot G0 ──실물──▶ `?` 보고값 ──역변환──▶ LIBERO
   잡는 것    실물 추종 오차, 위치 변환(원점·단위·스케일), 플랜지 ↔ 파지점 오프셋, 파일 반올림
   못 잡는 것 프레임 회전 `F` — 나갈 때 곱하고 들어올 때 나눠 **상쇄된다**. `F` 는 Mirobot 에서 출발하는
-             축별 시험으로 따로 잡는다 (docs/W3/CHECKLIST.md 5-1, CHECKLIST.md 5-1 (가) "왕복만으로는 못 잡는다")
+             축별 시험으로 따로 잡는다 (docs/W3/README.md#doc-checklist 5-1, CHECKLIST.md 5-1 (가) "왕복만으로는 못 잡는다")
              파지점 기준(9/30~)의 Mirobot 길이 55mm 도 같다 — 같은 값으로 나갔다 들어와 상쇄된다. 외부 측정으로만 잡힌다
 
 어느 점끼리 맞춘 파일인지는 G-code 머리말 `; point grip|flange` 로 안다. 표시가 없으면 9/28 까지의 파일 — 플랜지.
@@ -212,7 +212,7 @@ def cmd_compare(args) -> None:
 
     print(f"\n최대 — 플랜지 {worst['pos']:.2f}mm, 자세 {worst['rot']:.2f}°, 파지점 {worst['grip']:.2f}mm")
     if point == "flange":
-        print("파지점 오차가 플랜지보다 큰 만큼이 자세 오차가 9.7cm 아래에서 벌어진 몫이다 (docs/W3/CONTROL.md 2절)")
+        print("파지점 오차가 플랜지보다 큰 만큼이 자세 오차가 9.7cm 아래에서 벌어진 몫이다 (docs/W3/README.md#doc-control 2절)")
     else:
         print("파지점끼리 맞췄다 — 플랜지 오차가 파지점보다 큰 만큼이 자세 오차가 9.7cm 위에서 벌어진 몫이다")
     if orientation == "relative":

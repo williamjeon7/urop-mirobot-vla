@@ -1,6 +1,6 @@
 # W6 RGB 블록 작업 기준
 
-- 이 폴더의 LIBERO/BDDL/시뮬레이터 작업은 먼저 `docs/W5/NewTaskBDDL.md`를 참고한다.
+- 이 폴더의 LIBERO/BDDL/시뮬레이터 작업은 먼저 [1\. LIBERO BDDL 새로운 task를 작업명세서로 작성했을 때 시뮬레이션에서 돌아가는 지 검증](../../W5/README.md#doc-newtaskbddl)를 참고한다.
   실행·화면 표시는 6.3–6.5와 7.2, 새 Object 구현·등록은 9.2를 기준으로 삼는다.
 - 기본 실행 방식은 W5처럼 일반 Python 스크립트의 `env.reset()` → `env.step(action)` →
   `agentview_image` → `cv2.imshow()` → `env.check_success()` 반복이다.
@@ -22,10 +22,10 @@
   뷰어는 설정 하나(task·mode view|pickup|reach·scenario·seed)를 episode 하나로 돌린다. 설정은 브라우저에서
   `/control` `load`로 바꾸고(per-instance 토큰, localhost Host, same-origin), task가 바뀔 때만 환경을 새로 만든다.
   지금 episode의 장면을 메모리에 두고 일시정지·되돌리기·다음 seed를 받는다. 명령어 옵션은 처음 설정이다.
-  결정과 검증 기록은 `PICKUP.md`에 남긴다.
+  결정과 검증 기록은 [Panda Pick up 구현 기록](../README.md#doc-rgb-blocks-pickup)에 남긴다.
 - 사용자가 별도로 요청하지 않으면 이미지·GIF·영상·결과 JSON 파일을 저장하지 않는다.
   예외(10/7 허락): `pickup.py --log`는 번역기 입력용 JSONL을 `data/pickup/`(git 제외)에 남긴다.
-  `--log`는 손 좌표 JSONL(`panda-poses/1`, `docs/W6/DIVISION.md` 3장)이다. 이 폴더는 Panda 쪽이고,
+  `--log`는 손 좌표 JSONL(`panda-poses/1`, [W6 분업 Panda 쪽과 Mirobot 쪽](../README.md#doc-division) 3장)이다. 이 폴더는 Panda 쪽이고,
   Mirobot 변환(`tools/poses_to_gcode.py`, `common/`)은 Mirobot 쪽이 맡는다. 만든 G-code는 `trajectories/`에 둔다.
 - Windows는 W5에서 작동한 `libero` 환경과 WGL/DLL 설정을 사용한다.
   OASYS SSH에 `DISPLAY`가 없으면 OpenCV 창이 열리는 것처럼 설명하지 않는다.

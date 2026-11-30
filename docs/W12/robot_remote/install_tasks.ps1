@@ -1,25 +1,28 @@
 # 로봇 노트북에 OASYS 역터널 예약 작업 두 개를 만든다 (11/16 OASYS 에서 ssh robot 으로 실행한 것과 같은 내용).
-# 관리자 PowerShell 에서 실행. <OASYS 주소> 를 실제 주소로 바꾼다 (config/connection.local.json 의 server_address).
-# 설명: docs/W12/ROBOT_REMOTE.md
+# config/connection.local.json 을 작성한 뒤, 로봇 계정의 관리자 PowerShell 에서 실행한다.
+# 설명: docs/W12/README.md#doc-robot-remote
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $ErrorActionPreference = 'Stop'
-$tdir = 'C:\Users\user\AppData\Local\mirobot-tunnel'
+$tdir = (Join-Path $env:LOCALAPPDATA 'mirobot-tunnel')
 $sdir = 'C:\ProgramData\mirobot-tunnel'
 New-Item -ItemType Directory -Force $tdir, $sdir | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\..\..\config\connection.local.json') -Destination $tdir -Force
 
 # 1. tunnel loop (runs as user, S4U). One ssh at a time; restarts 10 s after it exits.
 @'
 # OASYS 역터널: OASYS 127.0.0.1:22122 -> 이 노트북 sshd(22). 예약 작업 OasysTunnel 이 실행한다 (docs/W12).
-$dir = 'C:\Users\user\AppData\Local\mirobot-tunnel'
+$dir = (Join-Path $env:LOCALAPPDATA 'mirobot-tunnel')
 $ssh = @('C:\Program Files\OpenSSH\ssh.exe', 'C:\Windows\System32\OpenSSH\ssh.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
 $runs = Join-Path $dir 'tunnel-runs.log'
+$connection = Get-Content -Raw (Join-Path $dir 'connection.local.json') | ConvertFrom-Json
+$destination = "$($connection.server_user)@$($connection.server_address)"
 while ($true) {
     $log = Join-Path $dir ('tunnel-' + (Get-Date -Format yyyyMMdd) + '.log')
     Add-Content $runs "$(Get-Date -Format s) start $ssh"
-    & $ssh -i 'C:\Users\user\.ssh\mirobot_oasys' -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes `
+    & $ssh -i "$env:USERPROFILE\.ssh\mirobot_oasys" -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes `
         -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o ConnectTimeout=8 `
-        -o 'UserKnownHostsFile=C:\Users\user\.ssh\mirobot_oasys_known_hosts' -o StrictHostKeyChecking=yes `
-        -E $log -p 100 -N -R 127.0.0.1:22122:127.0.0.1:22 <USER>@<OASYS 주소>
+        -o "UserKnownHostsFile=$env:USERPROFILE\.ssh\mirobot_oasys_known_hosts" -o StrictHostKeyChecking=yes `
+        -E $log -p $connection.ssh_port -N -R 127.0.0.1:22122:127.0.0.1:22 $destination
     Add-Content $runs "$(Get-Date -Format s) exit $LASTEXITCODE"
     Start-Sleep -Seconds 10
 }
@@ -45,7 +48,7 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
     -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
 
 $a1 = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$tdir\tunnel.ps1`""
-$p1 = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\user" -LogonType S4U -RunLevel Limited
+$p1 = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$env:USERNAME" -LogonType S4U -RunLevel Limited
 Register-ScheduledTask -TaskName OasysTunnel -Action $a1 -Principal $p1 -Settings $settings `
     -Trigger @((New-ScheduledTaskTrigger -AtStartup), (Every5MinTrigger)) `
     -Description 'OASYS reverse tunnel 127.0.0.1:22122 -> sshd 22 (docs/W12)' -Force | Out-Null

@@ -115,36 +115,36 @@ REARRANGED S109 {"red": [16.8, 6.3], "green": [19.0, -9.2], "yellow": [24.8, 6.8
 --- 11/23 04:15:27 S110 attempt 1 code 1
 배치 S110 목표 red(세로 25.0, 가로 7.0) green(세로 19.0, 가로 -9.0) yellow(세로 17.0, 가로 7.0)
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
     found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
     raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
 RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 0', 'blue': 'blue: expected one block, found 0'}) — 사람 확인 필요
 
 --- 11/23 04:15:47 S110 attempt 2 code 1
 배치 S110 목표 red(세로 25.0, 가로 7.0) green(세로 19.0, 가로 -9.0) yellow(세로 17.0, 가로 7.0)
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
     found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
     raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
 RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 0', 'blue': 'blue: expected one block, found 0'}) — 사람 확인 필요
 
 --- 11/23 04:16:22 S110 attempt 1 code 1
 배치 S110 목표 red(세로 25.0, 가로 7.0) green(세로 19.0, 가로 -9.0) yellow(세로 17.0, 가로 7.0)
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 355, in <module>
     obs = client.observation()
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
     raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
 RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 0', 'blue': 'blue: expected one block, found 0'}) — 사람 확인 필요
 
 --- 11/23 04:16:42 S110 attempt 2 code 1
 배치 S110 목표 red(세로 25.0, 가로 7.0) green(세로 19.0, 가로 -9.0) yellow(세로 17.0, 가로 7.0)
 Traceback (most recent call last):
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 371, in <module>
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 371, in <module>
     found, yaw = measure()   # 늘 초기 자세에서 세 블록을 다시 잰다
-  File "~/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
+  File "<USER_PATH>/UROP/docs/W12/place_opt/place_rearrange.py", line 150, in measure
     raise RuntimeError(f"블록을 못 찾음: {missing} ({doc.get('errors')}) — 사람 확인 필요")
 RuntimeError: 블록을 못 찾음: ['green'] ({'green': 'green: expected one block, found 0', 'blue': 'blue: expected one block, found 0'}) — 사람 확인 필요
 

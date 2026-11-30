@@ -13,4 +13,4 @@ docs/W9/.venv/bin/python -m pip install -r docs/W9/d405/requirements.txt
 docs/W9/.venv/bin/python -m pip check
 docs/W9/.venv/bin/python -m pip freeze > docs/W9/installed-packages.local.txt
 docs/W9/.venv/bin/python -m docs.W9.d405.capture --list
-echo 'W9 ready. No robot commands sent. See docs/W9/COLORCHECKER_MINI.md.'
+echo 'W9 ready. No robot commands sent. See docs/W9/README.md#doc-colorchecker-mini.'

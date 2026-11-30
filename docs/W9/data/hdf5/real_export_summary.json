@@ -1,6 +1,6 @@
 [
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video1_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video1_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 322,
     "instruction": "pick up the blue block on the table",
@@ -14,7 +14,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video2_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video2_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 399,
     "instruction": "pick up the blue block on the table",
@@ -28,7 +28,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video3_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video3_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 366,
     "instruction": "pick up the blue block on the table",
@@ -42,7 +42,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video4_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video4_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 341,
     "instruction": "pick up the blue block on the table",
@@ -56,7 +56,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video5_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video5_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 383,
     "instruction": "pick up the blue block on the table",
@@ -70,7 +70,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video6_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video6_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 529,
     "instruction": "pick up the blue block on the table",
@@ -84,7 +84,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video7_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video7_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 584,
     "instruction": "pick up the blue block on the table",
@@ -98,7 +98,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video8_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video8_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 461,
     "instruction": "pick up the blue block on the table",
@@ -112,7 +112,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video9_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video9_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 480,
     "instruction": "pick up the blue block on the table",
@@ -126,7 +126,7 @@
     "simulator_grasp_evaluated": false
   },
   {
-    "path": "~/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video10_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
+    "path": "<USER_PATH>/UROP/docs/W9/data/hdf5/mirobot_real/MIROBOT_video10_SCENE1_pick_up_the_blue_block_on_the_table_demo.hdf5",
     "status": "existing",
     "steps": 518,
     "instruction": "pick up the blue block on the table",

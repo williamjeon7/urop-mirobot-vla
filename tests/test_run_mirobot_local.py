@@ -52,9 +52,15 @@ def test_local_launch_arms_both_processes_only_when_requested_and_cleans_bridge(
     assert bridge_command[bridge_command.index("--listen-host") + 1] == "127.0.0.1"
     assert policy_command[policy_command.index("--bridge-url") + 1] == "http://127.0.0.1:8891"
     assert all(call.kwargs["start_new_session"] for call in spawn.call_args_list)
-    assert "--record-video" in policy_command
-    assert bridge_command[bridge_command.index("--video-out") + 1] == str(tmp_path / "I1red/I1red.mp4")
-    assert policy_command[policy_command.index("--log-dir") + 1] == str(tmp_path / "I1red/policy")
+    if execute:
+        assert "--record-video" in policy_command
+        assert bridge_command[bridge_command.index("--video-out") + 1] == str(tmp_path / "I1red/I1red.mp4")
+        assert policy_command[policy_command.index("--log-dir") + 1] == str(tmp_path / "I1red/policy")
+    else:
+        assert "--no-save" in policy_command
+        assert "--record-video" not in policy_command
+        assert "--video-out" not in bridge_command
+        assert "--log-dir" not in policy_command
     assert prepare.call_count == int(execute)
     ready.assert_called_once()
     signal_group.assert_called_once_with(bridge.pid, local.signal.SIGINT)

@@ -11,9 +11,9 @@ Mirobot 에 보낼 `G0` 명령 목록. 영상·기록(`rollouts/`, `data/`)은 g
 | `2026_09_21-mirobot-origin.gcode` | **Mirobot 에서 출발하는 궤적** (5-1 (나)). 앞 7줄은 한 축씩(A20/B20/C25, 사이사이 홈), 뒤 9줄은 블록 → 그릇 흉내. 각도는 **절대값** — 읽는 쪽도 `--orientation absolute`. **9/21 실물 실행 완료** — 16/16 도착, 거부된 줄 0, 0.306mm |
 
 원본은 서버의 `data/compound/2026_09_17-10_44_39.jsonl`, 영상은 `rollouts/2026_09_17/compound/10_44_39--compound.mp4`.
-만든 도구는 `tools/libero_to_mirobot_gcode.py`, 규약은 [../docs/W3/LIBERO_AXES.md](../docs/W3/LIBERO_AXES.md) 4절.
+만든 도구는 `tools/libero_to_mirobot_gcode.py`, 규약은 [../docs/W3/README.md#doc-libero-axes](../docs/W3/README.md#doc-libero-axes) 4절.
 `measured` 파일을 만들고 LIBERO 로 되돌려 원본과 대 보는 것은 `tools/roundtrip_check.py`,
-왕복이 무엇을 잡고 무엇을 못 잡는지는 [../docs/W3/CHECKLIST.md](../docs/W3/CHECKLIST.md) 5-1 (가).
+왕복이 무엇을 잡고 무엇을 못 잡는지는 [../docs/W3/README.md#doc-checklist](../docs/W3/README.md#doc-checklist) 5-1 (가).
 
 **실행기** — `tools/run_gcode.py` (로봇 노트북, 시리얼 직결)
 
@@ -31,7 +31,7 @@ python -m tools.run_gcode trajectories/2026_09_21-mirobot-origin.gcode --port CO
 ```
 
 `--stream` 은 **멈추지 않고 이어서** 움직이면서 `?` 로 계속 자세를 받는다. `G0` 의 `ok` 가 도착이 아니라
-**접수** 신호이고 `?` 는 버퍼를 쓰지 않는 실시간 명령이라 가능하다 (9/13 실물 근거는 `../docs/W2/CHECKLIST.md:719`).
+**접수** 신호이고 `?` 는 버퍼를 쓰지 않는 실시간 명령이라 가능하다 (9/13 실물 근거는 `../docs/W2/README.md#doc-checklist:719`).
 변환 검증에 쓸 '도착해서 선' 자세는 `--auto`, 실제 운용에 가까운 연속 동작·연속 기록은 `--stream`.
 기록 속도는 `--poll-hz` (기본 20Hz) 로 정하는데, 실제로 나오는 값은 `?` 왕복 시간에 달렸다 —
 끝에 간격 min/중앙/max 를 찍어 준다. 9/21 첫 실행은 9.87초·모서리 깎임 ≤1.35mm 였다.

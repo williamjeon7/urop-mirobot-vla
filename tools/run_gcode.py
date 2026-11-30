@@ -18,7 +18,7 @@
 | `--auto` | 아니오 | 예 | waypoint 마다 정지 자세 하나 |
 | `--stream` | 아니오 | **아니오 — 이어서 흐른다** | **움직이는 내내 시간 찍힌 자세** (`--poll-hz`, 기본 20Hz) |
 
-`--stream` 이 성립하는 근거 둘, 모두 9/13 실물에서 확인한 것이다 (`docs/W2/CHECKLIST.md` 719줄).
+`--stream` 이 성립하는 근거 둘, 모두 9/13 실물에서 확인한 것이다 (`docs/W2/README.md#doc-checklist` 719줄).
 
 1. `G0` 의 `ok` 는 **도착이 아니라 접수** 신호다 — ≤66ms 에 오는데 이동은 ≈1.15s 걸린다.
    그래서 `ok` 만 보고 다음 줄을 보내면 펌웨어 버퍼에 쌓여 멈추지 않고 이어진다.
@@ -63,7 +63,7 @@ from tools.probe_mirobot import Probe, fields, find_field, fmt, is_error, is_ok,
 
 REACH_WARN_MM = 280.0  # 수평 거리. 도달 약 315mm — 여유를 둔다
 ANGLE_WARN_DEG = 30.0
-# 세로 하한 — 플랜지 Z (10/5 실측, docs/W5/TABLE_ALIGNMENT.md 7절). 집게를 닫은 채 끝단이 작업대에 닿는 플랜지 Z 가
+# 세로 하한 — 플랜지 Z (10/5 실측, docs/W5/README.md#doc-table-alignment 7절). 집게를 닫은 채 끝단이 작업대에 닿는 플랜지 Z 가
 # 60.713mm 다 (연 상태 55.715 — 닫으면 끝단이 5mm 더 내려온다). 여유 5mm(종이 시험 ±1, 장착부 처짐 2, 자리별 1)를
 # 얹은 66 아래는 **보내지 않고**, 10mm 를 얹은 71 아래는 경고한다. Mirobot 은 힘을 못 느껴 누르면 스텝을 잃는다.
 # 공구 축이 수직(A0 B0 C0)일 때 잰 값이다 — 기울면 끝단 높이가 달라지는데 따로 재지 않았다.

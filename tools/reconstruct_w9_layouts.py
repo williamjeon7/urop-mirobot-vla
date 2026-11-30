@@ -344,7 +344,7 @@ def reconstruct(number):
                       for name in ('numpy', 'opencv-python', 'pyrealsense2')},
             implementation_sha256={str(path.relative_to(ROOT)): sha256(path)
                                    for path in (Path(__file__), ROOT/'tools/w9_layout_geometry.py')},
-            dimension_source='docs/W6/MIROBOT_PICKUP.md and docs/W9/CHECKLIST.md: real blocks 20mm',
+            dimension_source='docs/W6/README.md#doc-mirobot-pickup and docs/W9/README.md#doc-checklist: real blocks 20mm',
             intrinsics=intrinsics, calibration=calibration, block_fits=blocks,
             uncertainty=dict(ground_truth_validated=False, reporting_resolution_cm=.1,
                 working_tolerance_cm=.5,

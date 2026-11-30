@@ -13,7 +13,7 @@
 # 같은 배치에서 두 모델을 이어서 돌린다 (사용자 11/23 비교). 늘 모델 1 → 모델 2. 사이에 블록을 원래 자리로 다시 놓는다.
 # 시행 기록: Mirobot_data/W12/place_infer_seokhwan/model<번호>/I<n><색>/ (policy/summary.json, 손목 · 외부 MP4)
 # 한 줄 기록: Mirobot_data/W12/place_infer_seokhwan/runs.tsv (시각, 모델, 색, 배치, 시행 폴더, status, 걸린 초)
-# 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/PLACE_EVAL_sh(11-23).md 3절에 적는다.
+# 놓을 자리에서 3 cm 안인지는 사람이 매트 눈금으로 보고 docs/W12/README.md 의 '석환 놓기 모델 1, 2 노랑 섞기 평가' 3번(실행 순서와 결과)에 적는다.
 set -uo pipefail
 M=${1:-}; C=${2:-}; LAYOUT=${3:--}
 case "$M" in
@@ -22,7 +22,7 @@ case "$M" in
   *) echo "사용법: bash docs/W12/place_infer.sh <1|2> <red|green|blue> [배치]"; exit 1;;
 esac
 case "$C" in red|green|blue) ;; *) echo "색은 red, green, blue 중 하나"; exit 1;; esac
-cd ~/UROP || exit 1
+cd "$HOME/UROP" || exit 1
 CKPT=outputs/seokhwan/cosmos_policy/w9_mirobot/$J/checkpoints/iter_000003000/model_consolidated.pt
 ROOT=Mirobot_data/W12/place_infer_seokhwan
 [ -f "$CKPT" ] || { echo "체크포인트가 없다: $CKPT"; exit 1; }
@@ -70,7 +70,7 @@ if [ "$MIROBOT_VIDEO_DOWNLOAD" = 1 ] && [ -n "$trial" ] && [ -f "$trial/policy/s
   if [ -n "$src" ]; then
     for suf in .mp4 _frames.jsonl _video.json _external.mp4 _external_frames.jsonl _external_video.json; do
       [ -e "$trial/$name$suf" ] && continue
-      if timeout 900 scp -q "robot:C:/Users/user/mirobot-vla/policy_recordings/$src/$src$suf" "$trial/$name$suf.partial" 2>/dev/null; then
+      if timeout 900 scp -q "robot:mirobot-vla/policy_recordings/$src/$src$suf" "$trial/$name$suf.partial" 2>/dev/null; then
         mv "$trial/$name$suf.partial" "$trial/$name$suf" && echo "빠진 파일을 노트북 원본 $src 에서 가져옴: $name$suf"
       else
         rm -f "$trial/$name$suf.partial"; echo "노트북 원본에도 없거나 못 가져옴: $src$suf"
@@ -91,5 +91,5 @@ else:
     print("로봇은 초기 자세에 있다")
 PY
 laptop=$( [ -n "$trial" ] && python3 -c "import json,sys,ntpath; v=json.load(open(sys.argv[1])).get('video') or {}; print(ntpath.basename(ntpath.dirname(v.get('path') or '')))" "$trial/policy/summary.json" 2>/dev/null)
-[ -n "$laptop" ] && echo "영상: 노트북 C:\Users\user\mirobot-vla\policy_recordings\$laptop"
+[ -n "$laptop" ] && echo "영상: 노트북 mirobot-vla/policy_recordings\$laptop"
 echo "== 끝 | 종료 코드 $code | status $status | 시행 ${trial:-없음} | 놓을 자리(세로 25, 가로 0)에서 몇 cm 인지 눈으로 보고 적는다"

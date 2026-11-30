@@ -3,7 +3,7 @@
     python -m tests.test_policy_io
 
 `apply_action` 은 `servo_action` 의 역이고, `libero_to_mirobot_pose` 는 `mirobot_to_libero_pose` 의 역이다.
-녹화 데이터로 하는 검사는 `tools/check_policy_io.py` (docs/W10/POLICY_RUN.md 2절).
+녹화 데이터로 하는 검사는 `tools/check_policy_io.py` (docs/W10/README.md#doc-policy-run 2절).
 """
 
 from __future__ import annotations

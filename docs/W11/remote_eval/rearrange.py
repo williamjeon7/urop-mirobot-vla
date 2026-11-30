@@ -1,6 +1,6 @@
 """최적화 시행 사이에 블록을 규칙 기반으로 옮겨 원하는 배치를 만든다. **최적화 중에만 쓴다** (사용자 11/13).
 
-usage (WSL, /root/UROP): urop/bin/python <this> <tune_layouts.json> <배치 이름, 예: O1>
+usage (WSL, ~/UROP): urop/bin/python <this> <tune_layouts.json> <배치 이름, 예: O1>
 1. 초기 자세에서 손목 사진으로 블록 위치를 잰다 (common.block_layout.estimate_layout — 실행 기록 layout.json 과 같은 측정)
 2. 목표와 1.5 cm 넘게 다른 블록을 옮긴다. 목표 자리 6 cm 안에 다른 블록이 있으면 그 블록부터 옮기고,
    서로 막히면 막는 블록을 빈 자리(주차)로 먼저 뺀다.
@@ -20,8 +20,8 @@ import sys
 import time
 from pathlib import Path
 
-# WSL(GPU 노트북)에서는 배포본 /root/UROP, 로봇 노트북(Windows)에서는 이 저장소를 쓴다
-sys.path.insert(0, "/root/UROP" if os.path.isdir("/root/UROP") else str(Path(__file__).resolve().parents[3]))
+# WSL(GPU 노트북)에서는 배포본 ~/UROP, 로봇 노트북(Windows)에서는 이 저장소를 쓴다
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from common.block_layout import estimate_layout  # noqa: E402
 from docs.W9.d405.auto_pick import CLOSE_Z, FIT_X, FIT_Y, plan_pick  # noqa: E402
 from server.policy_client import PolicyClient  # noqa: E402
@@ -33,7 +33,7 @@ OK_CM, YAW_OK_DEG, CLEAR_CM = 1.5, float(os.environ.get("YAW_OK_DEG", "10")), 6.
 C_SIGN = float(os.environ.get("C_SIGN", "1"))  # measured turn → wrist C; checked on the robot 11/13
 OPEN_S, CLOSED_S, GRIP_S = 40, 60, 1.0
 TOP = INITIAL_POSE[2]
-TURN_Z = 150.72  # widest reach (docs/W11/REACH_LIMIT.md), above the 2 cm blocks
+TURN_Z = 150.72  # widest reach (docs/W11/README.md#doc-reach-limit), above the 2 cm blocks
 # WIDE=1 (11/15): 블록을 둘 수 있는 최대 범위까지 옮긴다 (Mirobot_data/W11/WORKSPACE_RANGE.md).
 # 옆으로는 Z 150.72 에서만 움직이고(반경 301 mm), 잡는 높이 한계는 실측 284 mm 에서 4 mm 안쪽을 쓴다.
 # 284 mm 를 넘으면 로봇이 A102 Soft limit 으로 거부하고 브리지가 fault 로 잠긴다.

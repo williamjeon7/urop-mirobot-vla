@@ -1,4 +1,4 @@
-$ ~/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.check_dataset ~/UROP/docs/W9/data/hdf5 --t5 ~/UROP/docs/W9/data/hdf5/t5_embeddings.pkl
+$ <USER_PATH>/UROP/cosmos-policy/.venv/bin/python -m docs.W9.d405.check_dataset <USER_PATH>/UROP/docs/W9/data/hdf5 --t5 <USER_PATH>/UROP/docs/W9/data/hdf5/t5_embeddings.pkl
 {
   "files": 10,
   "episodes": 10,

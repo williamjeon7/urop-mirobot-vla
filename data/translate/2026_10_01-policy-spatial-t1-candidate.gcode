@@ -1,5 +1,5 @@
 ; 번역기 — action → 시뮬 Panda → Mirobot  (tools/action_to_gcode.py)
-; action 출처 <SCRATCHPAD>/eval.log  libero_spatial 태스크 1 (pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate), 초기 상태 0
+; action 출처 /tmp/claude-1007/-mnt-hdd-home-<SERVER_USER>-UROP/acd9b470-a4db-4bdd-8219-d054aa90e7e9/scratchpad/eval.log  libero_spatial 태스크 1 (pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate), 초기 상태 0
 ; F = x축 180°, 파지점 ↔ 파지점, Panda 시작 ↔ Mirobot (120.0, 0.0, 175.72) (짝 candidate), 배율 0.44, orientation absolute
 ; action 110개 중 110줄 (every 1), chunk 16
 ; point grip

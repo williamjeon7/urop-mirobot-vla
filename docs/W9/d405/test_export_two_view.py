@@ -1,4 +1,4 @@
-"""Two-camera HDF5 export (W11, docs/W11/EXTERNAL_CROP.md, docs/W11/HDF5_CONVERT.md).
+"""Two-camera HDF5 export (W11, docs/W11/README.md#doc-external-crop, docs/W11/README.md#doc-hdf5-convert).
 
 The ROI test needs no data. The recording tests use a received W11 recording when it is on this
 machine (recordings are not in git) and skip otherwise. Action labels use a stub so no simulator runs.

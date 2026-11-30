@@ -13,7 +13,7 @@ case "$B" in
 esac
 STEPS=${STEPS:-3000}
 
-cd ~/UROP || exit 1
+cd "$HOME/UROP" || exit 1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 CKPT=$PWD/cosmos-policy/models/Cosmos-Policy-LIBERO-Predict2-2B/Cosmos-Policy-LIBERO-Predict2-2B.pt
 OUT=outputs/cosmos_policy/w9_mirobot

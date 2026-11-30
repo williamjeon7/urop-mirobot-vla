@@ -2,7 +2,7 @@
 
 > 절차 · 확인 2026-11-13 · 노트북 RTX 5070 Laptop (8 GB) · Windows 11 + WSL2 Ubuntu
 
-카메라 두 대와 Mirobot을 이 노트북에 직접 꽂고, OASYS 없이 이 노트북 하나로 W11 체크포인트를 돌리는 순서다. 체크포인트는 `w11_t01_t30_two_view_b16_3000`과 `..._b32_3000`이고 둘 다 `iter_000003000`을 쓴다. 환경을 옮긴 과정은 [LOCAL_SETUP.md](LOCAL_SETUP.md)에, 원래 OASYS 절차는 `docs/W11/RUN_TWO_VIEW.md`(OASYS 저장소)와 `docs/W10/DEPLOY_MIROBOT.md`에 있다.
+카메라 두 대와 Mirobot을 이 노트북에 직접 꽂고, OASYS 없이 이 노트북 하나로 W11 체크포인트를 돌리는 순서다. 체크포인트는 `w11_t01_t30_two_view_b16_3000`과 `..._b32_3000`이고 둘 다 `iter_000003000`을 쓴다. 환경을 옮긴 과정은 [LOCAL_SETUP.md](LOCAL_SETUP.md)에, 원래 OASYS 절차는 [W11 두 카메라 모델을 실물 Mirobot 에서 돌리기 바꾼 것과 실행 순서](../../docs/W11/README.md#doc-run-two-view)(OASYS 저장소)와 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot)에 있다.
 
 11/14부터는 카메라와 로봇을 연구실의 다른 노트북에 꽂아 두고 원격으로 돌린다. 그 방법은 [REMOTE_RUN.md](REMOTE_RUN.md)를 본다. 모델 명령과 옵션은 이 문서와 같다.
 
@@ -14,14 +14,14 @@
 Windows (USB)                                   WSL Ubuntu (GPU)
  손목 D405 262422272124 ─┐                        fwd.py  127.0.0.1:8891 ──┐
  외부 D405 262422270733 ─┼─ robot.policy_bridge ◀──────────────────────────┘
- Mirobot  CH340 (COM10) ─┘   http://172.31.96.1:8891     run.sh → tools/run_mirobot_local.sh --remote
+ Mirobot  CH340 (COM10) ─┘   http://<WSL_IP>:8891     run.sh → tools/run_mirobot_local.sh --remote
                                                                   → server/run_policy.py (Cosmos, GPU)
                                                            실시간 화면 http://127.0.0.1:8893 (손목 | 외부)
 ```
 
 WSL에서는 USB 장치가 보이지 않는다. 그래서 장치는 Windows 쪽 브리지가 잡고, 모델은 WSL에서 `--remote` 모드로 브리지에 붙는다. OASYS가 SSH 터널로 노트북 브리지에 붙던 것과 같은 코드 경로다.
 
-WSL의 `127.0.0.1`은 Windows를 가리키지 않아서, `fwd.py`가 WSL `127.0.0.1:8891`로 들어온 연결을 Windows `172.31.96.1:8891`로 넘긴다. 브리지는 이 WSL 가상 랜 주소에만 열리므로 같은 와이파이의 다른 기기는 접근할 수 없다.
+WSL의 `127.0.0.1`은 Windows를 가리키지 않아서, `fwd.py`가 WSL `127.0.0.1:8891`로 들어온 연결을 Windows `<WSL_IP>:8891`로 넘긴다. 브리지는 이 WSL 가상 랜 주소에만 열리므로 같은 와이파이의 다른 기기는 접근할 수 없다.
 
 스크립트는 모두 [local_run/](local_run/)에 있다. git에는 올라가지 않아서 내용을 7절에 적어 두었다.
 
@@ -31,7 +31,7 @@ WSL의 `127.0.0.1`은 Windows를 가리키지 않아서, `fwd.py`가 WSL `127.0.
 | --- | --- |
 | Mirobot | USB 직결, CH340 (`1A86:7523`). USB 포트를 바꾸면 COM 번호가 바뀐다 (11/13: COM9 → COM10). `start_bridge.ps1`이 알아서 찾는다 |
 | 손목 D405 `262422272124` | USB 3.2 |
-| 외부 D405 `262422270733` | USB 3.2. W11 학습 때 자리 그대로 둔다 (`docs/W11/RUN_TWO_VIEW.md` 2-2 카메라 맞추기) |
+| 외부 D405 `262422270733` | USB 3.2. W11 학습 때 자리 그대로 둔다 ([W11 두 카메라 모델을 실물 Mirobot 에서 돌리기 바꾼 것과 실행 순서](../../docs/W11/README.md#doc-run-two-view) 2-2 카메라 맞추기) |
 
 ```powershell
 # Windows PowerShell — 장치 확인 (로봇 안 움직임)
@@ -49,7 +49,7 @@ GPU 메모리가 빠듯하다. 최고 7,794 / 8,151 MiB를 쓰니까, 실행 전
 ```powershell
 cd <저장소>
 powershell -ExecutionPolicy Bypass -File Mirobot_data\W11\local_run\start_bridge.ps1
-# 출력: Policy bridge http://172.31.96.1:8891 | Idle [...]  /  Commands enabled; no homing or startup movement.
+# 출력: Policy bridge http://<WSL_IP>:8891 | Idle [...]  /  Commands enabled; no homing or startup movement.
 ```
 
 브리지는 켜질 때 로봇을 움직이지 않는다. `--execute`는 나중에 모델 명령을 받을 수 있게 할 뿐이다.
@@ -58,7 +58,7 @@ powershell -ExecutionPolicy Bypass -File Mirobot_data\W11\local_run\start_bridge
 
 ```powershell
 wsl -d Ubuntu -- /root/cosmos-venv/bin/python /mnt/c/<저장소>/Mirobot_data/W11/local_run/fwd.py
-# 출력: forward 127.0.0.1:8891 -> 172.31.96.1:8891
+# 출력: forward 127.0.0.1:8891 -> <WSL_IP>:8891
 ```
 
 아래 명령은 모두 창 3(새 PowerShell)에서 친다. 오프라인 확인 `smoke.sh`를 빼면 창 1과 창 2가 켜져 있어야 한다. `Windows USB 연결 프로그램/역터널이 아직 연결되지 않았습니다`가 나오면 둘 중 하나가 꺼진 것이다.
@@ -150,7 +150,7 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 -
 | `--reach-by-height --max-radius 301` | 목표를 실측 도달 한계(높이별 반경, 3 mm 안쪽)까지는 그대로 보내고, 그 너머만 끝에 맞춘다 | 범위 밖 목표 때문에 로봇이 멈추지 않으면서 범위도 좁히지 않으려고 (TUNING.md 5절). 브리지는 `start_bridge.ps1`이 `--full-reach`로 켠다 |
 | `--denoising-steps 3` (b32), 기본 5 (b16) | 확산 모델이 동작을 다듬는 횟수 | b32에서 3으로 5회 모두 집었고 추론이 약 20% 빠르다 |
 | `--no-record-video` | 영상(MP4)을 저장하지 않는다 | 사용자 요청 (11/13) |
-| `--output-root Mirobot_data/W11_local` | 시행 기록 위치 (WSL `/root/UROP` 아래) | OASYS `Mirobot_data/W11`의 `I<n><색>` 번호와 섞이지 않게 따로 둔다 |
+| `--output-root Mirobot_data/W11_local` | 시행 기록 위치 (WSL `<USER_PATH>/UROP` 아래) | OASYS `Mirobot_data/W11`의 `I<n><색>` 번호와 섞이지 않게 따로 둔다 |
 | `--no-save` | 시행 기록도 남기지 않는다 | 확인용 실행에만 쓴다 |
 
 집기가 확인되거나 시간이 다 되거나 안전 정지로 끝나면 로봇은 초기 위치로 돌아가고, 그리퍼는 닫힌 채로 있다. Ctrl+C로 멈추면 사람이 멈춘 것으로 보고 다시 움직이지 않는다.
@@ -159,8 +159,8 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 -
 
 - 실행 중에 멈추려면 실행한 창에서 Ctrl+C. 창이 없으면 `wsl -d Ubuntu -- pkill -INT -f server.run_policy`.
 - 끝낼 때는 창 2(`fwd.py`), 창 1(브리지) 순서로 Ctrl+C.
-- 시행 기록은 WSL `/root/UROP/Mirobot_data/W11_local/I<n>red/`에 있다. `result.md`, `predictions.csv`, `commands.csv`, `robot_trajectory.csv`와 `policy/`의 추론별 손목·외부 사진이 들어 있다. Windows 탐색기에서는 `\\wsl$\Ubuntu\root\UROP\Mirobot_data\W11_local`.
-- 사람 판정은 `docs/W10/DEPLOY_MIROBOT.md` 4-1절의 `tools.annotate_mirobot_result`로 적는다 (WSL `/root/UROP`에서 `urop/bin/python -m ...`).
+- 시행 기록은 WSL `<USER_PATH>/UROP/Mirobot_data/W11_local/I<n>red/`에 있다. `result.md`, `predictions.csv`, `commands.csv`, `robot_trajectory.csv`와 `policy/`의 추론별 손목·외부 사진이 들어 있다. Windows 탐색기에서는 `\\wsl$\Ubuntu\root\UROP\Mirobot_data\W11_local`.
+- 사람 판정은 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot) 4-1절의 `tools.annotate_mirobot_result`로 적는다 (WSL `<USER_PATH>/UROP`에서 `urop/bin/python -m ...`).
 
 ## 6. 11/13 실행 결과 (빨강, 배율 2)
 
@@ -192,7 +192,7 @@ export NO_PROXY=127.0.0.1,localhost
 
 ```bash
 source "$(dirname "$0")/env.sh"
-cd /root/UROP
+cd <USER_PATH>/UROP
 B=${1:?b16 or b32}; shift
 case " $* " in
   *" --check "*|*" --devices "*) ;;
@@ -207,7 +207,7 @@ exec bash tools/run_mirobot_local.sh --remote "$@" \
 
 `home.sh`는 `PolicyClient("http://127.0.0.1:8891", timeout_s=120).prepare()`를 부른다. 호밍하고 그리퍼를 연 뒤 초기 위치로 간다.
 
-`fwd.py`는 WSL `127.0.0.1:8891`로 들어온 TCP를 WSL default gateway(= Windows, `172.31.96.1`)`:8891`로 그대로 넘기는 30줄짜리 중계다.
+`fwd.py`는 WSL `127.0.0.1:8891`로 들어온 TCP를 WSL default gateway(= Windows, `<WSL_IP>`)`:8891`로 그대로 넘기는 30줄짜리 중계다.
 
 `start_bridge.ps1`은 CH340의 COM 번호와 WSL gateway 주소를 찾은 뒤 `docs\W9\.venv\Scripts\python.exe -m robot.policy_bridge --serial-port <COM> --external-color-profile data\hdf5_w11\external_color_profile.json --listen-host <gateway> --http-port 8891 --execute`를 실행한다.
 

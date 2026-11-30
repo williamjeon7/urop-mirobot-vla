@@ -2,7 +2,7 @@
 
 wrist_only: the upstream reader requires both image keys even in wrist-only mode. Its unused
 agentview key is a hard link to the real wrist RGB, not a simulated external view.
-two_view (W11, docs/W11/EXTERNAL_CROP.md): agentview_rgb = external D405 colour-corrected, cropped
+two_view (W11, docs/W11/README.md#doc-external-crop): agentview_rgb = external D405 colour-corrected, cropped
 to EXTERNAL_ROI and resized to 256x256; eye_in_hand_rgb = wrist as before.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from .prepare import input_hashes, input_hashes_match, read_jsonl
 SCHEMA = 'mirobot-cosmos-wrist/1'
 TWO_VIEW_SCHEMA = 'mirobot-cosmos-two-view/1'
 VIEWS = ('wrist_only', 'two_view')
-# External D405 640x480 crop (x0, y0, x1, y1), decided 2026-11-11 (docs/W11/EXTERNAL_CROP.md).
+# External D405 640x480 crop (x0, y0, x1, y1), decided 2026-11-11 (docs/W11/README.md#doc-external-crop).
 # The robot runtime must crop live external frames with the same box.
 EXTERNAL_ROI = (140, 40, 540, 440)
 EXTERNAL_SOURCE_SIZE = (640, 480)

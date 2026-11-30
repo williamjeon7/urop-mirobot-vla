@@ -1,6 +1,6 @@
 # pick and place 수집 (P1–P30, 이어서 하는 법)
 
-> 2026-11-19 · 로봇 노트북에서 돌린다 · 스크립트 `Mirobot_data/W12/pick_place/collect_wide.ps1` · 배치 표 `Mirobot_data/W12/pick_place/P_layouts.md` · 기록 [../../docs/W12/WORKLOG.md](../../docs/W12/WORKLOG.md) 13
+> 2026-11-19 · 로봇 노트북에서 돌린다 · 스크립트 `Mirobot_data/W12/pick_place/collect_wide.ps1` · 배치 표 `Mirobot_data/W12/pick_place/P_layouts.md` · 기록 [../../docs/W12/README.md#doc-worklog](../../docs/W12/README.md#doc-worklog) 13
 
 11/19 교수님 논의로 학습 데이터를 집기만이 아니라 **집어서 정해진 자리에 놓기**까지 모은다. 사람이 배치마다 블록 세 개를 손으로 놓고 신호를 주면, 로봇이 빨강 → 초록 → 파랑 순서로 하나씩 집어 놓을 자리에 놓는 장면을 두 카메라로 찍는다. P1–P10 (배치 10개 × 3색 = 30회)을 먼저 모으고, P11–P20, P21–P30 을 더했다 (모두 90회, 사용자 11/19).
 

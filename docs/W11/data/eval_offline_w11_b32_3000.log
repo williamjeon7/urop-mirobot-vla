@@ -49,12 +49,12 @@ If needed, manually set the correct constants in `projects/cosmos/cosmos_policy/
 [11-13 17:08:54|INFO|cosmos_policy/config/experiment/cosmos_policy_experiment_configs.py:482:register_configs] Registering experiment: cosmos_predict2_2b_480p_aloha_185_demos_4_tasks_mixture_foldshirt15_candiesinbowl45_candyinbag45_eggplantchickenonplate80__inference_only
 [11-13 17:08:54|INFO|cosmos_policy/config/experiment/cosmos_policy_experiment_configs.py:482:register_configs] Registering experiment: cosmos_predict2_2b_480p_aloha_185_demos_4_tasks_mixture_foldshirt15_candiesinbowl45_candyinbag45_eggplantchickenonplate80__resumeFrom50K_648_rollouts_Vsprime_value_func
 [11-13 17:08:54|INFO|cosmos_policy/config/experiment/cosmos_policy_experiment_configs.py:482:register_configs] Registering experiment: cosmos_predict2_2b_480p_aloha_185_demos_4_tasks_mixture_foldshirt15_candiesinbowl45_candyinbag45_eggplantchickenonplate80__resumeFrom50K_648_rollouts_Vsprime_value_func__inference_only
-[11-13 17:08:56|INFO|cosmos_policy/_src/predict2/utils/model_loader.py:91:load_model_from_checkpoint] Overriding config checkpoint path with: ~/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt
+[11-13 17:08:56|INFO|cosmos_policy/_src/predict2/utils/model_loader.py:91:load_model_from_checkpoint] Overriding config checkpoint path with: <USER_PATH>/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt
 [11-13 17:08:56|INFO|cosmos_policy/_src/imaginaire/utils/misc.py:152:set_random_seed] Using random seed 0.
-[11-13 17:08:56|INFO|cosmos_policy/_src/predict2/utils/model_loader.py:111:load_model_from_checkpoint] Loading model from ~/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt
+[11-13 17:08:56|INFO|cosmos_policy/_src/predict2/utils/model_loader.py:111:load_model_from_checkpoint] Loading model from <USER_PATH>/UROP/outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_b32_3000/checkpoints/iter_000003000/model_consolidated.pt
 [11-13 17:08:56|WARNING|cosmos_policy/_src/predict2/models/text2world_model.py:145:__init__] DiffusionModel: precision torch.bfloat16
 [11-13 17:08:56|INFO|cosmos_policy/_src/imaginaire/utils/checkpoint_db.py:927:get_checkpoint_by_hf] Downloading checkpoint from HuggingFace: nvidia/Cosmos-Predict2-2B-Video2World/tokenizer/tokenizer.pth
-[11-13 17:08:57|INFO|cosmos_policy/tokenizers/wan2pt1.py:165:_policy_video_vae] loading ~/.cache/huggingface/hub/models--nvidia--Cosmos-Predict2-2B-Video2World/snapshots/f50c09f5d8ab133a90cac3f4886a6471e9ba3f18/tokenizer/tokenizer.pth
+[11-13 17:08:57|INFO|cosmos_policy/tokenizers/wan2pt1.py:165:_policy_video_vae] loading <USER_PATH>/.cache/huggingface/hub/models--nvidia--Cosmos-Predict2-2B-Video2World/snapshots/f50c09f5d8ab133a90cac3f4886a6471e9ba3f18/tokenizer/tokenizer.pth
 [11-13 17:08:57|INFO|cosmos_policy/_src/imaginaire/utils/timer.py:143:_log] Time spent on DiffusionModel: set_up_tokenizer: 0.70 s
 [11-13 17:08:57|CRITICAL|cosmos_policy/_src/predict2/models/text2world_model.py:173:__init__] Using mean loss reduce with loss scale 10.0
 [11-13 17:08:57|INFO|cosmos_policy/_src/predict2/conditioner.py:434:__init__] Initialized embedder #0-fps: 
@@ -1857,4 +1857,4 @@ MIROBOT_T9_red_SCENE1_pick_up_the_red_bl 칸 0.67 mm (0 기준 4.60)  묶음 끝
 배율 [approach] 묶음 501  k 1.02  축별 x 1.07 y 1.01 z 0.58  |l|/|p| 중앙 1.05  cos 중앙 1.00
 배율 [lowering] 묶음 706  k 1.03  축별 x 0.21 y 0.67 z 1.03  |l|/|p| 중앙 1.03  cos 중앙 1.00
 배율 [after_close] 묶음 430  k 1.01  축별 x 1.00 y 0.84 z 1.01  |l|/|p| 중앙 1.00  cos 중앙 1.00
-report → ~/UROP/docs/W11/data/eval_offline_w11_b32_3000.json
+report → <USER_PATH>/UROP/docs/W11/data/eval_offline_w11_b32_3000.json

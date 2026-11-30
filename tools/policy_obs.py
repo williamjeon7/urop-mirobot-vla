@@ -1,4 +1,4 @@
-"""실물 Mirobot 관측 → 정책 입력 (W10, docs/W10/POLICY_RUN.md).
+"""실물 Mirobot 관측 → 정책 입력 (W10, docs/W10/README.md#doc-policy-run).
 
 정책을 실물에서 돌릴 때 카메라 프레임과 `?` 응답을 학습 HDF5 와 **같은 계산**으로 바꾼다.
 학습 데이터를 만든 동료 코드(`docs/W9/d405/`)를 그대로 불러 쓰고, 고치거나 복사하지 않는다.

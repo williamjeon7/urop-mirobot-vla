@@ -2,19 +2,19 @@
 00:45:03 브리지 다시 켬
 RECOVER_FAIL 초기 위치로 못 감
 Traceback (most recent call last):
-  File "~/UROP/server/policy_client.py", line 45, in _request
+  File "<USER_PATH>/UROP/server/policy_client.py", line 45, in _request
     with urlopen(request, timeout=timeout_s or self.timeout_s) as response:
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 216, in urlopen
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 216, in urlopen
     return opener.open(url, data, timeout)
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 525, in open
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 525, in open
     response = meth(req, response)
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 634, in http_response
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 634, in http_response
     response = self.parent.error(
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 563, in error
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 563, in error
     return self._call_chain(*args)
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 496, in _call_chain
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 496, in _call_chain
     result = func(*args)
-  File "~/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 643, in http_error_default
+  File "<USER_PATH>/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/urllib/request.py", line 643, in http_error_default
     raise HTTPError(req.full_url, code, msg, hdrs, fp)
 urllib.error.HTTPError: HTTP Error 409: Conflict
 
@@ -22,15 +22,15 @@ The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
   File "<stdin>", line 19, in <module>
-  File "~/UROP/server/start_pose.py", line 71, in move
+  File "<USER_PATH>/UROP/server/start_pose.py", line 71, in move
     result = client.command(command)
-  File "~/UROP/server/policy_client.py", line 198, in command
+  File "<USER_PATH>/UROP/server/policy_client.py", line 198, in command
     result = self._retrying(
-  File "~/UROP/server/policy_client.py", line 128, in _retrying
+  File "<USER_PATH>/UROP/server/policy_client.py", line 128, in _retrying
     return call()
-  File "~/UROP/server/policy_client.py", line 199, in <lambda>
+  File "<USER_PATH>/UROP/server/policy_client.py", line 199, in <lambda>
     lambda: self._request("/command", {"command": command, "request_id": request_id}),
-  File "~/UROP/server/policy_client.py", line 55, in _request
+  File "<USER_PATH>/UROP/server/policy_client.py", line 55, in _request
     raise RuntimeError(f"Bridge {path}: {detail}") from exc
 RuntimeError: Bridge /command: Robot error: Error,A102,Soft limit:Y
 

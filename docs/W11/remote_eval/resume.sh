@@ -15,7 +15,7 @@ done
 curl -s -m 5 http://127.0.0.1:8891/health | grep -q '"fault": *""' || { echo "RESUME_FAIL 브리지가 안 켜짐 (터널 확인: remote_run/tunnel.sh)"; exit 2; }
 echo "$(date +%T) 브리지 다시 켬"
 source "$D/env.sh"
-cd /root/UROP
+cd "$HOME/UROP"
 urop/bin/python - <<'PY' || { echo "RESUME_FAIL 초기 위치로 못 감 — 로봇을 확인"; exit 3; }
 import math
 from server.policy_client import PolicyClient

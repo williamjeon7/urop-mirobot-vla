@@ -18,7 +18,7 @@
 #   1) T5 지시문 임베딩 — 0) 에서 복사했으면 건너뛴다. 없으면 GPU 2 에서 T5-11B 로 만든다 (약 10분)
 #   2) 학습 로더 검사 — GPU 안 씀 (약 1분). two_view 이고 training_ready 여야 한다
 #   3) 학습 설정 풀어 보기 (--dryrun) — GPU 2,3 이 보여야 한다
-#   4) 학습 — W11 b32 를 혼자 돌린 속도로 약 10시간 (docs/W11/BATCH_SIZE.md 3절), 다른 학습과 같이 돌면 더 걸린다
+#   4) 학습 — W11 b32 를 혼자 돌린 속도로 약 10시간 (docs/W11/README.md#doc-batch-size 3절), 다른 학습과 같이 돌면 더 걸린다
 # STEPS=3 bash docs/W12/train_place.sh 처럼 update 수를 바꿀 수 있다 (job 이름에 들어간다).
 # PREP_ONLY=1 이면 3) 까지만 하고 멈춘다 (GPU 를 쓰지 않는 준비 확인).
 set -uo pipefail
@@ -26,7 +26,7 @@ set -uo pipefail
 GPUS=2,3; ACCUM=16; PORT=12342; STEPS=${STEPS:-3000}
 SRC=data/hdf5_w12_place               # 공용 (읽기만)
 P=data/hdf5_w12_place_seokhwan        # 석환 데이터 폴더
-cd ~/UROP || exit 1
+cd "$HOME/UROP" || exit 1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export IMAGINAIRE_OUTPUT_ROOT=$PWD/outputs/seokhwan
 PY=cosmos-policy/.venv/bin/python

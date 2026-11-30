@@ -23,7 +23,7 @@ set -uo pipefail
 
 GPUS=2,3; ACCUM=16; PORT=12342; STEPS=${STEPS:-3000}; PICK=${PICK:-0}
 NEED_GB=${NEED_GB:-36}
-cd ~/UROP || exit 1
+cd "$HOME/UROP" || exit 1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export IMAGINAIRE_OUTPUT_ROOT=$PWD/outputs/seokhwan
 PY=cosmos-policy/.venv/bin/python

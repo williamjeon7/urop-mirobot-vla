@@ -6,7 +6,7 @@
 # 요약: python3 docs/W11/gpu_stats_b16_b32.py
 set -uo pipefail
 INTERVAL=${INTERVAL:-10}
-CSV=${CSV:-~/UROP/docs/W11/data/gpu_b16_b32.csv}
+CSV=${CSV:-"$HOME/UROP/docs/W11/data/gpu_b16_b32.csv"}
 alive() { pgrep -f "docs.W9.d405.train.*--job-name w11_t01_t30_two_view_b$1_3000( |\$)" >/dev/null; }
 [ -f "$CSV" ] || echo "time,batch,gpu,memory_used_mib,power_w,util_pct" > "$CSV"
 while :; do

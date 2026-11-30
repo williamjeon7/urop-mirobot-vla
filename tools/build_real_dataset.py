@@ -1,4 +1,4 @@
-"""실물 녹화 폴더 → Cosmos 학습 데이터 폴더 한 번에 (W10, docs/W10/DATA_CHECK.md).
+"""실물 녹화 폴더 → Cosmos 학습 데이터 폴더 한 번에 (W10, docs/W10/README.md#doc-data-check).
 
 `tools/inventory_recordings.py` 로 `ready` 녹화를 고르고, 동료 변환기(`export_real_hdf5.export_episode`)로 HDF5 를 만든 뒤
 구조·T5 를 검사한다. 이미 만든 HDF5 는 입력이 같으면 다시 만들지 않고 확인만 한다 (`skip_existing`).
@@ -11,7 +11,7 @@
 
     cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W10 --out data/hdf5_w10
     cosmos-policy/.venv/bin/python -m tools.build_real_dataset Mirobot_data/W11 --views two_view \
-        --out data/hdf5_w11      # W11 손목 + 외부 (docs/W11/HDF5_CONVERT.md)
+        --out data/hdf5_w11      # W11 손목 + 외부 (docs/W11/README.md#doc-hdf5-convert)
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def export_one(args):
         demo = f["data/demo_0"]
         demo.attrs["accepted_max_frame_ms"] = float(max_frame_ms)
         demo.attrs["accepted_max_frame_ms_note"] = (
-            f"prepare --max-frame-ms {max_frame_ms:g} (docs/W10/HDF5_ALIGNMENT.md); exporter default 40 corrected "
+            f"prepare --max-frame-ms {max_frame_ms:g} (docs/W10/README.md#doc-hdf5-alignment); exporter default 40 corrected "
             "by tools/build_real_dataset.py")
         follow = demo["follow_error_mm_deg"][:]
     return dict(episode=Path(ep).name, color=color, status=r["status"], steps=r["steps"], path=r["path"],
@@ -58,7 +58,7 @@ def main() -> None:
     p.add_argument("--max-frame-ms", type=float, default=70.0)
     p.add_argument("--workers", type=int, default=6)
     p.add_argument("--views", choices=("wrist_only", "two_view"), default="wrist_only",
-                   help="two_view: agentview = 외부 카메라 ROI 400 (카메라 두 대 녹화만, docs/W11/EXTERNAL_CROP.md)")
+                   help="two_view: agentview = 외부 카메라 ROI 400 (카메라 두 대 녹화만, docs/W11/README.md#doc-external-crop)")
     p.add_argument("--t5-source", type=Path, default=REPO / "data/hdf5_mix/t5_embeddings.pkl")
     p.add_argument("--stats-source", type=Path, default=REPO / "data/hdf5_mix/dataset_statistics.json")
     a = p.parse_args()

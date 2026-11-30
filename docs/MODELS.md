@@ -72,10 +72,10 @@ export BASE_DATASETS_DIR=$(pwd)
 옮기는 게 낫다:
 
 ```bash
-export HF_HOME=/mnt/hdd/home/$USER/.cache/huggingface
+export HF_HOME=<USER_PATH>/.cache/huggingface
 ```
 
-Docker 로 cosmos-policy 를 돌릴 때 `-v $HOME/.cache:/home/cosmos/.cache` 를 붙이면
+Docker 로 cosmos-policy 를 돌릴 때 `-v $HOME/.cache:<USER_PATH>/.cache` 를 붙이면
 호스트 캐시를 그대로 재사용한다 (`cosmos-policy/docs/upstream/SETUP.md` 참조).
 
 ## 이 서버(OASYS)의 현재 상태
