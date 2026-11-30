@@ -96,3 +96,10 @@ python -m server.run_policy --checkpoint "$CHECKPOINT" --data-dir "$DATA_DIR" \
 ## 라이선스
 
 이 프로젝트의 코드는 MIT 라이선스를 따른다. 파인튜닝한 체크포인트에는 NVIDIA의 비상업적 연구·교육용 라이선스가 적용된다. [코드 라이선스](LICENSE), [NVIDIA 모델 라이선스](https://github.com/NVlabs/HMAR/blob/main/LICENSE), [LIBERO 참고 코드](docs/W5/custom_task_validation/reference_code/)
+
+## 연락처
+
+| 이름 | 메일 |
+| --- | --- |
+| 전석환 | williamjeon77@naver.com (개인), williamjeon7@kookmin.ac.kr (학교) |
+| 김민수 | rlaalstn06260@naver.com (개인), rlaalstn06260@kookmin.ac.kr (학교)|
