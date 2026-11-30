@@ -2252,6 +2252,7 @@ cd ~/UROP_public_export/work && git push <EMAIL>:williamjeon7/urop-mirobot-vla.g
 | --- | --- | --- | --- |
 | 11/09 | `8f878ae` | 227 | 첫 공개 |
 | 11/16 | `78bff66` | 255 | 공개 저장소에만 있던 동료의 README 연락처 수정(`584267b`, GitHub 화면에서 직접 고침)을 비공개에 옮기고 **공개 저장소를 한 번 강제 푸시**(README 내용은 같음). 규칙 두 가지 추가 — 점검 사진 폴더 3개(`data/camera_snapshots/`, `data/capture_rate_checks/`, `data/review_audit/`)를 원본 데이터로 빼기, README 김민수 연락처 줄은 공개(사용자, 한 번뿐인 일). 공개 전 커밋 하나의 작성자를 바로잡느라 **비공개 `main` 도 한 번 강제 푸시**(아직 공개 전이라 공개 해시와 상관없음). 이미 공개된 `8f878ae` 까지 해시 그대로 — [../W12/WORKLOG.md](../W12/README.md#doc-worklog) 1 |
+| 11/30 | `012fec3` | 329 | `cleanup/hf-migration` 브랜치를 PR #1 로 비공개 `main` 에 합친 뒤(`86c0c6b0`) 내보냈다. 강제 푸시는 없었다. 11/24 정리 커밋 6개(작성자 `Codex`)는 민수가 돌린 것이라 대응표에서 김민수로 넣었다. README 이름과 연락처는 되살렸고, 표본 `L01` 사진(D4)은 지금 파일에서 빠져 옛 커밋에만 남는다. 11/25 서버 정리 때 지운 규칙과 스크립트는 작업 기록에서 되살렸고, 비공개 커밋 255개를 다시 변환해 `78bff66` 이 같은 해시로 나오는 것을 확인했다. push 뒤 새로 받은 사본에서도 `verify.py` 가 통과했다 |
 
 
 <a name="doc-public-release--7-진행-순서"></a>
