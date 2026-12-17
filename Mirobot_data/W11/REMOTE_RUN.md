@@ -1,6 +1,6 @@
 # W11 두 카메라 모델 원격 실행 (로봇 노트북 + 이 노트북 GPU)
 
-> 절차 · 확인 2026-11-14, 11/15 갱신 · GPU 노트북 RTX 5070 Laptop (WSL Ubuntu) · 로봇 노트북 `<로봇 노트북>` (Windows 11) · Tailscale
+> 확인일: 2026-11-14 (11/15 갱신), 기준 환경: GPU 노트북 RTX 5070 Laptop (WSL Ubuntu), 로봇 노트북 `<로봇 노트북>` (Windows 11), Tailscale
 
 카메라 두 대와 Mirobot은 연구실의 로봇 노트북에 꽂아 두고, 모델은 이 노트북 GPU에서 돌린다. 두 노트북은 Tailscale로 이어져 있어서 이 노트북이 집 와이파이에 있어도 된다.
 
@@ -31,7 +31,7 @@
 | 방화벽 | SSH 허용 규칙이 개인(Private) 프로필에만 걸려 있다 | Tailscale(개인)로는 열리고 연구실 와이파이(공용)로는 막힌다. 일부러 그대로 뒀다 |
 | SSH 키 | WSL `/root/.ssh/<ROBOT_KEY>` (터널용), Windows `~\.ssh\<ROBOT_KEY>` (VS Code용). 로봇 노트북 `C:\ProgramData\ssh\administrators_authorized_keys`에 공개키 2개 | `user`가 관리자라서 이 파일을 쓴다. `~\.ssh\authorized_keys`는 무시된다 |
 | SSH 이름 | 양쪽 `~/.ssh/config`에 `Host robot` | `ssh robot`, VS Code Remote-SSH에서도 `robot` |
-| 로봇 노트북 절전 | AC 절전, 최대 절전, 화면 끄기 모두 0. 덮개를 닫아도 아무 일 없음, USB 선택적 절전 끔, 업데이트 자동 재시작 막음 (사용 시간 06–24) | |
+| 로봇 노트북 절전 | AC 절전, 최대 절전, 화면 끄기 모두 0. 덮개를 닫아도 아무 일 없음, USB 선택적 절전 끔, 업데이트 자동 재시작 막음 (사용 시간 06~24) | |
 | 스마트 앱 컨트롤 | 끔 | 켜져 있으면 `pyrealsense2` DLL이 막힌다 (`ImportError: DLL load failed … 애플리케이션 제어 정책`). 끄고 재부팅해야 적용됐고, 다시 켤 수 없다 |
 | 브리지 코드 | `<USER_PATH>\mirobot-vla`. 이 저장소의 `robot/ common/ tools/ docs/W9/d405/ requirements/ trajectories/`와 색 보정 2개 (`Mirobot_data/W10/L01_red/color_profile.json`, `data/hdf5_w11/external_color_profile.json`) | git clone 대신 복사했다. 외부 색 보정 파일이 git에 없어서다 |
 | 브리지 환경 | `<USER_PATH>\mirobot-vla\.venv` (Python 3.12): numpy 1.26.4, opencv-python 4.10.0.84, pyrealsense2 2.59.1.11053, pyserial 3.5 | 이 노트북 `docs/W9/.venv`와 같은 버전 |
@@ -107,30 +107,30 @@ wsl -d Ubuntu -- bash Mirobot_data/W11/local_run/run.sh b32 --color red --execut
 
 [docs/W11/remote_eval/](../../docs/W11/remote_eval/)이 한 회를 이렇게 돌린다.
 
-1. 손목 사진으로 블록 위치를 재고, 목표 배치에서 1.5 cm 넘게 벗어나거나 10° 넘게 돌아간 블록을 로봇이 규칙대로 옮긴다. 다시 재서 맞을 때까지 최대 3번 반복하고, 끝내 못 맞추면 그 회는 돌리지 않고 멈춘다.
-2. 정책을 돌린다. 녹화는 정책이 첫 동작을 보낼 때 시작해서 정책이 끝날 때 멈춘다. 재배치와 원위치는 영상에 들어가지 않는다.
-3. 그리퍼가 블록을 쥐고 있는지 로봇을 살짝 움직여서 확인하고, 쥐고 있으면 집었던 자리에 내려놓은 뒤 초기 위치로 돌아간다.
-4. 시행 폴더 이름을 `<모델>_<색>_<번호>`(예: `b32_red_1`)로 바꾸고 `episodes.jsonl`에 결과를 한 줄 적는다. 성공은 "원위치 때 지시한 색을 쥐고 있었다"로 정한다.
+1. 손목 사진으로 블록 위치를 재고, 목표 배치에서 1.5 cm 넘게 벗어나거나 10° 넘게 돌아간 블록을 로봇이 규칙대로 옮김. 다시 재서 맞을 때까지 최대 3번 반복하고, 끝내 못 맞추면 그 회는 돌리지 않고 멈춤
+2. 정책을 돌림. 녹화는 정책이 첫 동작을 보낼 때 시작해서 정책이 끝날 때 멈춤. 재배치와 원위치는 영상에 들어가지 않음
+3. 그리퍼가 블록을 쥐고 있는지 로봇을 살짝 움직여서 확인하고, 쥐고 있으면 집었던 자리에 내려놓은 뒤 초기 위치로 돌아감
+4. 시행 폴더 이름을 `<모델>_<색>_<번호>`(예: `b32_red_1`)로 바꾸고 `episodes.jsonl`에 결과를 한 줄 적음. 성공은 "원위치 때 지시한 색을 쥐고 있었다"로 정함
 
-배치 15개는 [docs/W11/data/eval_layouts_15.json](../../docs/W11/data/eval_layouts_15.json)에 있다. 확정 평가 배치 E1–E5를 그대로 두고, 같은 규칙으로 F1–F10을 더 골랐다 (`docs/W11/plan_eval15.py`, 시드 3). 학습 배치 T1–T30과 11/13 최적화 배치 O1–O4와는 모두 4 cm 넘게 떨어져 있다.
+배치 15개는 [docs/W11/data/eval_layouts_15.json](../../docs/W11/data/eval_layouts_15.json)에 있다. 확정 평가 배치 E1~E5를 그대로 두고, 같은 규칙으로 F1~F10을 더 골랐다 (`docs/W11/plan_eval15.py`, 시드 3). 학습 배치 T1~T30과 11/13 최적화 배치 O1~O4와는 모두 4 cm 넘게 떨어져 있다.
 
-전체를 한 번에 돌리는 방법은 이 노트북 예약 작업 `MirobotEval`이다. 터널을 켜고, `resume.sh`로 브리지를 다시 켠 뒤 로봇을 위로 올려 호밍하고, 배치마다 b16 빨·초·파 → b32 빨·초·파 순서로 돈다. 이미 `episodes.jsonl`에 있는 (모델, 배치, 색)은 건너뛰니까, 멈췄다가 다시 켜면 이어서 한다.
+전체를 한 번에 돌리는 방법은 이 노트북 예약 작업 `MirobotEval`이다. 터널을 켜고, `resume.sh`로 브리지를 다시 켠 뒤 로봇을 위로 올려 호밍하고, 배치마다 b16 빨·초·파, b32 빨·초·파 순서로 돈다. 이미 `episodes.jsonl`에 있는 (모델, 배치, 색)은 건너뛰니까, 멈췄다가 다시 켜면 이어서 한다.
 
 ```powershell
 Start-ScheduledTask MirobotEval        # 시작 (또는 멈춘 뒤 이어서)
 Get-Content -Encoding UTF8 Mirobot_data\W11\inference\batch.log -Tail 5
 ```
 
-- 기록 위치: `Mirobot_data\W11\inference\<모델>_<색>_<번호>\`. 손목 `…mp4`, 외부 `…_external.mp4`, 카메라마다 `_frames.jsonl`(프레임 시각)과 `_video.json`(카메라 종류와 시리얼), 그리고 `result.json`, `layout.json`, `policy/` 같은 W10과 같은 시행 기록이 들어 있다.
-- MP4는 초당 30장으로 적혀 있지만 카메라가 실제로는 초당 15장쯤 찍어서 2배속으로 재생된다. 실제 시각은 `_frames.jsonl`에 있다.
-- 로봇 노트북 원본은 브리지 규칙대로 `policy_recordings\I<n><색>\`이라는 이름으로 남는다. 어느 시행인지는 `episodes.jsonl`의 `robot_recording`에 적혀 있다.
+- 기록 위치: `Mirobot_data\W11\inference\<모델>_<색>_<번호>\`. 손목 `…mp4`, 외부 `…_external.mp4`, 카메라마다 `_frames.jsonl`(프레임 시각)과 `_video.json`(카메라 종류와 시리얼), 그리고 `result.json`, `layout.json`, `policy/` 같은 W10과 같은 시행 기록이 들어 있음
+- MP4는 초당 30장으로 적혀 있지만 카메라가 실제로는 초당 15장쯤 찍어서 2배속으로 재생됨. 실제 시각은 `_frames.jsonl`에 있음
+- 로봇 노트북 원본은 브리지 규칙대로 `policy_recordings\I<n><색>\`이라는 이름으로 남음. 어느 시행인지는 `episodes.jsonl`의 `robot_recording`에 적혀 있음
 
 ### 감시 창
 
 두 카메라 사진과 로봇 상태, 최근 결과를 3초마다 새로 보여 준다. 정책이 돌지 않는 재배치·원위치·대기 중에도 보인다.
 
 - 이 노트북: `http://127.0.0.1:8894`
-- 휴대폰: Tailscale 앱을 같은 계정으로 켜고 `http://<GPU Tailscale IP>:8894`. 이 노트북에서 `tailscale serve --bg --tcp 8894 tcp://127.0.0.1:8894`로 열어 두었다 (Tailscale 기기에서만 보인다)
+- 휴대폰: Tailscale 앱을 같은 계정으로 켜고 `http://<GPU Tailscale IP>:8894`. 이 노트북에서 `tailscale serve --bg --tcp 8894 tcp://127.0.0.1:8894`로 열어 두었음 (Tailscale 기기에서만 보임)
 
 `MirobotEval`이 평가와 감시 창을 같이 띄운다. 감시 창만 따로 띄우려면 `wsl -d Ubuntu -- python3 docs/W11/remote_eval/watch_view.py 8894 Mirobot_data/W11/inference/episodes.jsonl`.
 
@@ -142,9 +142,9 @@ Get-Content -Encoding UTF8 Mirobot_data\W11\inference\batch.log -Tail 5
 
 ## 3. 멈추기와 끝내기
 
-- 한 번 실행을 멈출 때: 창 3에서 Ctrl+C. 창이 없으면 `wsl -d Ubuntu -- pkill -INT -f server.run_policy`. 로봇은 그 자리에 서고, Ctrl+C로 멈춘 경우에는 초기 위치로 돌아가지 않는다.
-- 끝낼 때: 창 2(터널) Ctrl+C, 그다음 브리지. 예약 작업이면 `ssh robot "Stop-ScheduledTask -TaskName MirobotBridge"`.
-- `8891` 사용 중 오류나 `RuntimeError: Device or resource busy`가 나면 다른 브리지가 D405를 잡고 있는 것이다. 남은 브리지를 끈다. 로봇 노트북 앞이면 `ssh robot "…"`을 빼고 따옴표 안만 친다.
+- 한 번 실행을 멈출 때: 창 3에서 Ctrl+C. 창이 없으면 `wsl -d Ubuntu -- pkill -INT -f server.run_policy`. 로봇은 그 자리에 서고, Ctrl+C로 멈춘 경우에는 초기 위치로 돌아가지 않음
+- 끝낼 때: 창 2(터널) Ctrl+C, 그다음 브리지. 예약 작업이면 `ssh robot "Stop-ScheduledTask -TaskName MirobotBridge"`
+- `8891` 사용 중 오류나 `RuntimeError: Device or resource busy`가 나면 다른 브리지가 D405를 잡고 있는 것임. 남은 브리지를 끔. 로봇 노트북 앞이면 `ssh robot "…"`을 빼고 따옴표 안만 침
 
   ```powershell
   ssh robot "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { `$_.CommandLine -match 'robot.policy_bridge' } | ForEach-Object { Stop-Process -Id `$_.ProcessId -Force }"
@@ -160,11 +160,11 @@ Get-Content -Encoding UTF8 Mirobot_data\W11\inference\batch.log -Tail 5
 | `--check` 왕복 | | 0.17 s (11/14) |
 | 영상 | 이 노트북 | 로봇 노트북에서 녹화하고 시행이 끝나면 받아 온다 |
 
-- 로봇 옆에 사람이 있는 게 좋다. 원격 비상 정지는 명령을 끊고 브리지를 잠그는 방식이라, 로봇이 이미 무언가에 걸렸을 때 전원을 내리지는 못한다.
-- 집에서 처음 돌릴 때는 `--check`, 호밍, 짧은 실행(`--max-steps 4`, 녹화 없이) 순서로 지연부터 본다.
-- 로봇 노트북의 COM 번호는 USB 포트를 바꾸면 바뀐다 (11/14: COM6). `start_bridge_remote.ps1`이 CH340을 알아서 찾는다.
-- `--video-dir` 없이 켠 브리지로 녹화를 시도하면 `Bridge recording is not configured`로 멈춘다. `start_bridge_remote.ps1`은 끝에 `--video-dir policy_recordings`를 붙여서 켠다.
-- 이 노트북은 충전 중에 덮개를 닫아도 절전에 들어가지 않게 해 두었다. 평가 중에는 충전기를 빼지 않는다.
+- 로봇 옆에 사람이 있는 게 좋음. 원격 비상 정지는 명령을 끊고 브리지를 잠그는 방식이라, 로봇이 이미 무언가에 걸렸을 때 전원을 내리지는 못함
+- 집에서 처음 돌릴 때는 `--check`, 호밍, 짧은 실행(`--max-steps 4`, 녹화 없이) 순서로 지연부터 봄
+- 로봇 노트북의 COM 번호는 USB 포트를 바꾸면 바뀜 (11/14: COM6). `start_bridge_remote.ps1`이 CH340을 알아서 찾음
+- `--video-dir` 없이 켠 브리지로 녹화를 시도하면 `Bridge recording is not configured`로 멈춤. `start_bridge_remote.ps1`은 끝에 `--video-dir policy_recordings`를 붙여서 켬
+- 이 노트북은 충전 중에 덮개를 닫아도 절전에 들어가지 않게 해 두었음. 평가 중에는 충전기를 빼지 않음
 
 ## 5. 11/14 확인 결과
 
@@ -181,7 +181,7 @@ Get-Content -Encoding UTF8 Mirobot_data\W11\inference\batch.log -Tail 5
 
 ## 6. 스크립트 내용
 
-[remote_run/](remote_run/)은 git에 올라가지 않아서 내용을 여기에 적는다. 로봇 노트북에는 `<USER_PATH>\mirobot-vla\start_bridge_remote.ps1`로 복사해 두었다. Windows PowerShell 5.1이 한글 주석을 읽도록 UTF-8 BOM으로 저장했다.
+[remote_run/](remote_run/) 폴더는 git에 올라가지 않는다. 로봇 노트북에는 `<USER_PATH>\mirobot-vla\start_bridge_remote.ps1`로 복사해 두었다. Windows PowerShell 5.1이 한글 주석을 읽도록 UTF-8 BOM으로 저장했다.
 
 `remote_run/start_bridge_remote.ps1` (로봇 노트북):
 

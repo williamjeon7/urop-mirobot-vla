@@ -1,7 +1,8 @@
 # 학습 · 평가 튜토리얼
 
-> **절차** · 확인 2026-11-25 · 기준 `scripts/train.sh`, `scripts/eval.sh`, Hugging Face `MinsuKim-AI/mirobot-vla-training-data` · `MinsuKim-AI/mirobot-vla-models`
-> GPU 서버에서 Hugging Face 의 학습 데이터를 받아 Cosmos Policy 를 파인튜닝하고, 로봇 없이 확인한 뒤 실물 Mirobot 에서 한 회씩 평가하는 순서.
+- 확인일: 2026-11-25, 기준: `scripts/train.sh`, `scripts/eval.sh`, Hugging Face `MinsuKim-AI/mirobot-vla-training-data`, `MinsuKim-AI/mirobot-vla-models`
+
+GPU 서버에서 Hugging Face 의 학습 데이터를 받아 Cosmos Policy 를 파인튜닝하고, 로봇 없이 확인한 뒤 실물 Mirobot 에서 한 회씩 평가하는 순서.
 
 1. [전체 흐름](#1-전체-흐름)
 2. [설치](#2-설치)

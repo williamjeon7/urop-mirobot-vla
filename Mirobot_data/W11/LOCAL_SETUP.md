@@ -1,7 +1,7 @@
-# OASYS → 이 노트북(WSL)으로 W11 모델 실행 환경을 옮긴 기록
+# OASYS에서 이 노트북(WSL)으로 W11 모델 실행 환경을 옮긴 기록
 
-> 기록 · 2026-11-13 · 실행 방법은 [LOCAL_RUN.md](LOCAL_RUN.md)
-> OASYS(`<USER_PATH>/UROP`, RTX 4090)에서 돌던 W11 두 카메라 실물 실행을 노트북(RTX 5070 Laptop 8 GB, Windows 11 + WSL2 Ubuntu)에서 돌리려고 옮긴 것, 바꾼 것, 막혔던 것.
+> 작성일: 2026-11-13, 실행 방법: [LOCAL_RUN.md](LOCAL_RUN.md)
+> OASYS(`<USER_PATH>/UROP`, RTX 4090)에서 돌던 W11 두 카메라 실물 실행을 노트북(RTX 5070 Laptop 8 GB, Windows 11 + WSL2 Ubuntu)에서 돌리려고 옮긴 것, 바꾼 것, 막혔던 것
 
 ## 요약
 
@@ -21,10 +21,10 @@
 
 ## 1. 체크포인트
 
-- W11 학습 출력: OASYS `outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_{b16,b32}_3000/checkpoints/iter_00000{1,2,3}000`. 쓰는 것은 `iter_000003000`. 폴더(DCP, optim 포함)는 b16 15 GB, b32 11 GB 라 그대로 옮기지 않았다.
-- OASYS 에서 CPU 로 모델 가중치만 합쳤다: `server.policy_runtime.consolidate_checkpoint` (실행 코드가 쓰는 것과 같은 함수, `CUDA_VISIBLE_DEVICES=""`). b16 33.6 s, b32 98.2 s. 결과 `iter_000003000/model_consolidated.pt` 는 OASYS 에도 남아 있다 (다음에 OASYS 실행이 다시 합치지 않는다).
-- b16 폴더에 이전에 누가 하다 만 `.model_consolidated_8ulu_jo0.pt` (11/13 15:32, 같은 크기) 가 있었다. 돌던 프로세스는 없었다. 지우지 않고 그대로 뒀다.
-- 옮긴 뒤 양쪽 sha256 이 같다 (위 표).
+- W11 학습 출력: OASYS `outputs/cosmos_policy/w9_mirobot/w11_t01_t30_two_view_{b16,b32}_3000/checkpoints/iter_00000{1,2,3}000`. 쓰는 것은 `iter_000003000`. 폴더(DCP, optim 포함)는 b16 15 GB, b32 11 GB 라 그대로 옮기지 않았음
+- OASYS 에서 CPU 로 모델 가중치만 합쳤음: `server.policy_runtime.consolidate_checkpoint` (실행 코드가 쓰는 것과 같은 함수, `CUDA_VISIBLE_DEVICES=""`). b16 33.6 s, b32 98.2 s. 결과 `iter_000003000/model_consolidated.pt` 는 OASYS 에도 남아 있음 (다음에 OASYS 실행이 다시 합치지 않는다)
+- b16 폴더에 이전에 누가 하다 만 `.model_consolidated_8ulu_jo0.pt` (11/13 15:32, 같은 크기) 가 있었음. 돌던 프로세스는 없었음. 지우지 않고 그대로 뒀음
+- 옮긴 뒤 양쪽 sha256 이 같음 (위 표)
 
 ## 2. Python 환경 (`/root/cosmos-venv`)
 
@@ -43,7 +43,7 @@ OASYS `.venv` 와 같게: Python 3.10, `uv sync --frozen --extra cu128 --no-inst
 
 실행 스크립트가 찾는 경로에 맞춰 링크: `<USER_PATH>/UROP/cosmos-policy/.venv → /root/cosmos-venv`, `<USER_PATH>/UROP/urop → /root/cosmos-venv` (OASYS 의 `urop/` 가벼운 환경 대신 같은 환경을 쓴다).
 
-`CUDA_HOME` 문제: transformer-engine 가 import 때 `libnvrtc` 를 `CUDA_HOME` → `ldconfig` 순으로 찾는다. WSL 에 시스템 CUDA 가 없어 실패해서 `CUDA_HOME=/root/cosmos-venv/lib/python3.10/site-packages/nvidia/cuda_nvrtc` (pip 의 nvrtc)로 정하고 `local_run/env.sh` 에 넣었다.
+`CUDA_HOME` 문제: transformer-engine 가 import 때 `libnvrtc` 를 `CUDA_HOME`, `ldconfig` 순으로 찾는다. WSL 에 시스템 CUDA 가 없어 실패해서 `CUDA_HOME=/root/cosmos-venv/lib/python3.10/site-packages/nvidia/cuda_nvrtc` (pip 의 nvrtc)로 정하고 `local_run/env.sh` 에 넣었다.
 
 ## 3. HF 캐시 (`/root/hf/hub`, `HF_HUB_CACHE`)
 
@@ -63,7 +63,7 @@ OASYS `cosmos-policy/models/hub` (74 GB) 중:
 실물 실행은 시뮬 Panda 를 루프 안에서 같이 돌려 action 을 로봇 자세로 바꾼다 (`server/follow_translator.py` → `docs/W9/d405/action_labels.py`). 그래서 robosuite · LIBERO 가 필요하다.
 
 - OASYS `~/.libero/config.yaml` 이 가리키는 `~/LIBERO/openpi/third_party/libero/libero/libero` 중 assets · bddl_files · init_files 를 포함한 폴더(419 MB)를 `/root/LIBERO/libero/libero` 로. `datasets` (12 GB) 는 안 옮김
-- `/root/.libero/config.yaml` 를 새 경로로 썼다 (없으면 LIBERO 가 import 때 `input()` 으로 물어 멈춘다)
+- `/root/.libero/config.yaml` 를 새 경로로 썼음 (없으면 LIBERO 가 import 때 `input()` 으로 물어 멈춘다)
 
 ## 5. 코드에서 바꾼 것
 
@@ -73,7 +73,7 @@ OASYS `cosmos-policy/models/hub` (74 GB) 중:
 
 그 밖의 코드는 OASYS 그대로다. 실행 방식 차이는 스크립트(`local_run/`)로만 맞췄다:
 
-- WSL 은 USB 를 못 보므로 기존 `--remote` 경로(Windows 브리지 + `PolicyClient("http://127.0.0.1:8891")`)를 쓴다. OASYS 는 SSH 역터널로 `127.0.0.1:8891` 을 만들었고, 노트북에서는 `fwd.py` 가 WSL `127.0.0.1:8891` → Windows `<WSL_IP>:8891` 로 넘긴다
+- WSL 은 USB 를 못 보므로 기존 `--remote` 경로(Windows 브리지 + `PolicyClient("http://127.0.0.1:8891")`)를 씀. OASYS 는 SSH 역터널로 `127.0.0.1:8891` 을 만들었고, 노트북에서는 `fwd.py` 가 WSL `127.0.0.1:8891` 에서 Windows `<WSL_IP>:8891` 로 넘김
 - Windows 브리지는 `start_mirobot_windows.ps1` 대신 `local_run/start_bridge.ps1` (SSH 터널 · 꾸러미 설치 없이 브리지만, 영상 저장 없음, WSL 가상 랜 주소에만 열기)
 
 ## 6. 확인한 것
@@ -82,7 +82,7 @@ OASYS `cosmos-policy/models/hub` (74 GB) 중:
 | --- | --- |
 | Windows 브리지 | 손목 `262422272124` · 외부 `262422270733` 둘 다 열림, 센서 설정 학습 때와 같음 (노출 33000, WB 5200, …), 로봇 COM10 Idle |
 | `run.sh b16 --check` | `Bridge, latest RGB, Cartesian state and preprocessing: OK`. 외부 사진 나이 0.078 s, HTTP 왕복 0.066 s |
-| 오프라인 (`smoke.sh`) | b16 · b32 모두 키 687개 일치, 첫 추론 7.9–8.4 s, GPU 최고 7,794 MiB |
+| 오프라인 (`smoke.sh`) | b16 · b32 모두 키 687개 일치, 첫 추론 7.9~8.4 s, GPU 최고 7,794 MiB |
 | 실시간 미리보기 b16 | 지금 사진으로 추론 · G-code 미리보기 정상 |
 | 실물 b16 · b32 | [LOCAL_RUN.md](LOCAL_RUN.md) 6절. b32 자동 판정 성공 |
 | 추론 시간 (실물, 첫 회 제외) | b16 평균 1.90 s, b32 평균 1.82 s. OASYS RTX 4090 기록 0.35 s 는 W10 손목 전용(25장)이라 W11(33장)과 바로 비교할 수 없다 |
@@ -102,7 +102,7 @@ OASYS `cosmos-policy/models/hub` (74 GB) 중:
 
 ## 8. 남은 것
 
-- W11 `--motion-scale` 오프라인 측정은 아직 안 했다. [실물 실행의 위치 배율 2배 대신 데이터로 재기](../../docs/W11/README.md#doc-motion-scale) 4절 `eval_offline` 은 W11 HDF5 90개가 필요한데 노트북에는 T1 하나뿐이다 (전부 약 8 GB). 실물로는 11/13에 정했다 ([TUNING.md](TUNING.md))
-- `server/live_view.py` 변경은 11/14 커밋 `ad57c85d` 로 이 저장소에 넣었다. OASYS 저장소에 넣을지는 정하지 않았다
-- 시행 기록 `W11_local/I1red`, `I2red` 는 WSL 안에만 있다. OASYS `Mirobot_data/W11` 로 옮길지, 번호를 어떻게 할지 정하지 않았다
-- WSL 디스크는 약 26 GB 를 쓴다. `<USER_PATH>/UROP` 12 GB (코드 · 체크포인트 7.8 · 좌표 기준 · T1), `/root/cosmos-venv` 13 GB, LIBERO 0.4 GB, HF 0.5 GB. WSL 여유 955 GB 기준
+- W11 `--motion-scale` 오프라인 측정은 아직 안 했음. [실물 실행의 위치 배율 2배 대신 데이터로 재기](../../docs/W11/README.md#doc-motion-scale) 4절 `eval_offline` 은 W11 HDF5 90개가 필요한데 노트북에는 T1 하나뿐임 (전부 약 8 GB). 실물로는 11/13에 정했음 ([TUNING.md](TUNING.md))
+- `server/live_view.py` 변경은 11/14 커밋 `ad57c85d` 로 이 저장소에 넣었음. OASYS 저장소에 넣을지는 정하지 않았음
+- 시행 기록 `W11_local/I1red`, `I2red` 는 WSL 안에만 있음. OASYS `Mirobot_data/W11` 로 옮길지, 번호를 어떻게 할지 정하지 않았음
+- WSL 디스크는 약 26 GB 를 씀. `<USER_PATH>/UROP` 12 GB (코드 · 체크포인트 7.8 · 좌표 기준 · T1), `/root/cosmos-venv` 13 GB, LIBERO 0.4 GB, HF 0.5 GB. WSL 여유 955 GB 기준

@@ -86,23 +86,23 @@ UROP의 최소 목표는 로봇의 움직임과 카메라 영상을 모아 기�
 
 장비는 WLKATA Mirobot과 RealSense D405 두 대다. W10 학습에는 손목 카메라를, W11부터는 손목과 외부 고정 카메라를 함께 썼다. NVIDIA의 `Cosmos-Policy-LIBERO-Predict2-2B` 가중치에서 출발했고, 파인튜닝은 학습 서버의 RTX 4090 서버에서 돌렸다. [출발 가중치](W5/README.md#doc-checkpoint), [W10 학습 환경](W10/README.md#doc-gputraining), [두 카메라 실행](W11/README.md#doc-run-two-view)
 
-- W10은 실물 시연 90개로 학습해 지시한 블록을 15회 중 6회 집었다(40%). [W10 실물 평가](W10/README.md#doc-experimentresult)
-- W11 두 카메라 모델의 독립 집기 평가에서 batch 16은 1/45(2%), batch 32는 20/45(44%)였다. [W11 기준 평가](../Mirobot_data/W11/EVAL_BASELINE.md)
-- W12는 넓은 배치의 집기 63개를 더 모아 W11 b32에서 이어 학습을 시작했고, 놓기 시연은 따로 60개를 모았다. [W12 작업 기록](W12/README.md#doc-worklog)
-- 대표 체크포인트는 석환 놓기 모델 2인 `w12_from_w11b32_place60_b32_3000`의 3,000스텝이다. 노랑 블록을 섞은 12회를 한 실행 설정으로 돌려 6회 집고 1회 놓았다. [W12 놓기 평가](W12/README.md#doc-place-eval-2026-11-23)
-- 민수 놓기 모델의 ck2000은 실행 설정 13가지를 한 번씩 시험하는 동안 6회 집고 4회 놓았다. 고른 설정으로 반복하는 단계가 실행 중 오류로 끝나 그 설정의 성공률은 없다. [W12 놓기 최적화](W12/README.md#doc-place-opt)
+- W10은 실물 시연 90개로 학습해 지시한 블록을 15회 중 6회 집었음(40%). [W10 실물 평가](W10/README.md#doc-experimentresult)
+- W11 두 카메라 모델의 독립 집기 평가에서 batch 16은 1/45(2%), batch 32는 20/45(44%)였음. [W11 기준 평가](../Mirobot_data/W11/EVAL_BASELINE.md)
+- W12는 넓은 배치의 집기 63개를 더 모아 W11 b32에서 이어 학습을 시작했고, 놓기 시연은 따로 60개를 모았음. [W12 작업 기록](W12/README.md#doc-worklog)
+- 대표 체크포인트는 석환 놓기 모델 2인 `w12_from_w11b32_place60_b32_3000`의 3,000스텝임. 노랑 블록을 섞은 12회를 한 실행 설정으로 돌려 6회 집고 1회 놓았음. [W12 놓기 평가](W12/README.md#doc-place-eval-2026-11-23)
+- 민수 놓기 모델의 ck2000은 실행 설정 13가지를 한 번씩 시험하는 동안 6회 집고 4회 놓았음. 고른 설정으로 반복하는 단계가 실행 중 오류로 끝나 그 설정의 성공률은 없음. [W12 놓기 최적화](W12/README.md#doc-place-opt)
 
 ## 주요 결정과 근거
 
-- 파지점을 좌표 변환의 기준으로 삼았다. 9/30 지도교수는 손목 영상에서 물체가 손가락 사이 어디에 있는지가 중요하다고 보셨다. 팀은 이 의견을 받아들였고, LIBERO의 로봇 상태와 Panda 제어기가 이미 파지점을 기준으로 삼는다는 점도 근거로 들었다. [지도교수 회신과 결정](meetings/2026-09-28/Professor%20reply.md)
-- LIBERO 정책 가중치에서 출발했다. 두 시점의 영상과 로봇 자세, 문장을 받는 구성이라 프로젝트 장비에 맞았고, Panda의 탁상 조작 경험도 쓸 수 있었다. 일반 영상 모델 `Cosmos-Predict2-2B-Video2World`는 대안으로 뒀다. [출발 가중치 검토](W5/README.md#doc-checkpoint)
-- 9/30에는 Panda 방식의 액션을 유지하고 실행할 때 번역하기로 했다. 시뮬 Panda의 OSC 제어기에 액션을 넣고, 그 결과 자세를 Mirobot의 절대 좌표 명령으로 바꾼다. 실물 시연의 학습 라벨도 Panda가 궤적을 따라가며 만든다. LIBERO에서 배운 동작을 활용하고 시뮬 데이터를 섞을 여지를 두려는 결정이었다. [액션 방식 비교](W5/README.md#doc-action-meaning), [액션 라벨 생성](W9/README.md#doc-follow)
-- 11/02 미팅 뒤 실물 시연만으로 세 색 집기를 학습하고 평가하는 일을 먼저 진행했다. 11/09에 석환이 실물 데이터만으로 정확도를 높이는 방법을 먼저 보자고 했고 민수가 동의했다. 지도교수는 집기 성공률 70%를 목표로 제시했고, 속도 개선은 연구 범위에서 뺐다. [11/02 미팅](meetings/2026-11-02.md), [11/09 미팅](meetings/2026-11-09.md)
-- 11/11 수정 계획에서 외부 카메라 도입을 첫 주로 당겼다. 초기 자세에서 전체 배치를 보는 외부 영상과 손목 영상을 함께 쓰고, 외부 영상은 정해 둔 영역을 잘라 학습과 실물 추론에 같은 전처리를 적용했다. [수정 계획](meetings/2026-11-09.md), [외부 영상 자르기](W11/README.md#doc-external-crop), [두 카메라 연결](W11/README.md#doc-run-two-view)
-- W10 실행에 쓴 위치 배율 2는 W11에서 다시 검토했다. 예측 액션을 시연 라벨 크기에 맞추는 오프라인 계수는 b16 0.91, b32 1.02였다. 11/13 실물 비교에서는 작업자가 b16에 1.5, b32에 2를 골랐다. b32는 두 배율에서 모두 몇 차례 성공했다. 어느 쪽이 더 나은지는 같은 조건에서 다시 확인하기로 했다. [위치 배율](W11/README.md#doc-motion-scale), [실물 설정 비교](../Mirobot_data/W11/TUNING.md)
-- Panda와의 변환을 고려해 좁혀 둔 블록 배치를 Mirobot이 닿는 범위로 넓혔다. 팔이 닿더라도 케이블이 걸리는 곳은 수집 범위에서 뺐다. T52와 T53 재배치에서 도달 한계에 걸린 뒤, 작업 기록에 따르면 수집을 T51에서 마치기로 했다. [11/16 미팅](meetings/2026-11-16.md), [작업 범위 실측](../Mirobot_data/W11/WORKSPACE_RANGE.md), [수집 종료 기록](W12/README.md#doc-train-from-w11)
-- 넓은 배치 집기는 W11 b32 가중치에서 이어 학습했다. 11/18 작업자는 새 배치만 쓰는 A와 기존 배치를 섞는 B를 함께 돌리기로 했다. 안쪽 배치에서 이미 배운 집기가 추가 학습 뒤에도 유지되는지 비교하려는 선택이었다. [A와 B 학습 계획](W12/README.md#doc-train-from-w11)
-- 11/19 지도교수와의 논의 뒤 집기에서 놓기까지 과제를 넓혔다. 지도교수는 자동화와 범위 확장 때문에 계획했던 과제가 밀리지 않아야 한다고 하셨다. 석환과 민수는 놓기 시연을 합친 60개로 각자 학습하고 추론하기로 했다. [11/19 미팅](meetings/2026-11-19.md)
+- 파지점을 좌표 변환의 기준으로 삼았음. 9/30 지도교수는 손목 영상에서 물체가 손가락 사이 어디에 있는지가 중요하다고 보셨음. 팀은 이 의견을 받아들였고, LIBERO의 로봇 상태와 Panda 제어기가 이미 파지점을 기준으로 삼는다는 점도 근거로 들었음. [지도교수 회신과 결정](meetings/2026-09-28/Professor%20reply.md)
+- LIBERO 정책 가중치에서 출발했음. 두 시점의 영상과 로봇 자세, 문장을 받는 구성이라 프로젝트 장비에 맞았고, Panda의 탁상 조작 경험도 쓸 수 있었음. 일반 영상 모델 `Cosmos-Predict2-2B-Video2World`는 대안으로 뒀음. [출발 가중치 검토](W5/README.md#doc-checkpoint)
+- 9/30에는 Panda 방식의 액션을 유지하고 실행할 때 번역하기로 했음. 시뮬 Panda의 OSC 제어기에 액션을 넣고, 그 결과 자세를 Mirobot의 절대 좌표 명령으로 바꿈. 실물 시연의 학습 라벨도 Panda가 궤적을 따라가며 만듦. LIBERO에서 배운 동작을 활용하고 시뮬 데이터를 섞을 여지를 두려는 결정이었음. [액션 방식 비교](W5/README.md#doc-action-meaning), [액션 라벨 생성](W9/README.md#doc-follow)
+- 11/02 미팅 뒤 실물 시연만으로 세 색 집기를 학습하고 평가하는 일을 먼저 진행했음. 11/09에 석환이 실물 데이터만으로 정확도를 높이는 방법을 먼저 보자고 했고 민수가 동의했음. 지도교수는 집기 성공률 70%를 목표로 제시했고, 속도 개선은 연구 범위에서 뺐음. [11/02 미팅](meetings/2026-11-02.md), [11/09 미팅](meetings/2026-11-09.md)
+- 11/11 수정 계획에서 외부 카메라 도입을 첫 주로 당겼음. 초기 자세에서 전체 배치를 보는 외부 영상과 손목 영상을 함께 쓰고, 외부 영상은 정해 둔 영역을 잘라 학습과 실물 추론에 같은 전처리를 적용했음. [수정 계획](meetings/2026-11-09.md), [외부 영상 자르기](W11/README.md#doc-external-crop), [두 카메라 연결](W11/README.md#doc-run-two-view)
+- W10 실행에 쓴 위치 배율 2는 W11에서 다시 검토했음. 예측 액션을 시연 라벨 크기에 맞추는 오프라인 계수는 b16 0.91, b32 1.02였음. 11/13 실물 비교에서는 작업자가 b16에 1.5, b32에 2를 골랐음. b32는 두 배율에서 모두 몇 차례 성공했음. 어느 쪽이 더 나은지는 같은 조건에서 다시 확인하기로 했음. [위치 배율](W11/README.md#doc-motion-scale), [실물 설정 비교](../Mirobot_data/W11/TUNING.md)
+- Panda와의 변환을 고려해 좁혀 둔 블록 배치를 Mirobot이 닿는 범위로 넓혔음. 팔이 닿더라도 케이블이 걸리는 곳은 수집 범위에서 뺐음. T52와 T53 재배치에서 도달 한계에 걸린 뒤, 작업 기록에 따르면 수집을 T51에서 마치기로 했음. [11/16 미팅](meetings/2026-11-16.md), [작업 범위 실측](../Mirobot_data/W11/WORKSPACE_RANGE.md), [수집 종료 기록](W12/README.md#doc-train-from-w11)
+- 넓은 배치 집기는 W11 b32 가중치에서 이어 학습했음. 11/18 작업자는 새 배치만 쓰는 A와 기존 배치를 섞는 B를 함께 돌리기로 했음. 안쪽 배치에서 이미 배운 집기가 추가 학습 뒤에도 유지되는지 비교하려는 선택이었음. [A와 B 학습 계획](W12/README.md#doc-train-from-w11)
+- 11/19 지도교수와의 논의 뒤 집기에서 놓기까지 과제를 넓혔음. 지도교수는 자동화와 범위 확장 때문에 계획했던 과제가 밀리지 않아야 한다고 하셨음. 석환과 민수는 놓기 시연을 합친 60개로 각자 학습하고 추론하기로 했음. [11/19 미팅](meetings/2026-11-19.md)
 
 ## 실험 결과
 
@@ -160,11 +160,11 @@ Hugging Face에서는 주차별 학습 HDF5와 체크포인트의 구성과 내�
 
 ## 남은 과제
 
-- 놓기 최종 반복 단계에서 seed가 두 번 전달되는 오류를 고친 뒤, ck2000의 선택 설정으로 노랑을 섞은 시행 20회를 반복한다. 밤샘 시험에서는 한 설정값을 본 횟수가 적었다. 다음에는 집기에서 멈춘 경우와 집은 뒤 이동하다 멈춘 경우도 함께 본다. [최종 반복 계획](W12/README.md#doc-place-opt)
-- 넓은 배치를 반영한 집기 A와 B의 학습 종료와 체크포인트를 확인한다. 같은 평가 조건에서 기존 배치와 넓은 배치의 집기 성적을 봐야 기존 시연을 섞은 효과를 판단할 수 있다. [이어 학습 계획과 설정](W12/README.md#doc-train-from-w11), [결과 기록](W12/README.md#doc-train-ab-result)
-- W11 b32의 Y 방향 치우침을 외부 카메라 정렬과 위치 배율로 나눠 확인한다. G1부터 G6까지의 새 배치에서 실행 설정을 고르고, 기존 평가 배치 15개에서 같은 시행을 다시 돌려 짝지어 비교한다. [카메라 정렬과 2차 최적화](../Mirobot_data/W11/OPTIMIZATION.md), [배율 짝 비교](W12/README.md#doc-motion-scale-gap)
-- 노랑을 방해물로 넣은 집기 독립 평가가 남아 있다. E1부터 E5까지의 배치에서 기존 색 하나를 노랑으로 바꾸고, W11 b32가 지시한 RGB 블록을 집는지 확인한다. [노랑 집기 평가 계획](W12/README.md#doc-yellow-eval)
-- 정책 출력이 실물 명령으로 이어지는 경로를 확인해 달라는 지도교수 의견이 있었다. 모눈종이를 빼고 진행해 보자는 제안도 남아 있다. [11/16 미팅](meetings/2026-11-16.md)
+- 놓기 최종 반복 단계에서 seed가 두 번 전달되는 오류를 고친 뒤, ck2000의 선택 설정으로 노랑을 섞은 시행 20회를 반복함. 밤샘 시험에서는 한 설정값을 본 횟수가 적었음. 다음에는 집기에서 멈춘 경우와 집은 뒤 이동하다 멈춘 경우도 함께 봄. [최종 반복 계획](W12/README.md#doc-place-opt)
+- 넓은 배치를 반영한 집기 A와 B의 학습 종료와 체크포인트를 확인함. 같은 평가 조건에서 기존 배치와 넓은 배치의 집기 성적을 봐야 기존 시연을 섞은 효과를 판단할 수 있음. [이어 학습 계획과 설정](W12/README.md#doc-train-from-w11), [결과 기록](W12/README.md#doc-train-ab-result)
+- W11 b32의 Y 방향 치우침을 외부 카메라 정렬과 위치 배율로 나눠 확인함. G1부터 G6까지의 새 배치에서 실행 설정을 고르고, 기존 평가 배치 15개에서 같은 시행을 다시 돌려 짝지어 비교함. [카메라 정렬과 2차 최적화](../Mirobot_data/W11/OPTIMIZATION.md), [배율 짝 비교](W12/README.md#doc-motion-scale-gap)
+- 노랑을 방해물로 넣은 집기 독립 평가가 남아 있음. E1부터 E5까지의 배치에서 기존 색 하나를 노랑으로 바꾸고, W11 b32가 지시한 RGB 블록을 집는지 확인함. [노랑 집기 평가 계획](W12/README.md#doc-yellow-eval)
+- 정책 출력이 실물 명령으로 이어지는 경로를 확인해 달라는 지도교수 의견이 있었음. 모눈종이를 빼고 진행해 보자는 제안도 남아 있음. [11/16 미팅](meetings/2026-11-16.md)
 
 ## W13 후속 작업
 
@@ -172,8 +172,8 @@ W12 놓기 평가 중 손목 영상의 색 영역이 작아 실제 파지를 실
 
 ## 문서 지도
 
-- 서버 환경과 모델 가중치 준비는 [Linux 실행 환경](SETUP_LINUX.md)과 [모델 가중치 안내](MODELS.md)에 있다.
-- D405 설정부터 색 보정, 녹화, 정렬, 서버 변환까지는 [실물 통합 수집 절차](W9/README.md#doc-mirobot-data-collection)를 본다. 두 카메라로 촬영할 때는 [두 카메라 데이터 수집](../Mirobot_data/W11/multicamera_dataset.md)과 [조명 및 카메라 밝기](../Mirobot_data/W11/CAMERA_LIGHTING.md)를 함께 본다.
-- 넓은 배치와 놓기 수집은 각각 [넓은 배치 수집 절차](../Mirobot_data/W11/COLLECT_WIDE.md), [놓기 수집 절차](../Mirobot_data/W12/COLLECT_PLACE.md)에 있다.
-- Cosmos용 HDF5와 학습 절차는 [두 카메라 HDF5 변환](W11/README.md#doc-hdf5-convert), [batch 학습 실행](W11/README.md#doc-trainingbatch), [W11 가중치에서 이어 학습](W12/README.md#doc-train-from-w11)에 있다.
-- 실물 정책 실행은 [Mirobot 배포 절차](W10/README.md#doc-deploy-mirobot), [두 카메라 실행](W11/README.md#doc-run-two-view), [놓기 실행 명령](W12/README.md#doc-place-commands)을 본다. 연구실 노트북에 원격으로 접속할 때는 [학습 서버 역터널 절차](W12/README.md#doc-robot-remote)를 본다.
+- 서버 환경과 모델 가중치 준비는 [Linux 실행 환경](SETUP_LINUX.md)과 [모델 가중치 안내](MODELS.md)에 있음
+- D405 설정부터 색 보정, 녹화, 정렬, 서버 변환까지는 [실물 통합 수집 절차](W9/README.md#doc-mirobot-data-collection)를 봄. 두 카메라로 촬영할 때는 [두 카메라 데이터 수집](../Mirobot_data/W11/multicamera_dataset.md)과 [조명 및 카메라 밝기](../Mirobot_data/W11/CAMERA_LIGHTING.md)를 함께 봄
+- 넓은 배치와 놓기 수집은 각각 [넓은 배치 수집 절차](../Mirobot_data/W11/COLLECT_WIDE.md), [놓기 수집 절차](../Mirobot_data/W12/COLLECT_PLACE.md)에 있음
+- Cosmos용 HDF5와 학습 절차는 [두 카메라 HDF5 변환](W11/README.md#doc-hdf5-convert), [batch 학습 실행](W11/README.md#doc-trainingbatch), [W11 가중치에서 이어 학습](W12/README.md#doc-train-from-w11)에 있음
+- 실물 정책 실행은 [Mirobot 배포 절차](W10/README.md#doc-deploy-mirobot), [두 카메라 실행](W11/README.md#doc-run-two-view), [놓기 실행 명령](W12/README.md#doc-place-commands)을 봄. 연구실 노트북에 원격으로 접속할 때는 [학습 서버 역터널 절차](W12/README.md#doc-robot-remote)를 봄

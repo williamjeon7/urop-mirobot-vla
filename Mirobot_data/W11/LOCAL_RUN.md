@@ -1,12 +1,12 @@
 # W11 두 카메라 모델을 이 노트북 GPU로 실물 실행 (b16, b32)
 
-> 절차 · 확인 2026-11-13 · 노트북 RTX 5070 Laptop (8 GB) · Windows 11 + WSL2 Ubuntu
+> 확인일: 2026-11-13, 기준 환경: 노트북 RTX 5070 Laptop (8 GB), Windows 11 + WSL2 Ubuntu
 
 카메라 두 대와 Mirobot을 이 노트북에 직접 꽂고, OASYS 없이 이 노트북 하나로 W11 체크포인트를 돌리는 순서다. 체크포인트는 `w11_t01_t30_two_view_b16_3000`과 `..._b32_3000`이고 둘 다 `iter_000003000`을 쓴다. 환경을 옮긴 과정은 [LOCAL_SETUP.md](LOCAL_SETUP.md)에, 원래 OASYS 절차는 [W11 두 카메라 모델을 실물 Mirobot 에서 돌리기 바꾼 것과 실행 순서](../../docs/W11/README.md#doc-run-two-view)(OASYS 저장소)와 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot)에 있다.
 
-11/14부터는 카메라와 로봇을 연구실의 다른 노트북에 꽂아 두고 원격으로 돌린다. 그 방법은 [REMOTE_RUN.md](REMOTE_RUN.md)를 본다. 모델 명령과 옵션은 이 문서와 같다.
+11/14부터는 카메라와 로봇을 연구실의 다른 노트북에 꽂아 두고 원격으로 돌린다. 그 방법은 [REMOTE_RUN.md](REMOTE_RUN.md)를 본다. 모델 명령과 옵션은 여기와 같다.
 
-실행 값은 11/13 최적화 결과다 ([TUNING.md](TUNING.md)). 이 문서의 절차에서는 블록을 사람이 놓는다. `local_run/`에 있는 최적화 도구(`trial.sh`, `sweep2.sh`, 규칙 기반 재배치 `rearrange.py`, `place_back.py`, `watch_grasp.py` 등)는 최적화할 때만 썼다.
+실행 값은 11/13 최적화 결과다 ([TUNING.md](TUNING.md)). 이 절차에서는 블록을 사람이 놓는다. `local_run/`에 있는 최적화 도구(`trial.sh`, `sweep2.sh`, 규칙 기반 재배치 `rearrange.py`, `place_back.py`, `watch_grasp.py` 등)는 최적화할 때만 썼다.
 
 ## 구조
 
@@ -23,7 +23,7 @@ WSL에서는 USB 장치가 보이지 않는다. 그래서 장치는 Windows 쪽 
 
 WSL의 `127.0.0.1`은 Windows를 가리키지 않아서, `fwd.py`가 WSL `127.0.0.1:8891`로 들어온 연결을 Windows `<WSL_IP>:8891`로 넘긴다. 브리지는 이 WSL 가상 랜 주소에만 열리므로 같은 와이파이의 다른 기기는 접근할 수 없다.
 
-스크립트는 모두 [local_run/](local_run/)에 있다. git에는 올라가지 않아서 내용을 7절에 적어 두었다.
+스크립트는 모두 [local_run/](local_run/)에 있다. git에는 올라가지 않으며, 파일 내용은 7절에 있다.
 
 ## 0. 연결
 
@@ -157,10 +157,10 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 -
 
 ## 5. 멈추기와 끝내기
 
-- 실행 중에 멈추려면 실행한 창에서 Ctrl+C. 창이 없으면 `wsl -d Ubuntu -- pkill -INT -f server.run_policy`.
-- 끝낼 때는 창 2(`fwd.py`), 창 1(브리지) 순서로 Ctrl+C.
-- 시행 기록은 WSL `<USER_PATH>/UROP/Mirobot_data/W11_local/I<n>red/`에 있다. `result.md`, `predictions.csv`, `commands.csv`, `robot_trajectory.csv`와 `policy/`의 추론별 손목·외부 사진이 들어 있다. Windows 탐색기에서는 `\\wsl$\Ubuntu\root\UROP\Mirobot_data\W11_local`.
-- 사람 판정은 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot) 4-1절의 `tools.annotate_mirobot_result`로 적는다 (WSL `<USER_PATH>/UROP`에서 `urop/bin/python -m ...`).
+- 실행 중에 멈추려면 실행한 창에서 Ctrl+C. 창이 없으면 `wsl -d Ubuntu -- pkill -INT -f server.run_policy`
+- 끝낼 때는 창 2(`fwd.py`), 창 1(브리지) 순서로 Ctrl+C
+- 시행 기록은 WSL `<USER_PATH>/UROP/Mirobot_data/W11_local/I<n>red/`에 있음. `result.md`, `predictions.csv`, `commands.csv`, `robot_trajectory.csv`와 `policy/`의 추론별 손목·외부 사진이 들어 있음. Windows 탐색기에서는 `\\wsl$\Ubuntu\root\UROP\Mirobot_data\W11_local`
+- 사람 판정은 [학습한 W10 모델을 실제 Mirobot에서 실행하기](../../docs/W10/README.md#doc-deploy-mirobot) 4-1절의 `tools.annotate_mirobot_result`로 적음 (WSL `<USER_PATH>/UROP`에서 `urop/bin/python -m ...`)
 
 ## 6. 11/13 실행 결과 (빨강, 배율 2)
 
@@ -171,7 +171,7 @@ wsl -d Ubuntu -- bash /mnt/c/<저장소>/Mirobot_data/W11/local_run/run.sh b32 -
 | 결과 | 사용자 요청으로 중단 (Ctrl+C) | 자동 판정 성공. 그리퍼를 닫고 21.5 mm 들어 올렸고, 빨강 영역이 3회 연속 보였다 |
 | 간 곳 | Y +159 mm 쪽으로 가서 Z 86에서 닫았다. 빨강(Y ≈ −99)·파랑(Y ≈ −39)과 반대쪽이다 | Y −97 mm, Z 65에서 닫았다. 빨강 자리다 |
 | 보낸 칸, 추론 | 237칸, 15회 | 169칸, 11회 |
-| 추론 시간 | 첫 8.05 s, 이후 평균 1.90 s (1.78–2.02) | 첫 8.20 s, 이후 평균 1.82 s (1.69–1.95) |
+| 추론 시간 | 첫 8.05 s, 이후 평균 1.90 s (1.78~2.02) | 첫 8.20 s, 이후 평균 1.82 s (1.69~1.95) |
 | 사람 판정 | 미입력 | 미입력 |
 
 b16이 빈 쪽으로 간 이유는 한 번뿐이라 확인하지 않았다. b16 실행 앞에는 호밍을 하지 않았고(`prepare_without_homing`만), b32 앞에는 호밍했다.
